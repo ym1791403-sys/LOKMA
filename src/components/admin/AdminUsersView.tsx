@@ -70,7 +70,7 @@ function getAccountTypeBadge(role: UserRole, lang: Language) {
       return {
         label: lang === 'ar' ? 'مشرف المنصة' : 'Admin',
         subLabel: lang === 'ar' ? 'Admin' : 'Admin',
-        cls: 'bg-[#13221C] text-[#FFF7E6] border-[#13221C]',
+        cls: 'bg-[#159A6C] text-white border-[#159A6C]',
         icon: ShieldCheck,
       };
     case 'student':
@@ -408,7 +408,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
         <button
           type="button"
           onClick={handleRetryAll}
-          className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] transition-colors cursor-pointer"
         >
           <RefreshCw className="w-4 h-4" />
           <span>{lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}</span>
@@ -444,16 +444,16 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
     <div className="space-y-5" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       {/* Users Statistics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-        <div className="rounded-2xl bg-[#0B3D2E] text-[#FFF7E6] border border-[#0B3D2E] p-4 flex items-center justify-between gap-3 shadow-xs">
+        <div className="rounded-2xl bg-[#159A6C] text-white border border-[#159A6C] p-4 flex items-center justify-between gap-3 shadow-xs">
           <div>
-            <p className="text-[11px] font-bold text-[#FFF7E6]/80">
+            <p className="text-[11px] font-bold text-white/80">
               {lang === 'ar' ? 'إجمالي المستخدمين (Total Users)' : 'Total Users'}
             </p>
             <p className="text-2xl font-extrabold tabular-nums mt-1">
               {formatEgyptCount(stats.totalUsers, lang)}
             </p>
           </div>
-          <span className="w-10 h-10 rounded-xl bg-white/15 text-[#F7931E] flex items-center justify-center shrink-0">
+          <span className="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center shrink-0">
             <Users className="w-5 h-5" />
           </span>
         </div>
@@ -624,7 +624,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{lang === 'ar' ? 'عرض جميع المستخدمين' : 'Show All Users'}</span>

@@ -172,9 +172,9 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
             type="button"
             disabled={!hasAnyData}
             onClick={() => exportLokmaBoxResearchExcel(leads, surveys, lang)}
-            className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-xl bg-[#0B3D2E] hover:bg-[#072B20] disabled:opacity-45 text-[#FFF7E6] text-xs font-extrabold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-xl bg-[#159A6C] hover:bg-[#0F7A55] disabled:opacity-45 text-[#FFF7E6] text-xs font-extrabold transition-colors cursor-pointer"
           >
-            <FileSpreadsheet className="w-4 h-4 text-[#A7C957]" />
+            <FileSpreadsheet className="w-4 h-4 text-white" />
             <span>{lang === 'ar' ? 'تصدير Excel' : 'Export Excel'}</span>
           </button>
 
@@ -222,7 +222,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
             <button
               type="button"
               onClick={onRetry}
-              className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>{lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}</span>
@@ -275,23 +275,23 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
           </div>
         </div>
 
-        <div className="bg-[#0B3D2E] text-[#FFF7E6] rounded-2xl border border-[#0B3D2E] p-4 flex flex-col justify-between gap-2">
+        <div className="bg-[#159A6C] text-white rounded-2xl border border-[#159A6C] p-4 flex flex-col justify-between gap-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold text-[#FFF7E6]/85">
+            <span className="text-[11px] font-bold text-white/85">
               {lang === 'ar' ? 'مستعدون للشراء فعلياً' : 'Willing to Buy'}
             </span>
-            <span className="w-8 h-8 rounded-xl bg-white/15 text-[#A7C957] flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-xl bg-white/15 text-white flex items-center justify-center shrink-0">
               <ShoppingBag className="w-4 h-4" />
             </span>
           </div>
           <div>
             <div className="text-2xl font-black tabular-nums">
               {analytics.willingToBuyYesCount}{' '}
-              <span className="text-xs font-extrabold text-[#A7C957]">
+              <span className="text-xs font-extrabold text-white">
                 ({analytics.willingToBuyYesPct}%)
               </span>
             </div>
-            <p className="text-[10px] font-bold text-[#FFF7E6]/80 mt-0.5 tabular-nums">
+            <p className="text-[10px] font-bold text-white/80 mt-0.5 tabular-nums">
               {lang === 'ar'
                 ? `و ${analytics.willingToBuyMaybeCount} أجابوا "ربما"`
                 : `+ ${analytics.willingToBuyMaybeCount} answered "Maybe"`}
@@ -373,7 +373,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
               onClick={() => setSubTab(tab.id)}
               className={`inline-flex items-center gap-2 px-4 min-h-[44px] rounded-xl text-xs font-extrabold transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[#0B3D2E] text-white'
+                  ? 'bg-[#159A6C] text-white'
                   : 'bg-white border border-[#0B3D2E]/15 text-[#0B3D2E] hover:bg-[#FFF7E6]'
               }`}
             >

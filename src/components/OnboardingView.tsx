@@ -79,7 +79,7 @@ export const OnboardingView: React.FC = () => {
               >
                 <span
                   className={`h-2.5 rounded-full transition-all ${
-                    step === idx ? 'w-10 bg-[#0B3D2E]' : 'w-3 bg-[#0B3D2E]/20'
+                    step === idx ? 'w-10 bg-[#159A6C]' : 'w-3 bg-[#0B3D2E]/20'
                   }`}
                 />
               </button>
@@ -131,7 +131,7 @@ export const OnboardingView: React.FC = () => {
             <button
               type="button"
               onClick={() => setStep((s) => s + 1)}
-              className="inline-flex items-center gap-2 px-6 min-h-[44px] rounded-xl bg-[#0B3D2E] hover:bg-[#072B20] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 min-h-[44px] rounded-xl bg-[#159A6C] hover:bg-[#0F7A55] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
             >
               <span>{lang === 'ar' ? 'التالي' : 'Next'}</span>
               <ArrowIcon className="w-4 h-4" />

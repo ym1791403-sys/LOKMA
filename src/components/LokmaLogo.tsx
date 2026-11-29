@@ -208,7 +208,7 @@ export const LokmaLogo: React.FC<LokmaLogoProps> = ({
 
     const bgCls = inverted
       ? 'bg-[#FFF7E6] border border-[#0B3D2E]/12'
-      : 'bg-[#0B3D2E]';
+      : 'bg-[#159A6C]';
     const wordColor = inverted ? '#0B3D2E' : '#FFF7E6';
 
     return (

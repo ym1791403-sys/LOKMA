@@ -233,7 +233,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
               <button
                 type="button"
                 onClick={navigateToLogin}
-                className="inline-flex items-center gap-2 px-6 min-h-[44px] rounded-xl bg-[#0B3D2E] hover:bg-[#072B20] text-white text-sm font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 min-h-[44px] rounded-xl bg-[#159A6C] hover:bg-[#0F7A55] text-white text-sm font-bold transition-colors cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
                 <span>{lang === 'ar' ? 'تسجيل الدخول / إنشاء حساب' : 'Sign In / Create Account'}</span>
@@ -265,7 +265,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
               type="button"
               disabled={signingIn}
               onClick={() => void refreshEmailVerification()}
-              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
             >
               {lang === 'ar' ? 'تحققت من بريدي — متابعة' : 'I Verified — Continue'}
             </button>
@@ -325,9 +325,9 @@ export const DeliveryPartnerPortal: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       {/* Header Banner */}
-      <div className="bg-[#0B3D2E] text-[#FFF7E6] rounded-3xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-[#159A6C] text-[#FFF7E6] rounded-3xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#F7931E] font-bold">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-white/85 font-bold">
             <span>
               {lang === 'ar'
                 ? 'شريك التوصيل الطلابي — جامعة الفيوم'
@@ -362,7 +362,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
               }}
               className={`inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-xl text-xs font-extrabold cursor-pointer transition-colors disabled:opacity-60 ${
                 myDeliveryPartnerProfile.is_online
-                  ? 'bg-[#F7931E] text-[#13221C]'
+                  ? 'bg-white text-[#159A6C]'
                   : 'bg-white/15 text-white border border-white/25'
               }`}
             >
@@ -477,7 +477,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                 onClick={() => setAppMethod('walking')}
                 className={`p-3 rounded-2xl border text-xs font-bold flex items-center gap-2 cursor-pointer ${
                   appMethod === 'walking'
-                    ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
+                    ? 'bg-[#159A6C] text-white border-[#159A6C]'
                     : 'bg-[#FFF7E6] text-[#13221C] border-[#0B3D2E]/15'
                 }`}
               >
@@ -489,7 +489,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                 onClick={() => setAppMethod('bicycle')}
                 className={`p-3 rounded-2xl border text-xs font-bold flex items-center gap-2 cursor-pointer ${
                   appMethod === 'bicycle'
-                    ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
+                    ? 'bg-[#159A6C] text-white border-[#159A6C]'
                     : 'bg-[#FFF7E6] text-[#13221C] border-[#0B3D2E]/15'
                 }`}
               >
@@ -520,7 +520,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
             type="button"
             disabled={submittingApp}
             onClick={() => void handleApplicationSubmit()}
-            className="w-full py-3 rounded-xl bg-[#0B3D2E] text-white font-bold text-sm hover:bg-[#072B20] disabled:opacity-50 cursor-pointer"
+            className="w-full py-3 rounded-xl bg-[#159A6C] text-white font-bold text-sm hover:bg-[#0F7A55] disabled:opacity-50 cursor-pointer"
           >
             {submittingApp
               ? lang === 'ar'
@@ -579,7 +579,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                 window.history.pushState({}, '', '/admin');
                 setView('admin');
               }}
-              className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold shrink-0 cursor-pointer"
+              className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold shrink-0 cursor-pointer"
             >
               {lang === 'ar' ? 'مراجعة في لوحة الإدارة' : 'Review in Admin Portal'}
             </button>
@@ -617,7 +617,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                     onClick={() => setTab(t.id)}
                     className={`px-4 min-h-[44px] rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
                       tab === t.id
-                        ? 'bg-[#0B3D2E] text-white'
+                        ? 'bg-[#159A6C] text-white'
                         : 'text-[#13221C]/80 hover:bg-[#FFF7E6]'
                     }`}
                   >
@@ -683,7 +683,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                         setTogglingOnline(false);
                       }
                     }}
-                    className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                    className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
                   >
                     {togglingOnline
                       ? lang === 'ar'
@@ -779,7 +779,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                                 setAcceptingOrderId(null);
                               }
                             }}
-                            className="flex-1 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] disabled:opacity-50 cursor-pointer"
+                            className="flex-1 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] disabled:opacity-50 cursor-pointer"
                           >
                             {isAccepting
                               ? lang === 'ar'
@@ -819,7 +819,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setTab('requests')}
-                      className="mt-2 px-4 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                      className="mt-2 px-4 py-2 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold cursor-pointer"
                     >
                       {lang === 'ar' ? 'تصفح الطلبات المتاحة' : 'Browse Available Requests'}
                     </button>
@@ -894,7 +894,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                                   setUpdatingOrderId(null);
                                 }
                               }}
-                              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
                             >
                               {isUpdating
                                 ? lang === 'ar'
@@ -940,7 +940,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                                   setUpdatingOrderId(null);
                                 }
                               }}
-                              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
                             >
                               {isUpdating
                                 ? lang === 'ar'
@@ -964,8 +964,8 @@ export const DeliveryPartnerPortal: React.FC = () => {
           {tab === 'earnings' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <div className="bg-[#0B3D2E] text-[#FFF7E6] rounded-3xl p-5">
-                  <div className="text-xs text-[#F7931E] font-bold">
+                <div className="bg-[#159A6C] text-[#FFF7E6] rounded-3xl p-5">
+                  <div className="text-xs text-white/85 font-bold">
                     {lang === 'ar' ? 'إجمالي الأرباح' : 'Total Earnings'}
                   </div>
                   <div className="text-3xl font-extrabold mt-1 tabular-nums">
@@ -1211,7 +1211,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                   onClick={() => setEditMethod('walking')}
                   className={`p-3.5 rounded-2xl border text-xs font-bold flex items-center gap-2 cursor-pointer ${
                     editMethod === 'walking'
-                      ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
+                      ? 'bg-[#159A6C] text-white border-[#159A6C]'
                       : 'bg-[#FFF7E6] text-[#13221C] border-[#0B3D2E]/15'
                   }`}
                 >
@@ -1223,7 +1223,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                   onClick={() => setEditMethod('bicycle')}
                   className={`p-3.5 rounded-2xl border text-xs font-bold flex items-center gap-2 cursor-pointer ${
                     editMethod === 'bicycle'
-                      ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
+                      ? 'bg-[#159A6C] text-white border-[#159A6C]'
                       : 'bg-[#FFF7E6] text-[#13221C] border-[#0B3D2E]/15'
                   }`}
                 >
@@ -1260,7 +1260,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                     setSavingSettings(false);
                   }
                 }}
-                className="px-6 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                className="px-6 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
               >
                 {savingSettings
                   ? lang === 'ar'

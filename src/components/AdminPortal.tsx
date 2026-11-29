@@ -903,7 +903,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           <button
             type="button"
             onClick={() => setVerifyAttempt((n) => n + 1)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" />
             <span>{lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}</span>
@@ -941,7 +941,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   window.history.pushState({}, '', '/login?redirect=admin');
                   setView('auth');
                 }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] transition-colors cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
                 <span>{lang === 'ar' ? 'تسجيل الدخول' : 'Sign In'}</span>
@@ -1060,7 +1060,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           ? `من ${stats.paidOrdersCount} طلب مدفوع`
           : `From ${stats.paidOrdersCount} paid orders`,
       icon: Banknote,
-      tone: 'bg-[#0B3D2E] text-[#FFF7E6]',
+      tone: 'bg-[#159A6C] text-[#FFF7E6]',
       isDark: true,
       onClick: () => navigateAdmin({ section: 'orders' }),
     },
@@ -1104,7 +1104,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   }
                   className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-[#0B3D2E] text-white'
+                      ? 'bg-[#159A6C] text-white'
                       : 'text-[#13221C] hover:bg-[#FFF7E6]'
                   }`}
                 >
@@ -1135,9 +1135,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           className="hidden lg:flex lg:w-64 shrink-0 flex-col justify-between bg-white rounded-3xl border border-[#0B3D2E]/12 p-4 shadow-xs min-h-[540px] sticky top-24"
         >
           <div className="space-y-4">
-            <div className="px-3.5 py-3.5 rounded-2xl bg-[#0B3D2E] text-[#FFF7E6] space-y-2">
+            <div className="px-3.5 py-3.5 rounded-2xl bg-[#159A6C] text-[#FFF7E6] space-y-2">
               <LokmaLogo variant="primary" size="sm" inverted />
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#A7C957]">
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-white/85">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>{lang === 'ar' ? 'بوابة إدارة المنصة' : 'Admin Operations'}</span>
               </div>
@@ -1159,7 +1159,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     }
                     className={`w-full flex items-center gap-2.5 px-3.5 py-3 min-h-[44px] rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-[#0B3D2E] text-white'
+                        ? 'bg-[#159A6C] text-white'
                         : 'text-[#13221C]/85 hover:bg-[#FFF7E6] hover:text-[#0B3D2E]'
                     }`}
                   >
@@ -1198,7 +1198,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <button
                 type="button"
                 onClick={retryAdminSync}
-                className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>{lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}</span>
@@ -1272,21 +1272,21 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         onClick={card.onClick}
                         className={`text-start rounded-2xl border p-4 transition-colors cursor-pointer flex flex-col justify-between gap-2 ${
                           card.isDark
-                            ? 'bg-[#0B3D2E] border-[#0B3D2E] text-[#FFF7E6] hover:bg-[#072B20]'
+                            ? 'bg-[#159A6C] border-[#159A6C] text-white hover:bg-[#0F7A55]'
                             : 'bg-white border-[#0B3D2E]/12 text-[#13221C] hover:border-[#F7931E]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2 w-full">
                           <span
                             className={`text-[11px] font-bold ${
-                              card.isDark ? 'text-[#FFF7E6]/80' : 'text-[#4E6359]'
+                              card.isDark ? 'text-white/80' : 'text-[#4E6359]'
                             }`}
                           >
                             {card.label}
                           </span>
                           <span
                             className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                              card.isDark ? 'bg-white/15 text-[#F7931E]' : card.tone
+                              card.isDark ? 'bg-white/15 text-white' : card.tone
                             }`}
                           >
                             <Icon className="w-4 h-4" />
@@ -1299,7 +1299,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           {card.subtext && (
                             <p
                               className={`text-[10px] font-bold mt-0.5 ${
-                                card.isDark ? 'text-[#A7C957]' : 'text-[#4E6359]'
+                                card.isDark ? 'text-white/85' : 'text-[#4E6359]'
                               }`}
                             >
                               {card.subtext}
@@ -1368,7 +1368,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         <button
                           type="button"
                           onClick={alert.onAction}
-                          className="px-3.5 py-2 min-h-[44px] rounded-xl bg-white border border-[#0B3D2E]/18 text-[#0B3D2E] text-[11px] font-extrabold hover:bg-[#0B3D2E] hover:text-white transition-colors cursor-pointer shrink-0"
+                          className="px-3.5 py-2 min-h-[44px] rounded-xl bg-white border border-[#0B3D2E]/18 text-[#0B3D2E] text-[11px] font-extrabold hover:bg-[#159A6C] hover:text-white transition-colors cursor-pointer shrink-0"
                         >
                           {alert.actionLabel}
                         </button>
@@ -1472,7 +1472,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                     onClick={() =>
                                       navigateAdmin({ section: 'orders', orderId: order.id })
                                     }
-                                    className="px-2.5 py-1.5 min-h-[44px] rounded-lg bg-[#FFF7E6] border border-[#0B3D2E]/15 text-[11px] font-bold text-[#0B3D2E] hover:bg-[#0B3D2E] hover:text-white transition-colors cursor-pointer"
+                                    className="px-2.5 py-1.5 min-h-[44px] rounded-lg bg-[#FFF7E6] border border-[#0B3D2E]/15 text-[11px] font-bold text-[#0B3D2E] hover:bg-[#159A6C] hover:text-white transition-colors cursor-pointer"
                                   >
                                     {lang === 'ar' ? 'التفاصيل' : 'View'}
                                   </button>
@@ -1567,7 +1567,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     <button
                       type="button"
                       onClick={() => navigateAdmin({ section: 'events' })}
-                      className="px-4 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
+                      className="px-4 py-2 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] cursor-pointer"
                     >
                       {lang === 'ar' ? 'إدارة الفعاليات' : 'Manage Events'}
                     </button>
@@ -1669,7 +1669,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       }
                       className={`px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                         operationsTab === tabItem.id
-                          ? 'bg-[#0B3D2E] text-white'
+                          ? 'bg-[#159A6C] text-white'
                           : 'bg-[#FFF7E6] text-[#13221C] hover:bg-[#FBF0D9]'
                       }`}
                     >
@@ -1697,7 +1697,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           onClick={() => setProviderStatusFilter(st.id)}
                           className={`px-3 py-1.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer ${
                             providerStatusFilter === st.id
-                              ? 'bg-[#0B3D2E] text-white'
+                              ? 'bg-[#159A6C] text-white'
                               : 'bg-[#FFF7E6] text-[#13221C]'
                           }`}
                         >
@@ -1753,7 +1753,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => void setProviderVerification(p.user_id, 'verified')}
-                                    className="px-3 py-1.5 min-h-[44px] rounded-lg bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                                    className="px-3 py-1.5 min-h-[44px] rounded-lg bg-[#159A6C] text-white text-xs font-bold cursor-pointer"
                                   >
                                     {lang === 'ar' ? 'اعتماد وتفعيل' : 'Verify'}
                                   </button>
@@ -1829,7 +1829,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           onClick={() => setDeliveryStatusFilter(st.id)}
                           className={`px-3 py-1.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer ${
                             deliveryStatusFilter === st.id
-                              ? 'bg-[#0B3D2E] text-white'
+                              ? 'bg-[#159A6C] text-white'
                               : 'bg-[#FFF7E6] text-[#13221C]'
                           }`}
                         >
@@ -1893,7 +1893,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => void setDeliveryPartnerVerification(dp.user_id, 'verified')}
-                                    className="px-3 py-1.5 min-h-[44px] rounded-lg bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                                    className="px-3 py-1.5 min-h-[44px] rounded-lg bg-[#159A6C] text-white text-xs font-bold cursor-pointer"
                                   >
                                     {lang === 'ar' ? 'اعتماد المندوب' : 'Approve'}
                                   </button>
@@ -1995,7 +1995,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           onClick={() => setComplaintStatusFilter(st.id)}
                           className={`px-3 py-1.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer ${
                             complaintStatusFilter === st.id
-                              ? 'bg-[#0B3D2E] text-white'
+                              ? 'bg-[#159A6C] text-white'
                               : 'bg-[#FFF7E6] text-[#13221C]'
                           }`}
                         >
@@ -2044,7 +2044,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                       onClick={() =>
                                         void updateComplaintStatus(c.id, st, complaintNotes[c.id] || '')
                                       }
-                                      className="px-3 py-1.5 min-h-[44px] rounded-lg bg-[#0B3D2E]/8 text-[#0B3D2E] text-[11px] font-bold hover:bg-[#0B3D2E] hover:text-white cursor-pointer"
+                                      className="px-3 py-1.5 min-h-[44px] rounded-lg bg-[#0B3D2E]/8 text-[#0B3D2E] text-[11px] font-bold hover:bg-[#159A6C] hover:text-white cursor-pointer"
                                     >
                                       {getComplaintStatusLabel(st, lang)}
                                     </button>
@@ -2256,7 +2256,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         setSavingPricing(false);
                       }
                     }}
-                    className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] disabled:opacity-50 cursor-pointer"
+                    className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] disabled:opacity-50 cursor-pointer"
                   >
                     {savingPricing
                       ? lang === 'ar'
@@ -2425,7 +2425,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
               {eventModalOpen && (
                 <div
-                  className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+                  className="fixed inset-0 z-50 bg-[#0B3D2E]/55 flex items-center justify-center p-4"
                   role="dialog"
                   aria-modal="true"
                 >

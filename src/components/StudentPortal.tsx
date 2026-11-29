@@ -410,7 +410,7 @@ export const StudentPortal: React.FC<{
       assigned: { ar: 'تم تعيين طالب توصيل', en: 'Partner Assigned', cls: 'bg-[#0B3D2E]/18 text-[#0B3D2E]' },
       picked_up: { ar: 'تم الاستلام من المطبخ', en: 'Picked Up', cls: 'bg-[#F7931E]/25 text-[#7A4F00]' },
       out_for_delivery: { ar: 'في الطريق للتوصيل', en: 'Out for Delivery', cls: 'bg-[#E97858]/20 text-[#9E3F24]' },
-      delivered: { ar: 'تم التوصيل', en: 'Delivered', cls: 'bg-[#0B3D2E] text-white' },
+      delivered: { ar: 'تم التوصيل', en: 'Delivered', cls: 'bg-[#159A6C] text-white' },
       cancelled: { ar: 'ملغي', en: 'Cancelled', cls: 'bg-[#13221C]/10 text-[#4E6359]' },
     };
     const item = map[s];
@@ -475,7 +475,7 @@ export const StudentPortal: React.FC<{
             <button
               type="button"
               onClick={goToLogin}
-              className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] cursor-pointer"
             >
               <LogIn className="w-4 h-4" />
               <span>{lang === 'ar' ? 'تسجيل الدخول للطلب' : 'Sign In to Order'}</span>
@@ -532,7 +532,7 @@ export const StudentPortal: React.FC<{
                 onClick={() => setTab(t.id)}
                 className={`inline-flex items-center gap-2 px-4 min-h-[44px] rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-[#0B3D2E] text-white'
+                    ? 'bg-[#159A6C] text-white'
                     : 'text-[#13221C]/80 hover:bg-[#FFF7E6]'
                 }`}
               >
@@ -566,7 +566,7 @@ export const StudentPortal: React.FC<{
                   <div className="h-2.5 bg-[#FFF7E6] border border-[#0B3D2E]/10 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all ${
-                        monthlyProgressPct >= 90 ? 'bg-[#E97858]' : 'bg-[#0B3D2E]'
+                        monthlyProgressPct >= 90 ? 'bg-[#E97858]' : 'bg-[#159A6C]'
                       }`}
                       style={{ width: `${monthlyProgressPct}%` }}
                     />
@@ -587,7 +587,7 @@ export const StudentPortal: React.FC<{
                       }}
                       className={`px-4 min-h-[44px] rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                         maxPrice === perMealBudget
-                          ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
+                          ? 'bg-[#159A6C] text-white border-[#159A6C]'
                           : 'bg-[#FFF7E6] text-[#0B3D2E] border-[#0B3D2E]/20 hover:bg-[#F7931E]/20'
                       }`}
                     >
@@ -631,7 +631,7 @@ export const StudentPortal: React.FC<{
                 <button
                   type="button"
                   onClick={() => (supabaseUser ? setTab('profile') : goToLogin())}
-                  className="px-5 min-h-[44px] rounded-xl bg-[#0B3D2E] hover:bg-[#072B20] text-white text-xs font-bold shrink-0 cursor-pointer"
+                  className="px-5 min-h-[44px] rounded-xl bg-[#159A6C] hover:bg-[#0F7A55] text-white text-xs font-bold shrink-0 cursor-pointer"
                 >
                   {supabaseUser
                     ? lang === 'ar'
@@ -645,10 +645,10 @@ export const StudentPortal: React.FC<{
             )}
           </section>
 
-          <section className="bg-[#0B3D2E] text-[#FFF7E6] rounded-3xl p-5 sm:p-7">
+          <section className="bg-[#159A6C] text-[#FFF7E6] rounded-3xl p-5 sm:p-7">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
               <div>
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F7931E] mb-1">
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-white/85 mb-1">
                   <Sparkles className="w-4 h-4" />
                   <span>
                     {lang === 'ar'
@@ -670,7 +670,7 @@ export const StudentPortal: React.FC<{
                 <button
                   type="button"
                   onClick={() => setTab('profile')}
-                  className="px-4 min-h-[44px] rounded-xl bg-[#F7931E] text-[#13221C] text-xs font-extrabold hover:bg-[#E08112] transition-colors shrink-0 cursor-pointer"
+                  className="px-4 min-h-[44px] rounded-xl bg-white text-[#159A6C] text-xs font-extrabold hover:bg-[#FFF7E6] transition-colors shrink-0 cursor-pointer"
                 >
                   {lang === 'ar' ? 'ضبط الميزانية والحساسيات' : 'Adjust Budget & Allergies'}
                 </button>
@@ -729,7 +729,7 @@ export const StudentPortal: React.FC<{
                             onClick={() => setRecommendationFeedbackItem(meal.id, 'liked')}
                             className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
                               recommendation.feedback === 'liked'
-                                ? 'bg-[#0B3D2E] text-white'
+                                ? 'bg-[#159A6C] text-white'
                                 : 'text-[#4E6359] hover:bg-[#0B3D2E]/10'
                             }`}
                             aria-label={lang === 'ar' ? 'أعجبني' : 'Like'}
@@ -760,7 +760,7 @@ export const StudentPortal: React.FC<{
                           <button
                             type="button"
                             onClick={() => handleAddMealToCart(meal.id)}
-                            className="px-3.5 min-h-[44px] rounded-lg bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] active:scale-[0.98] transition-all cursor-pointer"
+                            className="px-3.5 min-h-[44px] rounded-lg bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] active:scale-[0.98] transition-all cursor-pointer"
                           >
                             {lang === 'ar' ? 'أضف للسلة' : 'Add'}
                           </button>
@@ -873,7 +873,7 @@ export const StudentPortal: React.FC<{
                   onClick={() => setSelectedCategoryId('all')}
                   className={`px-4 min-h-[44px] rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     selectedCategoryId === 'all'
-                      ? 'bg-[#0B3D2E] text-white'
+                      ? 'bg-[#159A6C] text-white'
                       : 'bg-[#FFF7E6] text-[#13221C] hover:bg-[#F7931E]/20'
                   }`}
                 >
@@ -888,7 +888,7 @@ export const StudentPortal: React.FC<{
                       onClick={() => setSelectedCategoryId(cat.id)}
                       className={`px-4 min-h-[44px] rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         selectedCategoryId === cat.id
-                          ? 'bg-[#0B3D2E] text-white'
+                          ? 'bg-[#159A6C] text-white'
                           : 'bg-[#FFF7E6] text-[#13221C] hover:bg-[#F7931E]/20'
                       }`}
                     >
@@ -926,7 +926,7 @@ export const StudentPortal: React.FC<{
                   setSortBy('default');
                   setHideMyAllergens(false);
                 }}
-                className="mt-3 px-5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                className="mt-3 px-5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'إعادة ضبط الفلاتر' : 'Reset Filters'}
               </button>
@@ -1053,7 +1053,7 @@ export const StudentPortal: React.FC<{
                           <button
                             type="button"
                             onClick={() => handleAddMealToCart(meal.id)}
-                            className="inline-flex items-center gap-1 px-4 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] active:scale-[0.98] transition-all cursor-pointer"
+                            className="inline-flex items-center gap-1 px-4 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] active:scale-[0.98] transition-all cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>{lang === 'ar' ? 'أضف' : 'Add'}</span>
@@ -1085,7 +1085,7 @@ export const StudentPortal: React.FC<{
                       type="button"
                       disabled={mealsPage >= totalMealsPages}
                       onClick={() => setMealsPage((p) => Math.min(totalMealsPages, p + 1))}
-                      className="px-3.5 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white font-bold disabled:opacity-40 cursor-pointer"
+                      className="px-3.5 py-2 min-h-[44px] rounded-xl bg-[#159A6C] text-white font-bold disabled:opacity-40 cursor-pointer"
                     >
                       {lang === 'ar' ? 'التالي' : 'Next'}
                     </button>
@@ -1130,7 +1130,7 @@ export const StudentPortal: React.FC<{
                 <button
                   type="button"
                   onClick={() => setTab('discover')}
-                  className="mt-4 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                  className="mt-4 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold cursor-pointer"
                 >
                   {lang === 'ar' ? 'تصفح الوجبات' : 'Browse Meals'}
                 </button>
@@ -1223,7 +1223,7 @@ export const StudentPortal: React.FC<{
                 <button
                   type="button"
                   onClick={goToLogin}
-                  className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                  className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold cursor-pointer"
                 >
                   {lang === 'ar' ? 'تسجيل الدخول' : 'Sign In'}
                 </button>
@@ -1238,7 +1238,7 @@ export const StudentPortal: React.FC<{
                 <button
                   type="button"
                   onClick={goToLogin}
-                  className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                  className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold cursor-pointer"
                 >
                   {lang === 'ar' ? 'صفحة التفعيل' : 'Verification Page'}
                 </button>
@@ -1255,7 +1255,7 @@ export const StudentPortal: React.FC<{
                       onClick={() => setFulfillmentType('delivery')}
                       className={`py-2.5 min-h-[44px] px-3 rounded-xl text-xs font-bold border cursor-pointer ${
                         fulfillmentType === 'delivery'
-                          ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
+                          ? 'bg-[#159A6C] text-white border-[#159A6C]'
                           : 'bg-[#FFF7E6] text-[#13221C] border-[#0B3D2E]/15'
                       }`}
                     >
@@ -1268,7 +1268,7 @@ export const StudentPortal: React.FC<{
                       onClick={() => setFulfillmentType('pickup')}
                       className={`py-2.5 min-h-[44px] px-3 rounded-xl text-xs font-bold border cursor-pointer ${
                         fulfillmentType === 'pickup'
-                          ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
+                          ? 'bg-[#159A6C] text-white border-[#159A6C]'
                           : 'bg-[#FFF7E6] text-[#13221C] border-[#0B3D2E]/15'
                       }`}
                     >
@@ -1384,7 +1384,7 @@ export const StudentPortal: React.FC<{
                       setPlacingOrder(false);
                     }
                   }}
-                  className="w-full py-3 rounded-xl bg-[#0B3D2E] text-white font-bold text-sm hover:bg-[#072B20] disabled:opacity-45 transition-colors cursor-pointer"
+                  className="w-full py-3 rounded-xl bg-[#159A6C] text-white font-bold text-sm hover:bg-[#0F7A55] disabled:opacity-45 transition-colors cursor-pointer"
                 >
                   {placingOrder
                     ? lang === 'ar'
@@ -1404,9 +1404,9 @@ export const StudentPortal: React.FC<{
       {tab === 'orders' && (
         <div className="space-y-4">
           {confirmedOrderBanner && (
-            <div className="bg-[#0B3D2E] text-[#FFF7E6] rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+            <div className="bg-[#159A6C] text-[#FFF7E6] rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#A7C957]/25 text-[#A7C957] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
                 <div>
@@ -1441,7 +1441,7 @@ export const StudentPortal: React.FC<{
               <button
                 type="button"
                 onClick={goToLogin}
-                className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'تسجيل الدخول' : 'Sign In'}
               </button>
@@ -1455,7 +1455,7 @@ export const StudentPortal: React.FC<{
               <button
                 type="button"
                 onClick={() => setTab('discover')}
-                className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'استكشف الوجبات المتاحة' : 'Browse Available Meals'}
               </button>
@@ -1481,7 +1481,7 @@ export const StudentPortal: React.FC<{
                     onClick={() => setOrderFilter(item.id)}
                     className={`px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                       orderFilter === item.id
-                        ? 'bg-[#0B3D2E] text-white'
+                        ? 'bg-[#159A6C] text-white'
                         : 'bg-[#FFF7E6] text-[#13221C] hover:bg-[#F7931E]/20'
                     }`}
                   >
@@ -1713,7 +1713,7 @@ export const StudentPortal: React.FC<{
             <button
               type="button"
               onClick={goToLogin}
-              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold cursor-pointer"
             >
               {lang === 'ar' ? 'تسجيل الدخول' : 'Sign In'}
             </button>
@@ -1850,7 +1850,7 @@ export const StudentPortal: React.FC<{
                           }
                           className={`px-3 py-1.5 min-h-[44px] rounded-xl text-xs font-bold border cursor-pointer ${
                             selected
-                              ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
+                              ? 'bg-[#159A6C] text-white border-[#159A6C]'
                               : 'bg-[#FFF7E6] text-[#13221C] border-[#0B3D2E]/15'
                           }`}
                         >
@@ -1886,7 +1886,7 @@ export const StudentPortal: React.FC<{
                               }
                               className={`w-7 h-7 rounded-lg text-xs font-bold tabular-nums cursor-pointer ${
                                 (editCatPrefs[cat.id] ?? 3) === lvl
-                                  ? 'bg-[#0B3D2E] text-white'
+                                  ? 'bg-[#159A6C] text-white'
                                   : 'bg-white text-[#4E6359] border border-[#0B3D2E]/15'
                               }`}
                             >
@@ -1920,7 +1920,7 @@ export const StudentPortal: React.FC<{
                     setSavingProfile(false);
                   }
                 }}
-                className="w-full py-3 rounded-xl bg-[#0B3D2E] text-white font-bold text-sm hover:bg-[#072B20] disabled:opacity-60 cursor-pointer"
+                className="w-full py-3 rounded-xl bg-[#159A6C] text-white font-bold text-sm hover:bg-[#0F7A55] disabled:opacity-60 cursor-pointer"
               >
                 {savingProfile
                   ? lang === 'ar'
@@ -1934,9 +1934,9 @@ export const StudentPortal: React.FC<{
 
             {/* Real Spending Summary & Remaining Budget */}
             <div className="lg:col-span-5 space-y-5">
-              <div className="bg-[#0B3D2E] text-[#FFF7E6] rounded-3xl p-6 space-y-4">
+              <div className="bg-[#159A6C] text-[#FFF7E6] rounded-3xl p-6 space-y-4">
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="inline-flex items-center gap-2 text-[#F7931E]">
+                  <span className="inline-flex items-center gap-2 text-white/85">
                     <Wallet className="w-4 h-4" />
                     <span>{lang === 'ar' ? 'مخطط الميزانية والإنفاق الفعلي' : 'Budget Planner & Actual Spending'}</span>
                   </span>
@@ -1974,7 +1974,7 @@ export const StudentPortal: React.FC<{
                     <div className="text-[#FFF7E6]/70">
                       {lang === 'ar' ? 'المتبقي من الميزانية' : 'Remaining Budget'}
                     </div>
-                    <div className="text-lg font-extrabold text-[#F7931E] mt-0.5 tabular-nums">
+                    <div className="text-lg font-extrabold text-white mt-0.5 tabular-nums">
                       {monthlySpending.monthlyBudget > 0
                         ? `${monthlyRemaining} ${lang === 'ar' ? 'ج.م' : 'EGP'}`
                         : '—'}
@@ -2014,7 +2014,7 @@ export const StudentPortal: React.FC<{
 
       {/* MEAL DETAILS MODAL */}
       {selectedMeal && (
-        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#0B3D2E]/55 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-[#0B3D2E]/15">
             <div className="relative">
               <MealArtwork
@@ -2201,7 +2201,7 @@ export const StudentPortal: React.FC<{
                           handleAddMealToCart(selectedMeal.id, detailQty);
                           setSelectedMeal(null);
                         }}
-                        className="flex-1 py-3 rounded-xl bg-[#0B3D2E] text-white font-bold text-sm hover:bg-[#072B20] disabled:opacity-50 cursor-pointer tabular-nums"
+                        className="flex-1 py-3 rounded-xl bg-[#159A6C] text-white font-bold text-sm hover:bg-[#0F7A55] disabled:opacity-50 cursor-pointer tabular-nums"
                       >
                         {lang === 'ar'
                           ? `أضف للسلة — ${(selectedMeal.price * detailQty).toFixed(0)} ج.م`
@@ -2218,7 +2218,7 @@ export const StudentPortal: React.FC<{
 
       {/* ONE PROVIDER PER ORDER CONFLICT MODAL */}
       {conflictModal && (
-        <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#0B3D2E]/55 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4">
             <h3 className="text-lg font-extrabold text-[#0B3D2E]">
               {lang === 'ar' ? 'بدء سلة من مطبخ جديد؟' : 'Start a cart from a new kitchen?'}
@@ -2235,7 +2235,7 @@ export const StudentPortal: React.FC<{
                   addToCart(conflictModal.mealId, conflictModal.qty, '', true);
                   setConflictModal(null);
                 }}
-                className="flex-1 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                className="flex-1 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'نعم، ابدأ سلة جديدة' : 'Yes, replace cart'}
               </button>
@@ -2288,7 +2288,7 @@ export const StudentPortal: React.FC<{
           const targetOrder = orders.find((o) => o.id === reviewOrderId);
           const isDeliveryOrder = targetOrder?.fulfillment_type === 'delivery';
           return (
-            <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+            <div className="fixed inset-0 z-50 bg-[#0B3D2E]/55 flex items-center justify-center p-4">
               <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4">
                 <h3 className="text-lg font-extrabold text-[#0B3D2E]">
                   {lang === 'ar' ? 'تقييم جودة الوجبة والتوصيل' : 'Rate Meal & Delivery'}
@@ -2375,7 +2375,7 @@ export const StudentPortal: React.FC<{
                       );
                       if (ok) setReviewOrderId(null);
                     }}
-                    className="flex-1 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                    className="flex-1 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold cursor-pointer"
                   >
                     {lang === 'ar' ? 'إرسال التقييم' : 'Submit Review'}
                   </button>
@@ -2394,7 +2394,7 @@ export const StudentPortal: React.FC<{
 
       {/* COMPLAINT MODAL */}
       {complaintOrder && (
-        <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#0B3D2E]/55 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4">
             <h3 className="text-lg font-extrabold text-[#9E3F24]">
               {lang === 'ar' ? 'تقديم شكوى للإدارة' : 'File Order Complaint'}
@@ -2452,7 +2452,7 @@ export const StudentPortal: React.FC<{
           <button
             type="button"
             onClick={() => setTab('cart')}
-            className="w-full min-h-[52px] px-4 rounded-2xl bg-[#0B3D2E] text-[#FFF7E6] shadow-xl flex items-center justify-between gap-3 border border-white/15 active:scale-[0.99] transition-transform cursor-pointer"
+            className="w-full min-h-[52px] px-4 rounded-2xl bg-[#159A6C] text-[#FFF7E6] shadow-xl flex items-center justify-between gap-3 border border-white/15 active:scale-[0.99] transition-transform cursor-pointer"
           >
             <span className="inline-flex items-center gap-2 text-xs font-bold">
               <span className="w-7 h-7 rounded-xl bg-[#F7931E] text-[#13221C] font-extrabold flex items-center justify-center tabular-nums">

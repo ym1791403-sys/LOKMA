@@ -60,7 +60,7 @@ export class ErrorBoundary extends React.Component<
                 this.setState({ hasError: false, errorMessage: '' });
                 window.location.reload();
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B3D2E] text-[#FFF7E6] text-xs font-bold hover:bg-[#072B20] cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#159A6C] text-[#FFF7E6] text-xs font-bold hover:bg-[#0F7A55] cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               <span>إعادة تحميل الصفحة</span>

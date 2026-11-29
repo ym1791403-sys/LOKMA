@@ -461,7 +461,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
         <button
           type="button"
           onClick={handleRetryAll}
-          className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] transition-colors cursor-pointer"
         >
           <RefreshCw className="w-4 h-4" />
           <span>{lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}</span>
@@ -653,7 +653,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
       <div className="bg-white rounded-3xl border border-[#0B3D2E]/12 p-4 sm:p-5 space-y-3 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-[#0B3D2E] text-[#FFF7E6] flex items-center justify-center shrink-0">
+            <span className="w-9 h-9 rounded-xl bg-[#159A6C] text-[#FFF7E6] flex items-center justify-center shrink-0">
               <ShoppingBag className="w-4 h-4" />
             </span>
             <div>
@@ -740,7 +740,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{lang === 'ar' ? 'إعادة ضبط الفلاتر' : 'Reset Filters'}</span>
@@ -972,7 +972,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
                             }
                             className={`w-9 h-9 rounded-xl text-xs font-extrabold tabular-nums transition-colors cursor-pointer ${
                               pageNum === safePage
-                                ? 'bg-[#0B3D2E] text-white'
+                                ? 'bg-[#159A6C] text-white'
                                 : 'border border-[#0B3D2E]/15 text-[#13221C] hover:bg-[#FFF7E6]'
                             }`}
                           >

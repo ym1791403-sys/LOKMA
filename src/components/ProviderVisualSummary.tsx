@@ -237,7 +237,7 @@ export const ProviderVisualSummary: React.FC<ProviderVisualSummaryProps> = ({
               onClick={() => setEarningsRange('daily')}
               className={`px-3.5 py-1.5 min-h-[44px] rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
                 earningsRange === 'daily'
-                  ? 'bg-[#0B3D2E] text-white'
+                  ? 'bg-[#159A6C] text-white'
                   : 'text-[#13221C]/75 hover:text-[#0B3D2E]'
               }`}
             >
@@ -250,7 +250,7 @@ export const ProviderVisualSummary: React.FC<ProviderVisualSummaryProps> = ({
               onClick={() => setEarningsRange('weekly')}
               className={`px-3.5 py-1.5 min-h-[44px] rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
                 earningsRange === 'weekly'
-                  ? 'bg-[#0B3D2E] text-white'
+                  ? 'bg-[#159A6C] text-white'
                   : 'text-[#13221C]/75 hover:text-[#0B3D2E]'
               }`}
             >
@@ -448,7 +448,7 @@ export const ProviderVisualSummary: React.FC<ProviderVisualSummaryProps> = ({
               onClick={() => setDishMetric('revenue')}
               className={`px-3 py-1.5 min-h-[44px] rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
                 dishMetric === 'revenue'
-                  ? 'bg-[#0B3D2E] text-white'
+                  ? 'bg-[#159A6C] text-white'
                   : 'text-[#13221C]/75 hover:text-[#0B3D2E]'
               }`}
             >
@@ -461,7 +461,7 @@ export const ProviderVisualSummary: React.FC<ProviderVisualSummaryProps> = ({
               onClick={() => setDishMetric('qty')}
               className={`px-3 py-1.5 min-h-[44px] rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
                 dishMetric === 'qty'
-                  ? 'bg-[#0B3D2E] text-white'
+                  ? 'bg-[#159A6C] text-white'
                   : 'text-[#13221C]/75 hover:text-[#0B3D2E]'
               }`}
             >
@@ -488,7 +488,7 @@ export const ProviderVisualSummary: React.FC<ProviderVisualSummaryProps> = ({
             <button
               type="button"
               onClick={onNavigateToMeals}
-              className="px-4 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
+              className="px-4 py-2 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] cursor-pointer"
             >
               {lang === 'ar' ? 'إدارة وجبات المطبخ' : 'Manage Kitchen Meals'}
             </button>
