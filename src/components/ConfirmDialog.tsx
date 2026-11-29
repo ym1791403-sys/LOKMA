@@ -49,7 +49,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#0B3D2E]/55 backdrop-blur-xs flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
@@ -96,7 +96,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             className={`flex-1 min-h-[44px] px-4 rounded-xl text-xs font-extrabold text-white transition-colors cursor-pointer disabled:opacity-60 ${
               tone === 'danger'
                 ? 'bg-[#9E3F24] hover:bg-[#7F311B]'
-                : 'bg-[#0B3D2E] hover:bg-[#072B20]'
+                : 'bg-[#159A6C] hover:bg-[#0F7A55]'
             }`}
           >
             {busy

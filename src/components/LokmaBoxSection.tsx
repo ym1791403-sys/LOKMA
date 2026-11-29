@@ -365,9 +365,9 @@ export const LokmaBoxSection: React.FC = () => {
               <button
                 type="button"
                 onClick={openSurveyModal}
-                className="inline-flex items-center justify-center gap-2 px-7 min-h-[50px] rounded-2xl bg-[#0B3D2E] hover:bg-[#072B20] active:scale-[0.98] text-[#FFF7E6] text-sm sm:text-base font-bold transition-all cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-7 min-h-[50px] rounded-2xl bg-[#159A6C] hover:bg-[#0F7A55] active:scale-[0.98] text-[#FFF7E6] text-sm sm:text-base font-bold transition-all cursor-pointer"
               >
-                <ClipboardCheck className="w-5 h-5 text-[#A7C957]" />
+                <ClipboardCheck className="w-5 h-5 text-white" />
                 <span>{lang === 'ar' ? 'شاركنا رأيك' : 'Share Your Feedback'}</span>
               </button>
             </div>
@@ -381,7 +381,7 @@ export const LokmaBoxSection: React.FC = () => {
 
           {/* Visual Showcase Column (Zero product pricing / zero checkout) */}
           <div className="lg:col-span-5">
-            <div className="rounded-[28px] bg-[#0B3D2E] p-4 sm:p-5 text-[#FFF7E6] shadow-lg space-y-4">
+            <div className="rounded-[28px] bg-[#FFF7E6] border border-[#0B3D2E]/12 p-4 sm:p-5 text-[#13221C] shadow-lg space-y-4">
               <div className="relative rounded-2xl overflow-hidden bg-[#FBF0D9] aspect-[4/3]">
                 {!heroImgFailed ? (
                   <img
@@ -457,9 +457,9 @@ export const LokmaBoxSection: React.FC = () => {
         >
           <div className="bg-white rounded-3xl border border-[#0B3D2E]/15 shadow-2xl max-w-lg w-full my-auto overflow-hidden">
             {/* Modal Header */}
-            <div className="bg-[#0B3D2E] text-[#FFF7E6] px-6 py-5 flex items-center justify-between gap-3">
+            <div className="bg-[#159A6C] text-[#FFF7E6] px-6 py-5 flex items-center justify-between gap-3">
               <div>
-                <div className="text-[11px] font-extrabold text-[#A7C957]">
+                <div className="text-[11px] font-extrabold text-white/85">
                   COMING SOON – LOKMA BOX
                 </div>
                 <h3 id="lokma-box-lead-title" className="text-lg font-black mt-0.5">
@@ -691,12 +691,12 @@ export const LokmaBoxSection: React.FC = () => {
                           onClick={() => setWantsToTry(opt.value)}
                           className={`w-full text-start px-3.5 py-2.5 min-h-[44px] rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                             selected
-                              ? 'bg-[#0B3D2E] text-[#FFF7E6] border-[#0B3D2E]'
+                              ? 'bg-[#159A6C] text-[#FFF7E6] border-[#159A6C]'
                               : 'bg-[#FFF7E6]/50 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#159A6C]'
                           }`}
                         >
                           <span>{lang === 'ar' ? opt.ar : opt.en}</span>
-                          {selected && <Check className="w-4 h-4 text-[#A7C957] shrink-0" />}
+                          {selected && <Check className="w-4 h-4 text-white shrink-0" />}
                         </button>
                       );
                     })}
@@ -754,9 +754,9 @@ export const LokmaBoxSection: React.FC = () => {
         >
           <div className="bg-white rounded-3xl border border-[#0B3D2E]/15 shadow-2xl max-w-2xl w-full my-auto overflow-hidden">
             {/* Modal Header */}
-            <div className="bg-[#0B3D2E] text-[#FFF7E6] px-6 py-5 flex items-center justify-between gap-3">
+            <div className="bg-[#159A6C] text-[#FFF7E6] px-6 py-5 flex items-center justify-between gap-3">
               <div>
-                <div className="text-[11px] font-extrabold text-[#A7C957]">
+                <div className="text-[11px] font-extrabold text-white/85">
                   {lang === 'ar'
                     ? 'استبيان أبحاث السوق — LOKMA BOX'
                     : 'LOKMA BOX Market Validation Survey'}
@@ -881,12 +881,12 @@ export const LokmaBoxSection: React.FC = () => {
                               onClick={() => setDailyPrepDifficulty(opt.value)}
                               className={`text-start px-3.5 py-2.5 min-h-[44px] rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                 selected
-                                  ? 'bg-[#0B3D2E] text-[#FFF7E6] border-[#0B3D2E]'
+                                  ? 'bg-[#159A6C] text-[#FFF7E6] border-[#159A6C]'
                                   : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#159A6C]'
                               }`}
                             >
                               <span>{lang === 'ar' ? opt.ar : opt.en}</span>
-                              {selected && <Check className="w-4 h-4 text-[#A7C957] shrink-0" />}
+                              {selected && <Check className="w-4 h-4 text-white shrink-0" />}
                             </button>
                           );
                         })}
@@ -910,12 +910,12 @@ export const LokmaBoxSection: React.FC = () => {
                               onClick={() => setBiggestFoodProblem(opt.value)}
                               className={`text-start px-3.5 py-2.5 min-h-[44px] rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                 selected
-                                  ? 'bg-[#0B3D2E] text-[#FFF7E6] border-[#0B3D2E]'
+                                  ? 'bg-[#159A6C] text-[#FFF7E6] border-[#159A6C]'
                                   : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#159A6C]'
                               }`}
                             >
                               <span>{lang === 'ar' ? opt.ar : opt.en}</span>
-                              {selected && <Check className="w-4 h-4 text-[#A7C957] shrink-0" />}
+                              {selected && <Check className="w-4 h-4 text-white shrink-0" />}
                             </button>
                           );
                         })}
@@ -952,7 +952,7 @@ export const LokmaBoxSection: React.FC = () => {
                               <span
                                 className={`w-4 h-4 rounded flex items-center justify-center shrink-0 border ${
                                   selected
-                                    ? 'bg-[#0B3D2E] border-[#0B3D2E] text-white'
+                                    ? 'bg-[#159A6C] border-[#0B3D2E] text-white'
                                     : 'border-[#0B3D2E]/30 bg-white'
                                 }`}
                               >
@@ -981,12 +981,12 @@ export const LokmaBoxSection: React.FC = () => {
                               onClick={() => setPreferredPrepTime(opt.value)}
                               className={`text-start px-3.5 py-2.5 min-h-[44px] rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                 selected
-                                  ? 'bg-[#0B3D2E] text-[#FFF7E6] border-[#0B3D2E]'
+                                  ? 'bg-[#159A6C] text-[#FFF7E6] border-[#159A6C]'
                                   : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#159A6C]'
                               }`}
                             >
                               <span>{lang === 'ar' ? opt.ar : opt.en}</span>
-                              {selected && <Check className="w-4 h-4 text-[#A7C957] shrink-0" />}
+                              {selected && <Check className="w-4 h-4 text-white shrink-0" />}
                             </button>
                           );
                         })}
@@ -996,7 +996,7 @@ export const LokmaBoxSection: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleAdvanceSurveyStep}
-                      className="w-full min-h-[48px] rounded-2xl bg-[#0B3D2E] hover:bg-[#072B20] text-[#FFF7E6] text-sm font-black transition-colors cursor-pointer"
+                      className="w-full min-h-[48px] rounded-2xl bg-[#159A6C] hover:bg-[#0F7A55] text-[#FFF7E6] text-sm font-black transition-colors cursor-pointer"
                     >
                       {lang === 'ar'
                         ? 'التالي: الميزانية والتوقيت ←'
@@ -1022,12 +1022,12 @@ export const LokmaBoxSection: React.FC = () => {
                               onClick={() => setPreferredBudgetTier(opt.value)}
                               className={`text-start px-3.5 py-3 min-h-[46px] rounded-xl border text-xs font-extrabold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                 selected
-                                  ? 'bg-[#0B3D2E] text-[#FFF7E6] border-[#0B3D2E]'
+                                  ? 'bg-[#159A6C] text-[#FFF7E6] border-[#159A6C]'
                                   : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#159A6C]'
                               }`}
                             >
                               <span>{lang === 'ar' ? opt.ar : opt.en}</span>
-                              {selected && <Check className="w-4 h-4 text-[#A7C957] shrink-0" />}
+                              {selected && <Check className="w-4 h-4 text-white shrink-0" />}
                             </button>
                           );
                         })}
@@ -1051,12 +1051,12 @@ export const LokmaBoxSection: React.FC = () => {
                               onClick={() => setPurchaseFrequency(opt.value)}
                               className={`text-start px-3.5 py-2.5 min-h-[44px] rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                 selected
-                                  ? 'bg-[#0B3D2E] text-[#FFF7E6] border-[#0B3D2E]'
+                                  ? 'bg-[#159A6C] text-[#FFF7E6] border-[#159A6C]'
                                   : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#159A6C]'
                               }`}
                             >
                               <span>{lang === 'ar' ? opt.ar : opt.en}</span>
-                              {selected && <Check className="w-4 h-4 text-[#A7C957] shrink-0" />}
+                              {selected && <Check className="w-4 h-4 text-white shrink-0" />}
                             </button>
                           );
                         })}
@@ -1080,12 +1080,12 @@ export const LokmaBoxSection: React.FC = () => {
                               onClick={() => setPreferredBoxTiming(opt.value)}
                               className={`text-start px-3.5 py-2.5 min-h-[44px] rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                 selected
-                                  ? 'bg-[#0B3D2E] text-[#FFF7E6] border-[#0B3D2E]'
+                                  ? 'bg-[#159A6C] text-[#FFF7E6] border-[#159A6C]'
                                   : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#159A6C]'
                               }`}
                             >
                               <span>{lang === 'ar' ? opt.ar : opt.en}</span>
-                              {selected && <Check className="w-4 h-4 text-[#A7C957] shrink-0" />}
+                              {selected && <Check className="w-4 h-4 text-white shrink-0" />}
                             </button>
                           );
                         })}
@@ -1109,12 +1109,12 @@ export const LokmaBoxSection: React.FC = () => {
                               onClick={() => setWillingToBuy(opt.value)}
                               className={`w-full text-start px-3.5 py-2.5 min-h-[44px] rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                 selected
-                                  ? 'bg-[#0B3D2E] text-[#FFF7E6] border-[#0B3D2E]'
+                                  ? 'bg-[#159A6C] text-[#FFF7E6] border-[#159A6C]'
                                   : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#159A6C]'
                               }`}
                             >
                               <span>{lang === 'ar' ? opt.ar : opt.en}</span>
-                              {selected && <Check className="w-4 h-4 text-[#A7C957] shrink-0" />}
+                              {selected && <Check className="w-4 h-4 text-white shrink-0" />}
                             </button>
                           );
                         })}

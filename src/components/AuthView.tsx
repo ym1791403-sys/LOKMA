@@ -331,7 +331,7 @@ export const AuthView: React.FC = () => {
     return (
       <div className="max-w-md mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <div className="bg-white rounded-3xl border border-[#0B3D2E]/12 p-7 sm:p-9 shadow-sm space-y-5">
-          <div className="w-12 h-12 rounded-2xl bg-[#F7931E]/20 text-[#8A5A00] flex items-center justify-center">
+          <div className="w-12 h-12 rounded-2xl bg-[#159A6C]/15 text-[#0F7A55] flex items-center justify-center">
             <MailCheck className="w-6 h-6" />
           </div>
           <h1 className="text-xl font-extrabold text-[#0B3D2E]">
@@ -368,7 +368,7 @@ export const AuthView: React.FC = () => {
                   navigateAfterAuth();
                 }
               }}
-              className="w-full py-3 rounded-2xl bg-[#0B3D2E] text-white font-bold text-sm hover:bg-[#072B20] disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3 rounded-2xl bg-[#159A6C] text-white font-bold text-sm hover:bg-[#0F7A55] disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
             >
               {signingIn ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -428,7 +428,7 @@ export const AuthView: React.FC = () => {
       ? 'bg-[#F7931E]'
       : passwordStrength.score === 3
       ? 'bg-[#A7C957]'
-      : 'bg-[#0B3D2E]';
+      : 'bg-[#159A6C]';
 
   const roleOptions: Array<{
     id: SignupRole;
@@ -489,7 +489,7 @@ export const AuthView: React.FC = () => {
             type="button"
             onClick={() => handleModeSwitch('login')}
             className={`py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-extrabold transition-colors cursor-pointer ${
-              mode === 'login' ? 'bg-[#0B3D2E] text-white shadow-xs' : 'text-[#4E6359]'
+              mode === 'login' ? 'bg-[#159A6C] text-white shadow-xs' : 'text-[#4E6359]'
             }`}
           >
             {isAr ? 'تسجيل الدخول' : 'Sign In'}
@@ -498,7 +498,7 @@ export const AuthView: React.FC = () => {
             type="button"
             onClick={() => handleModeSwitch('register')}
             className={`py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-extrabold transition-colors cursor-pointer ${
-              mode === 'register' ? 'bg-[#0B3D2E] text-white shadow-xs' : 'text-[#4E6359]'
+              mode === 'register' ? 'bg-[#159A6C] text-white shadow-xs' : 'text-[#4E6359]'
             }`}
           >
             {isAr ? 'إنشاء حساب جديد' : 'Create Account'}
@@ -620,7 +620,7 @@ export const AuthView: React.FC = () => {
                     onClick={() => setRole(opt.id)}
                     className={`p-3 rounded-2xl border text-start transition-all cursor-pointer flex sm:flex-col items-center sm:items-start gap-2.5 sm:gap-1.5 ${
                       active
-                        ? 'bg-[#0B3D2E] text-white border-[#0B3D2E] shadow-xs'
+                        ? 'bg-[#159A6C] text-white border-[#159A6C] shadow-xs'
                         : 'bg-[#FFF7E6]/70 text-[#13221C] border-[#0B3D2E]/15 hover:border-[#0B3D2E]/35'
                     }`}
                   >
@@ -726,7 +726,7 @@ export const AuthView: React.FC = () => {
                 <button
                   type="submit"
                   disabled={signingIn || otpCode.length !== 6}
-                  className="flex-1 py-3 min-h-[44px] rounded-2xl bg-[#F7931E] hover:bg-[#E08112] disabled:opacity-60 text-[#13221C] font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer"
+                  className="flex-1 py-3 min-h-[44px] rounded-2xl bg-[#159A6C] hover:bg-[#0F7A55] disabled:opacity-60 text-white font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {signingIn && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>
@@ -1003,7 +1003,7 @@ export const AuthView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setTermsModalOpen(true)}
-                        className="font-extrabold text-[#0B3D2E] underline hover:text-[#F7931E] cursor-pointer"
+                        className="font-extrabold text-[#0B3D2E] underline hover:text-[#159A6C] cursor-pointer"
                       >
                         {isAr ? 'الشروط والأحكام وسياسة الخصوصية' : 'Terms & Conditions and Privacy Policy'}
                       </button>
@@ -1019,7 +1019,7 @@ export const AuthView: React.FC = () => {
               <button
                 type="submit"
                 disabled={signingIn || authLoading}
-                className="w-full py-3 min-h-[46px] rounded-2xl bg-[#F7931E] hover:bg-[#E08112] disabled:opacity-60 text-[#13221C] font-extrabold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                className="w-full py-3 min-h-[46px] rounded-2xl bg-[#159A6C] hover:bg-[#0F7A55] disabled:opacity-60 text-white font-extrabold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
               >
                 {signingIn && <Loader2 className="w-4 h-4 animate-spin" />}
                 {mode === 'reset' && !signingIn && <KeyRound className="w-4 h-4" />}
@@ -1078,7 +1078,7 @@ export const AuthView: React.FC = () => {
               type="button"
               disabled={signingIn || authLoading}
               onClick={handleGoogleLogin}
-              className="w-full py-3.5 px-5 min-h-[46px] rounded-2xl bg-[#0B3D2E] hover:bg-[#072B20] disabled:opacity-60 text-white font-bold text-sm transition-colors flex items-center justify-center gap-3 cursor-pointer shadow-sm"
+              className="w-full py-3.5 px-5 min-h-[46px] rounded-2xl bg-[#159A6C] hover:bg-[#0F7A55] disabled:opacity-60 text-white font-bold text-sm transition-colors flex items-center justify-center gap-3 cursor-pointer shadow-sm"
             >
               {signingIn ? (
                 <>
@@ -1137,7 +1137,7 @@ export const AuthView: React.FC = () => {
       {/* Terms & Conditions Modal */}
       {termsModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0B3D2E]/55 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
         >
@@ -1189,7 +1189,7 @@ export const AuthView: React.FC = () => {
                   setAcceptedTerms(true);
                   setTermsModalOpen(false);
                 }}
-                className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
+                className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] cursor-pointer"
               >
                 {isAr ? 'موافق وإغلاق' : 'Accept & Close'}
               </button>

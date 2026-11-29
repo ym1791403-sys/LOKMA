@@ -238,9 +238,9 @@ export const EventsPortal: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       {/* Header Banner */}
-      <div className="bg-[#0B3D2E] text-[#FFF7E6] rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div className="bg-[#159A6C] text-[#FFF7E6] rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F7931E]">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-white/85">
             <Sparkles className="w-4 h-4" />
             <span>
               {lang === 'ar'
@@ -253,7 +253,7 @@ export const EventsPortal: React.FC = () => {
               ? 'الفعاليات، الورش، والدورات التدريبية'
               : 'Events, Workshops & Training Courses'}
           </h1>
-          <p className="text-xs sm:text-sm text-[#FFF7E6]/80 max-w-2xl">
+          <p className="text-xs sm:text-sm text-white/85 max-w-2xl">
             {lang === 'ar'
               ? 'اكتشف أحدث الورش الطلابية ودورات سلامة الغذاء وتجمعات الأكل البيتي في الفيوم وسجّل حضورك مباشرة.'
               : 'Explore student nutrition workshops, kitchen food-safety courses, and community events in Fayoum.'}
@@ -262,20 +262,20 @@ export const EventsPortal: React.FC = () => {
 
         <div className="bg-white/10 border border-white/15 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3 shrink-0">
           {authLoading ? (
-            <span className="text-xs font-semibold text-[#FFF7E6]/80">
+            <span className="text-xs font-semibold text-white/80">
               {lang === 'ar' ? 'جاري التحقق من الجلسة...' : 'Checking session...'}
             </span>
           ) : supabaseUser ? (
             <div className="text-xs">
-              <div className="font-extrabold text-[#F7931E] flex items-center gap-1.5">
+              <div className="font-extrabold text-white flex items-center gap-1.5">
                 <UserCheck className="w-4 h-4" />
                 <span>{syncedUser?.name || supabaseUser.user_metadata?.full_name || supabaseUser.email}</span>
               </div>
-              <div className="text-[#FFF7E6]/75 mt-0.5">{supabaseUser.email}</div>
+              <div className="text-white/75 mt-0.5">{supabaseUser.email}</div>
             </div>
           ) : (
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-              <span className="text-xs text-[#FFF7E6]/85">
+              <span className="text-xs text-white/85">
                 {lang === 'ar'
                   ? 'سجّل الدخول بحساب جوجل لتأكيد حضورك'
                   : 'Sign in with Google to confirm attendance'}
@@ -301,7 +301,7 @@ export const EventsPortal: React.FC = () => {
             onClick={() => setViewMode('all')}
             className={`px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer transition-colors ${
               viewMode === 'all'
-                ? 'bg-[#0B3D2E] text-white'
+                ? 'bg-[#159A6C] text-white'
                 : 'bg-[#FFF7E6] text-[#13221C] hover:bg-[#F7931E]/20'
             }`}
           >
@@ -314,7 +314,7 @@ export const EventsPortal: React.FC = () => {
               onClick={() => setViewMode('mine')}
               className={`px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer transition-colors ${
                 viewMode === 'mine'
-                  ? 'bg-[#0B3D2E] text-white'
+                  ? 'bg-[#159A6C] text-white'
                   : 'bg-[#FFF7E6] text-[#13221C] hover:bg-[#F7931E]/20'
               }`}
             >
@@ -359,7 +359,7 @@ export const EventsPortal: React.FC = () => {
                   onClick={() => setActiveCategory(cat.id)}
                   className={`px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     activeCategory === cat.id
-                      ? 'bg-[#0B3D2E] text-white'
+                      ? 'bg-[#159A6C] text-white'
                       : 'bg-[#FFF7E6] text-[#13221C] hover:bg-[#F7931E]/20'
                   }`}
                 >
@@ -384,7 +384,7 @@ export const EventsPortal: React.FC = () => {
               <button
                 type="button"
                 onClick={fetchPublishedEvents}
-                className="px-4 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                className="px-4 py-2 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}
               </button>
@@ -416,7 +416,7 @@ export const EventsPortal: React.FC = () => {
                           referrerPolicy="no-referrer"
                         />
                       ) : (
-                        <div className="h-3 bg-[#0B3D2E]" />
+                        <div className="h-3 bg-[#159A6C]" />
                       )}
 
                       <div className="p-5 space-y-3">
@@ -477,7 +477,7 @@ export const EventsPortal: React.FC = () => {
                           type="button"
                           disabled={isSubmitting}
                           onClick={() => handleRegister(ev.id)}
-                          className="w-full py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] disabled:opacity-50 transition-colors cursor-pointer"
+                          className="w-full py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] disabled:opacity-50 transition-colors cursor-pointer"
                         >
                           {isSubmitting
                             ? lang === 'ar'
@@ -518,7 +518,7 @@ export const EventsPortal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewMode('all')}
-                className="px-4 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                className="px-4 py-2 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'استعرض الفعاليات المتاحة' : 'Browse Published Events'}
               </button>
@@ -564,7 +564,7 @@ export const EventsPortal: React.FC = () => {
 
       {/* FOCUSED EVENT DETAIL MODAL (supports returning directly to the event after /login) */}
       {focusedEvent && (
-        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#0B3D2E]/55 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 space-y-4 shadow-2xl border border-[#0B3D2E]/15">
             <div className="flex items-center justify-between gap-3">
               <span
@@ -626,7 +626,7 @@ export const EventsPortal: React.FC = () => {
                 type="button"
                 disabled={submittingEventId === focusedEvent.id}
                 onClick={() => handleRegister(focusedEvent.id)}
-                className="w-full py-3 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] disabled:opacity-50 cursor-pointer"
+                className="w-full py-3 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] disabled:opacity-50 cursor-pointer"
               >
                 {submittingEventId === focusedEvent.id
                   ? lang === 'ar'

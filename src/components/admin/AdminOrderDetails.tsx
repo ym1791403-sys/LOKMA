@@ -131,7 +131,7 @@ export const AdminOrderDetails: React.FC<AdminOrderDetailsProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] transition-colors cursor-pointer"
         >
           <BackArrow className="w-4 h-4" />
           <span>{lang === 'ar' ? 'العودة لقائمة الطلبات' : 'Back to Orders'}</span>
@@ -323,7 +323,7 @@ export const AdminOrderDetails: React.FC<AdminOrderDetailsProps> = ({
                     type="button"
                     disabled={!selectedPartnerId || busy}
                     onClick={handleAssign}
-                    className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] disabled:opacity-50 transition-colors cursor-pointer"
+                    className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] disabled:opacity-50 transition-colors cursor-pointer"
                   >
                     {lang === 'ar' ? 'تعيين المندوب' : 'Assign Partner'}
                   </button>
@@ -345,7 +345,7 @@ export const AdminOrderDetails: React.FC<AdminOrderDetailsProps> = ({
                   type="button"
                   disabled={busy}
                   onClick={() => handleTransition('accepted')}
-                  className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] disabled:opacity-50 cursor-pointer"
                 >
                   {lang === 'ar' ? 'تأكيد الطلب' : 'Confirm Order'}
                 </button>
