@@ -19,11 +19,11 @@ import {
   Wallet,
   Zap,
 } from 'lucide-react';
-import heroMealPhoto from '../assets/images/hero_egyptian_homemade_table_1795442171477.jpg';
-import homemadePackagingPhoto from '../assets/images/homemade_packaging_prep_1795442588513.jpg';
-import mealKitPhoto from '../assets/images/ready_to_cook_meal_kit_1795442171755.jpg';
-import kitchenCookingPhoto from '../assets/images/shared_kitchen_cooking_1795442172702.jpg';
-import studentsSharingPhoto from '../assets/images/students_sharing_homemade_meal_1795442172430.jpg';
+import heroMealPhoto from '../assets/images/placeholder.svg';
+import homemadePackagingPhoto from '../assets/images/placeholder.svg';
+import mealKitPhoto from '../assets/images/placeholder.svg';
+import kitchenCookingPhoto from '../assets/images/placeholder.svg';
+import studentsSharingPhoto from '../assets/images/placeholder.svg';
 import { useFirebaseAuth } from '../context/FirebaseAuthContext';
 import { useLokma } from '../context/LokmaContext';
 import { getPerMealBudget, getProviderRatingStats } from '../utils/recommendation';
