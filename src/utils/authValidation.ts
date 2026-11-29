@@ -198,10 +198,4 @@ export async function hashPhoneE164(e164Phone: string): Promise<string> {
   return bytes.map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/**
- * Builds a deterministic, non-PII Firebase Auth credential email alias for phone-registered accounts
- * so Firebase Auth securely hashes and verifies the user's password server-side.
- */
-export function buildPhoneAuthAlias(phoneHash: string): string {
-  return `p_${phoneHash.slice(0, 24)}@phone.lokma.app`;
-}
+

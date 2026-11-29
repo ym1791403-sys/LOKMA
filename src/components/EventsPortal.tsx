@@ -10,7 +10,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { useFirebaseAuth } from '../context/FirebaseAuthContext';
+import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { useLokma } from '../context/LokmaContext';
 
 interface ApiEvent {
@@ -48,13 +48,13 @@ function isSafeImageUrl(url: string | null): url is string {
 export const EventsPortal: React.FC = () => {
   const { lang, setView, pushToast } = useLokma();
   const {
-    firebaseUser,
+    supabaseUser,
     syncedUser,
     authLoading,
     returnTarget,
     setReturnTarget,
     getIdToken,
-  } = useFirebaseAuth();
+  } = useSupabaseAuth();
 
   const [events, setEvents] = useState<ApiEvent[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(true);
@@ -101,7 +101,7 @@ export const EventsPortal: React.FC = () => {
   }, [returnTarget.eventId]);
 
   const fetchMyRegistrations = useCallback(async () => {
-    if (!firebaseUser) {
+    if (!supabaseUser) {
       setRegistrations([]);
       return;
     }
@@ -123,7 +123,7 @@ export const EventsPortal: React.FC = () => {
     } finally {
       setLoadingRegs(false);
     }
-  }, [firebaseUser, getIdToken]);
+  }, [supabaseUser, getIdToken]);
 
   useEffect(() => {
     fetchPublishedEvents();
@@ -160,7 +160,7 @@ export const EventsPortal: React.FC = () => {
   }, [events, activeCategory, searchQuery]);
 
   const handleRegister = async (eventId: string) => {
-    if (!firebaseUser) {
+    if (!supabaseUser) {
       redirectToLoginForEvent(eventId);
       return;
     }
@@ -265,13 +265,13 @@ export const EventsPortal: React.FC = () => {
             <span className="text-xs font-semibold text-[#FFF7E6]/80">
               {lang === 'ar' ? 'جاري التحقق من الجلسة...' : 'Checking session...'}
             </span>
-          ) : firebaseUser ? (
+          ) : supabaseUser ? (
             <div className="text-xs">
               <div className="font-extrabold text-[#F7931E] flex items-center gap-1.5">
                 <UserCheck className="w-4 h-4" />
-                <span>{syncedUser?.name || firebaseUser.displayName || firebaseUser.email}</span>
+                <span>{syncedUser?.name || supabaseUser.user_metadata?.full_name || supabaseUser.email}</span>
               </div>
-              <div className="text-[#FFF7E6]/75 mt-0.5">{firebaseUser.email}</div>
+              <div className="text-[#FFF7E6]/75 mt-0.5">{supabaseUser.email}</div>
             </div>
           ) : (
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
@@ -308,7 +308,7 @@ export const EventsPortal: React.FC = () => {
             {lang === 'ar' ? `الفعاليات المتاحة (${events.length})` : `Published Events (${events.length})`}
           </button>
 
-          {firebaseUser && (
+          {supabaseUser && (
             <button
               type="button"
               onClick={() => setViewMode('mine')}
@@ -483,7 +483,7 @@ export const EventsPortal: React.FC = () => {
                             ? lang === 'ar'
                               ? 'جاري التسجيل...'
                               : 'Registering...'
-                            : firebaseUser
+                            : supabaseUser
                             ? lang === 'ar'
                               ? 'تسجيل الحضور الآن'
                               : 'Register Now'
@@ -632,7 +632,7 @@ export const EventsPortal: React.FC = () => {
                   ? lang === 'ar'
                     ? 'جاري التسجيل...'
                     : 'Registering...'
-                  : firebaseUser
+                  : supabaseUser
                   ? lang === 'ar'
                     ? 'تأكيد تسجيل الحضور'
                     : 'Confirm Registration'

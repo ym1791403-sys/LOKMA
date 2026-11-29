@@ -33,7 +33,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { useFirebaseAuth } from '../context/FirebaseAuthContext';
+import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { useLokma } from '../context/LokmaContext';
 import {
   ComplaintStatus,
@@ -211,7 +211,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     pushToast,
   } = useLokma();
 
-  const { firebaseUser, isAdmin, authLoading, signOutUser, setReturnTarget } = useFirebaseAuth();
+  const { supabaseUser, isAdmin, authLoading, signOutUser, setReturnTarget, getIdToken } = useSupabaseAuth();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -324,7 +324,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
   // Verify admin authorization directly against Backend Express middleware
   const verifyBackendAdmin = useCallback(async () => {
-    if (!firebaseUser) {
+    if (!supabaseUser) {
       setBackendLoading(false);
       setBackendAuthorized(false);
       setBackendError(null);
@@ -333,7 +333,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     setBackendLoading(true);
     setBackendError(null);
     try {
-      const token = await firebaseUser.getIdToken();
+      const token = await getIdToken();
       const res = await fetch('/api/admin/dashboard', {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -358,7 +358,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     } finally {
       setBackendLoading(false);
     }
-  }, [firebaseUser, lang]);
+  }, [supabaseUser, lang]);
 
   useEffect(() => {
     if (!authLoading) {
@@ -367,9 +367,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   }, [authLoading, verifyBackendAdmin, verifyAttempt]);
 
   const verifyAdminAction = useCallback(async (): Promise<boolean> => {
-    if (!firebaseUser) return false;
+    if (!supabaseUser) return false;
     try {
-      const token = await firebaseUser.getIdToken();
+      const token = await getIdToken();
       const res = await fetch('/api/admin/dashboard', {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -385,14 +385,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     } catch {
       return false;
     }
-  }, [firebaseUser]);
+  }, [supabaseUser]);
 
   const fetchAdminEvents = useCallback(async () => {
-    if (!firebaseUser || !backendAuthorized) return;
+    if (!supabaseUser || !backendAuthorized) return;
     setEventsLoading(true);
     setEventsError(null);
     try {
-      const token = await firebaseUser.getIdToken();
+      const token = await getIdToken();
       const res = await fetch('/api/admin/events', {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -406,14 +406,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     } finally {
       setEventsLoading(false);
     }
-  }, [firebaseUser, backendAuthorized, lang]);
+  }, [supabaseUser, backendAuthorized, lang]);
 
   const fetchAdminRegistrations = useCallback(async () => {
-    if (!firebaseUser || !backendAuthorized) return;
+    if (!supabaseUser || !backendAuthorized) return;
     setRegsLoading(true);
     setRegsError(null);
     try {
-      const token = await firebaseUser.getIdToken();
+      const token = await getIdToken();
       const res = await fetch('/api/admin/registrations', {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -427,7 +427,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     } finally {
       setRegsLoading(false);
     }
-  }, [firebaseUser, backendAuthorized, lang]);
+  }, [supabaseUser, backendAuthorized, lang]);
 
   useEffect(() => {
     if (backendAuthorized && activeSection === 'events') {
@@ -804,10 +804,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
   const handleSaveEvent = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!firebaseUser || !evTitle.trim() || !evStartsAt) return;
+    if (!supabaseUser || !evTitle.trim() || !evStartsAt) return;
     setSavingEvent(true);
     try {
-      const token = await firebaseUser.getIdToken();
+      const token = await getIdToken();
       const endpoint = editingEventId
         ? `/api/admin/events/${editingEventId}`
         : '/api/admin/events';
@@ -851,9 +851,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   };
 
   const handleDeleteEvent = async (eventId: string) => {
-    if (!firebaseUser) return;
+    if (!supabaseUser) return;
     try {
-      const token = await firebaseUser.getIdToken();
+      const token = await getIdToken();
       const res = await fetch(`/api/admin/events/${eventId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
@@ -869,7 +869,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   // -------------------------------------------------------
   // Auth & Backend RBAC Gates
   // -------------------------------------------------------
-  if (authLoading || (firebaseUser && backendLoading)) {
+  if (authLoading || (supabaseUser && backendLoading)) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -913,18 +913,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     );
   }
 
-  if (!firebaseUser || !isAdmin || !backendAuthorized) {
+  if (!supabaseUser || !isAdmin || !backendAuthorized) {
     return (
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-12" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
         <div className="bg-white rounded-3xl border border-[#B43C25]/30 p-8 sm:p-10 text-center space-y-4 shadow-sm">
           <div className="w-14 h-14 rounded-2xl bg-[#B43C25]/12 text-[#B43C25] flex items-center justify-center mx-auto">
-            {firebaseUser ? <ShieldAlert className="w-7 h-7" /> : <Lock className="w-7 h-7" />}
+            {supabaseUser ? <ShieldAlert className="w-7 h-7" /> : <Lock className="w-7 h-7" />}
           </div>
           <h1 className="text-2xl font-extrabold text-[#13221C]">
             {lang === 'ar' ? 'غير مصرّح' : 'Unauthorized'}
           </h1>
           <p className="text-sm text-[#4E6359] leading-relaxed max-w-md mx-auto">
-            {firebaseUser
+            {supabaseUser
               ? lang === 'ar'
                 ? 'حسابك الحالي لا يملك صلاحيات المشرف المعتمدة على الخادم للوصول إلى لوحة الإدارة.'
                 : 'Your account does not have server-verified administrator privileges.'
@@ -933,7 +933,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               : 'Sign in with an authorized administrator account to access this console.'}
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
-            {!firebaseUser && (
+            {!supabaseUser && (
               <button
                 type="button"
                 onClick={() => {
@@ -1172,8 +1172,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           </div>
 
           <div className="pt-4 mt-6 border-t border-[#0B3D2E]/10 space-y-2">
-            <p className="px-2 text-[11px] text-[#4E6359] truncate" title={firebaseUser.email || ''}>
-              {firebaseUser.email}
+            <p className="px-2 text-[11px] text-[#4E6359] truncate" title={supabaseUser.email || ''}>
+              {supabaseUser.email}
             </p>
             <button
               type="button"

@@ -19,10 +19,9 @@ import {
   UtensilsCrossed,
   X,
 } from 'lucide-react';
-import { doc, getDoc, Timestamp } from 'firebase/firestore';
-import { useFirebaseAuth } from '../../context/FirebaseAuthContext';
+import { supabase } from '../../lib/supabase';
+import { useSupabaseAuth } from '../../context/SupabaseAuthContext';
 import { useLokma } from '../../context/LokmaContext';
-import { db } from '../../lib/firebase';
 import { Language, Meal, Order } from '../../types/database';
 import {
   compressImageToDataUrl,
@@ -139,7 +138,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
   onNavigateNew,
   onNavigateEdit,
 }) => {
-  const { getIdToken } = useFirebaseAuth();
+  const { getIdToken } = useSupabaseAuth();
   const {
     lang,
     meals,
@@ -250,7 +249,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
     return map;
   }, [orders]);
 
-  // Fetch meal directly by ID from Firestore when entering /admin/meals/:id/edit
+  // Fetch meal directly by ID from Supabase when entering /admin/meals/:id/edit
   useEffect(() => {
     if (mode !== 'edit' || !editingMealId) {
       setFetchedEditMeal(null);
@@ -263,10 +262,16 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
     setFetchingEditMeal(true);
     setFetchEditError(null);
 
-    getDoc(doc(db, 'meals', editingMealId))
-      .then((snap) => {
+    const loadMeal = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('meals')
+          .select('*')
+          .eq('id', editingMealId)
+          .maybeSingle();
         if (cancelled) return;
-        if (!snap.exists()) {
+        if (error) throw error;
+        if (!data) {
           setFetchedEditMeal(null);
           setFetchEditError(
             lang === 'ar'
@@ -275,7 +280,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
           );
           return;
         }
-        const d = snap.data();
+        const d: Record<string, unknown> = data;
         if (d.deleted_at) {
           setFetchedEditMeal(null);
           setFetchEditError(
@@ -286,9 +291,13 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
           return;
         }
         const toIso = (val: unknown) =>
-          val instanceof Timestamp ? val.toDate().toISOString() : typeof val === 'string' ? val : new Date().toISOString();
+          typeof val === 'string'
+            ? val
+            : val instanceof Date
+            ? val.toISOString()
+            : new Date().toISOString();
         setFetchedEditMeal({
-          id: snap.id,
+          id: String(data.id ?? editingMealId),
           provider_id: String(d.provider_id || ''),
           provider_name: d.provider_name ? String(d.provider_name) : undefined,
           category_id: String(d.category_id || ''),
@@ -304,21 +313,22 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
           ingredients_text: d.ingredients_text ? String(d.ingredients_text) : undefined,
           allergen_ids: Array.isArray(d.allergen_ids) ? d.allergen_ids.map(String) : [],
           dietary_pref_ids: Array.isArray(d.dietary_pref_ids) ? d.dietary_pref_ids.map(String) : [],
-          created_at: toIso(d.createdAt),
-          updated_at: toIso(d.updatedAt),
+          created_at: toIso(d.created_at ?? d.createdAt),
+          updated_at: toIso(d.updated_at ?? d.updatedAt),
         });
-      })
-      .catch(() => {
+      } catch {
         if (cancelled) return;
         setFetchEditError(
           lang === 'ar'
             ? 'تعذر جلب بيانات الوجبة من قاعدة البيانات أو لا تملك صلاحية تعديلها.'
             : 'Could not load meal record or insufficient permissions.'
         );
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setFetchingEditMeal(false);
-      });
+      }
+    };
+
+    void loadMeal();
 
     return () => {
       cancelled = true;
@@ -492,7 +502,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
     setSortBy('newest');
   };
 
-  // Image upload handler: client check -> server magic-byte & size verification -> Firestore compression
+  // Image upload handler: client check -> server magic-byte & size verification -> client-side compression
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -1532,7 +1542,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
         </div>
       )}
 
-      {/* Error State (Firestore sync failure) */}
+      {/* Error State (Supabase sync failure) */}
       {error && (
         <div className="bg-white rounded-3xl border border-[#B43C25]/30 p-8 text-center space-y-4">
           <AlertTriangle className="w-9 h-9 text-[#B43C25] mx-auto" />

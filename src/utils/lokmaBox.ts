@@ -1,5 +1,4 @@
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { supabase } from '../lib/supabase';
 import {
   Language,
   LokmaBoxBudgetTier,
@@ -102,6 +101,12 @@ export function getOptionLabel<T extends string>(
 const LEAD_PHONES_STORAGE_KEY = 'lokma_box_submitted_phones_v1';
 const SURVEY_RESPONDENT_STORAGE_KEY = 'lokma_box_respondent_id_v1';
 const SURVEY_SUBMITTED_STORAGE_KEY = 'lokma_box_survey_submitted_v1';
+
+function newRowId(): string {
+  return typeof globalThis.crypto?.randomUUID === 'function'
+    ? globalThis.crypto.randomUUID()
+    : `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+}
 
 export async function sha256Hex(input: string): Promise<string> {
   const bytes = new TextEncoder().encode(input);
@@ -459,14 +464,16 @@ export async function submitLokmaBoxLead(
   }
 
   try {
-    const leadId = await buildLokmaBoxLeadDocId(validated.data.phone);
-    await setDoc(doc(db, 'lokma_box_leads', leadId), {
+    const nowIso = new Date().toISOString();
+    const { error } = await supabase.from('lokma_box_leads').insert({
+      id: newRowId(),
       ...validated.data,
       user_id: uid || null,
       source: 'landing_lokma_box',
-      consent_accepted_at: serverTimestamp(),
-      createdAt: serverTimestamp(),
+      consent_accepted_at: nowIso,
+      created_at: nowIso,
     });
+    if (error) throw error;
     markLeadSubmittedLocally(validated.data.phone);
     return { ok: true };
   } catch (err: unknown) {
@@ -476,7 +483,7 @@ export async function submitLokmaBoxLead(
         : '';
     const msg = err instanceof Error ? err.message : String(err);
 
-    if (code === 'already-exists' || msg.includes('already exists')) {
+    if (code === '23505' || msg.includes('duplicate key')) {
       markLeadSubmittedLocally(validated.data.phone);
       return {
         ok: false,
@@ -486,15 +493,15 @@ export async function submitLokmaBoxLead(
       };
     }
 
-    if (code === 'permission-denied') {
-      // Note: On create-once deterministic IDs, Firestore returns permission-denied when updating an existing document
-      // or if rules were not yet deployed to the remote project. Provide a clear, helpful message.
+    if (code === '42501' || msg.toLowerCase().includes('row-level security')) {
+      // Note: Supabase returns an RLS/policy error when the insert is not allowed
+      // (e.g. policies not yet published). Provide a clear, helpful message.
       return {
         ok: false,
         errorAr:
-          'تعذر إتمام التسجيل: قد يكون هذا الرقم مسجلاً مسبقاً، أو أن قواعد قاعدة البيانات تحتاج إلى النشر.',
+          'تعذر إتمام التسجيل: قد يكون هذا الرقم مسجلاً مسبقاً، أو أن صلاحيات قاعدة البيانات تحتاج إلى التحديث.',
         errorEn:
-          'Could not submit: this phone number may already be registered, or database rules need deployment.',
+          'Could not submit: this phone number may already be registered, or database policies need to be configured.',
       };
     }
 
@@ -530,12 +537,14 @@ export async function submitLokmaBoxSurvey(
   }
 
   try {
-    const surveyId = await buildLokmaBoxSurveyDocId(respondentKey);
-    await setDoc(doc(db, 'lokma_box_surveys', surveyId), {
+    const nowIso = new Date().toISOString();
+    const { error } = await supabase.from('lokma_box_surveys').insert({
+      id: newRowId(),
       ...validated.data,
       user_id: uid || null,
-      createdAt: serverTimestamp(),
+      created_at: nowIso,
     });
+    if (error) throw error;
     markSurveySubmittedLocally(respondentKey);
     return { ok: true };
   } catch (err: unknown) {
@@ -543,8 +552,9 @@ export async function submitLokmaBoxSurvey(
       typeof err === 'object' && err !== null && 'code' in err
         ? String((err as { code?: unknown }).code)
         : '';
+    const msg = err instanceof Error ? err.message : String(err);
 
-    if (code === 'already-exists') {
+    if (code === '23505' || msg.includes('duplicate key')) {
       markSurveySubmittedLocally(respondentKey);
       return {
         ok: false,
@@ -554,13 +564,13 @@ export async function submitLokmaBoxSurvey(
       };
     }
 
-    if (code === 'permission-denied') {
+    if (code === '42501' || msg.toLowerCase().includes('row-level security')) {
       return {
         ok: false,
         errorAr:
-          'تعذر حفظ الاستبيان: ربما أرسلت إجابتك مسبقاً، أو أن قواعد قاعدة البيانات تحتاج إلى التحديث والنشر.',
+          'تعذر حفظ الاستبيان: ربما أرسلت إجابتك مسبقاً، أو أن صلاحيات قاعدة البيانات تحتاج إلى التحديث.',
         errorEn:
-          'Could not submit survey: you may have already submitted, or Firestore rules need deployment.',
+          'Could not submit survey: you may have already submitted, or database policies need to be configured.',
       };
     }
 

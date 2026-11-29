@@ -12,7 +12,7 @@ import {
   Star,
 } from 'lucide-react';
 import studentsSharingPhoto from '../assets/images/placeholder.svg';
-import { useFirebaseAuth } from '../context/FirebaseAuthContext';
+import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { useLokma } from '../context/LokmaContext';
 import { DeliveryMethod } from '../types/database';
 import { getOrderStatusBadge } from './admin/AdminOrderDetails';
@@ -41,7 +41,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
   } = useLokma();
 
   const {
-    firebaseUser,
+    supabaseUser,
     userDoc,
     isAdmin,
     needsEmailVerification,
@@ -49,7 +49,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
     resendVerificationEmail,
     refreshEmailVerification,
     signingIn,
-  } = useFirebaseAuth();
+  } = useSupabaseAuth();
 
   const [tab, setTab] = useState<PartnerTab>('requests');
   const [skippedIds, setSkippedIds] = useState<string[]>([]);
@@ -127,24 +127,24 @@ export const DeliveryPartnerPortal: React.FC = () => {
   }, [deliveryOffers, skippedIds, providerProfiles, myDeliveryPartnerProfile?.university_id]);
 
   const myActiveDeliveries = useMemo(() => {
-    if (!firebaseUser) return [];
+    if (!supabaseUser) return [];
     return orders.filter(
       (o) =>
-        o.delivery_partner_id === firebaseUser.uid &&
+        o.delivery_partner_id === supabaseUser.id &&
         ['assigned', 'picked_up', 'out_for_delivery'].includes(o.status)
     );
-  }, [orders, firebaseUser]);
+  }, [orders, supabaseUser]);
 
   const myCompletedDeliveries = useMemo(() => {
-    if (!firebaseUser) return [];
+    if (!supabaseUser) return [];
     return orders
-      .filter((o) => o.delivery_partner_id === firebaseUser.uid && o.status === 'delivered')
+      .filter((o) => o.delivery_partner_id === supabaseUser.id && o.status === 'delivered')
       .sort(
         (a, b) =>
           Date.parse(b.updated_at || b.created_at) -
           Date.parse(a.updated_at || a.created_at)
       );
-  }, [orders, firebaseUser]);
+  }, [orders, supabaseUser]);
 
   const totalCompletedPages = Math.max(
     1,
@@ -157,11 +157,11 @@ export const DeliveryPartnerPortal: React.FC = () => {
   }, [myCompletedDeliveries, completedPage, totalCompletedPages]);
 
   const myTransactions = useMemo(() => {
-    if (!firebaseUser) return [];
+    if (!supabaseUser) return [];
     return deliveryTransactions
-      .filter((t) => t.delivery_partner_id === firebaseUser.uid)
+      .filter((t) => t.delivery_partner_id === supabaseUser.id)
       .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
-  }, [deliveryTransactions, firebaseUser]);
+  }, [deliveryTransactions, supabaseUser]);
 
   const totalTxPages = Math.max(1, Math.ceil(myTransactions.length / PARTNER_PAGE_SIZE));
   const paginatedTransactions = useMemo(() => {
@@ -186,11 +186,11 @@ export const DeliveryPartnerPortal: React.FC = () => {
   }, [myTransactions]);
 
   const partnerReviews = useMemo(() => {
-    if (!firebaseUser) return [];
+    if (!supabaseUser) return [];
     return reviews.filter(
-      (r) => r.delivery_partner_id === firebaseUser.uid && r.delivery_rating !== null
+      (r) => r.delivery_partner_id === supabaseUser.id && r.delivery_rating !== null
     );
-  }, [reviews, firebaseUser]);
+  }, [reviews, supabaseUser]);
 
   const deliveryRatingSummary = useMemo(() => {
     if (partnerReviews.length === 0) return { avg: 0, count: 0 };
@@ -201,7 +201,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
     };
   }, [partnerReviews]);
 
-  if (!firebaseUser) {
+  if (!supabaseUser) {
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
         <div className="bg-white rounded-3xl border border-[#0B3D2E]/12 overflow-hidden shadow-xs grid grid-cols-1 md:grid-cols-12 items-stretch">
@@ -257,8 +257,8 @@ export const DeliveryPartnerPortal: React.FC = () => {
           </h2>
           <p className="text-xs text-[#4E6359] leading-relaxed">
             {lang === 'ar'
-              ? `أرسلنا رابط التفعيل إلى ${firebaseUser.email}. فعّل بريدك ثم اضغط على زر التحقق للمتابعة.`
-              : `Please verify ${firebaseUser.email} via the link sent to your inbox before accessing partner features.`}
+              ? `أرسلنا رابط التفعيل إلى ${supabaseUser.email}. فعّل بريدك ثم اضغط على زر التحقق للمتابعة.`
+              : `Please verify ${supabaseUser.email} via the link sent to your inbox before accessing partner features.`}
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <button
@@ -286,8 +286,8 @@ export const DeliveryPartnerPortal: React.FC = () => {
   const partnerName =
     myDeliveryPartnerProfile?.full_name ||
     userDoc?.full_name ||
-    firebaseUser.displayName ||
-    firebaseUser.email ||
+    supabaseUser.user_metadata?.full_name ||
+    supabaseUser.email ||
     '';
 
   const handleApplicationSubmit = async () => {

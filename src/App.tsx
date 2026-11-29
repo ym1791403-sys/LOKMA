@@ -14,7 +14,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { LokmaLogo } from './components/LokmaLogo';
 import { Navbar } from './components/Navbar';
 import type { StudentLaunchOptions, StudentTab } from './components/StudentPortal';
-import { FirebaseAuthProvider, useFirebaseAuth } from './context/FirebaseAuthContext';
+import { SupabaseAuthProvider, useSupabaseAuth } from './context/SupabaseAuthContext';
 import { AppView, LokmaProvider, useLokma } from './context/LokmaContext';
 
 // Route-level views are lazy-loaded so the first download stays small:
@@ -168,7 +168,7 @@ function resolveRouteFromLocation(): {
 
 const MainShell: React.FC = () => {
   const { view, setView, lang, toasts } = useLokma();
-  const { setReturnTarget, isAdmin, firestoreConfigError } = useFirebaseAuth();
+  const { setReturnTarget, isAdmin, supabaseConfigError } = useSupabaseAuth();
   const [openCartSignal, setOpenCartSignal] = useState(0);
   const [studentTargetTab, setStudentTargetTab] = useState<StudentTab>('discover');
   const [studentLaunchMealId, setStudentLaunchMealId] = useState<string | null>(null);
@@ -239,11 +239,11 @@ const MainShell: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-[#FFF8EC] text-[#29332E]">
       <Navbar onOpenCart={handleOpenCart} />
 
-      {firestoreConfigError && (
+      {supabaseConfigError && (
         <div className="bg-[#E97858]/15 border-b border-[#E97858]/30 px-4 py-3 text-xs font-bold text-[#9E3F24]">
           <div className="max-w-7xl mx-auto flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>{firestoreConfigError}</span>
+            <span>{supabaseConfigError}</span>
           </div>
         </div>
       )}
@@ -407,11 +407,11 @@ const MainShell: React.FC = () => {
 export default function App() {
   return (
     <ErrorBoundary>
-      <FirebaseAuthProvider>
+      <SupabaseAuthProvider>
         <LokmaProvider>
           <MainShell />
         </LokmaProvider>
-      </FirebaseAuthProvider>
+      </SupabaseAuthProvider>
     </ErrorBoundary>
   );
 }

@@ -24,7 +24,7 @@ import homemadePackagingPhoto from '../assets/images/placeholder.svg';
 import mealKitPhoto from '../assets/images/placeholder.svg';
 import kitchenCookingPhoto from '../assets/images/placeholder.svg';
 import studentsSharingPhoto from '../assets/images/placeholder.svg';
-import { useFirebaseAuth } from '../context/FirebaseAuthContext';
+import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { useLokma } from '../context/LokmaContext';
 import { getPerMealBudget, getProviderRatingStats } from '../utils/recommendation';
 import { LokmaBoxSection } from './LokmaBoxSection';
@@ -50,7 +50,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
     deliveryPricingConfig,
     dataLoading,
   } = useLokma();
-  const { firebaseUser, isAdmin, setReturnTarget } = useFirebaseAuth();
+  const { supabaseUser, isAdmin, setReturnTarget } = useSupabaseAuth();
   const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
 
   const verifiedProviderIds = useMemo(
@@ -99,10 +99,10 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
   }, [myStudentProfile?.university_id, universities]);
 
   const studentSpendingSummary = useMemo(() => {
-    if (!firebaseUser) return null;
+    if (!supabaseUser) return null;
     const validOrders = orders.filter(
       (o) =>
-        o.student_id === firebaseUser.uid &&
+        o.student_id === supabaseUser.id &&
         o.status !== 'cancelled' &&
         o.status !== 'rejected'
     );
@@ -120,7 +120,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
       remainingMonthly,
       perMeal,
     };
-  }, [firebaseUser, orders, myStudentProfile]);
+  }, [supabaseUser, orders, myStudentProfile]);
 
   const navigatePortal = (
     target: 'student' | 'provider' | 'delivery' | 'admin' | 'events' | 'onboarding'
@@ -417,7 +417,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
                       <button
                         type="button"
                         onClick={() =>
-                          firebaseUser ? navigatePortal('provider') : goToSignIn('provider')
+                          supabaseUser ? navigatePortal('provider') : goToSignIn('provider')
                         }
                         className="px-3.5 min-h-[38px] rounded-xl bg-[#0B3D2E] text-[#FFF7E6] text-xs font-bold hover:bg-[#072B20] transition-colors shrink-0 cursor-pointer"
                       >
@@ -694,7 +694,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
               <button
                 type="button"
                 onClick={() =>
-                  firebaseUser ? navigatePortal('provider') : goToSignIn('provider')
+                  supabaseUser ? navigatePortal('provider') : goToSignIn('provider')
                 }
                 className="inline-flex items-center gap-2 px-6 min-h-[44px] rounded-xl bg-[#F7931E] hover:bg-[#E08112] text-[#0B3D2E] text-xs sm:text-sm font-extrabold transition-colors cursor-pointer"
               >
@@ -1184,7 +1184,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
             <button
               type="button"
               onClick={() =>
-                firebaseUser ? navigatePortal('provider') : goToSignIn('provider')
+                supabaseUser ? navigatePortal('provider') : goToSignIn('provider')
               }
               className="text-start bg-white rounded-3xl border border-[#0B3D2E]/12 p-6 hover:-translate-y-0.5 transition-transform cursor-pointer flex flex-col justify-between shadow-xs"
             >
@@ -1209,7 +1209,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
             <button
               type="button"
               onClick={() =>
-                firebaseUser ? navigatePortal('delivery') : goToSignIn('delivery')
+                supabaseUser ? navigatePortal('delivery') : goToSignIn('delivery')
               }
               className="text-start bg-white rounded-3xl border border-[#0B3D2E]/12 p-6 hover:-translate-y-0.5 transition-transform cursor-pointer flex flex-col justify-between shadow-xs"
             >
