@@ -3,10 +3,8 @@ import {
   ArrowLeft,
   ArrowRight,
   Bike,
-  Check,
   CheckCircle2,
   ChefHat,
-  Copy,
   Eye,
   EyeOff,
   FileText,
@@ -23,8 +21,7 @@ import {
   User as UserIcon,
   X,
 } from 'lucide-react';
-import firebaseConfig from '../../firebase-applet-config.json';
-import { SignupRole, useFirebaseAuth } from '../context/FirebaseAuthContext';
+import { SignupRole, useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { AppView, useLokma } from '../context/LokmaContext';
 import {
   evaluatePasswordStrength,
@@ -41,7 +38,7 @@ const RECAPTCHA_CONTAINER_ID = 'lokma-phone-recaptcha';
 export const AuthView: React.FC = () => {
   const { lang, setView, pushToast } = useLokma();
   const {
-    firebaseUser,
+    supabaseUser,
     userDoc,
     isAdmin,
     isVerified,
@@ -69,7 +66,7 @@ export const AuthView: React.FC = () => {
     resendVerificationEmail,
     refreshEmailVerification,
     signOutUser,
-  } = useFirebaseAuth();
+  } = useSupabaseAuth();
 
   const [mode, setMode] = useState<AuthMode>('login');
   const [channel, setChannel] = useState<AuthChannel>('email');
@@ -89,7 +86,6 @@ export const AuthView: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [termsModalOpen, setTermsModalOpen] = useState(false);
-  const [copiedDomain, setCopiedDomain] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
   const BackIcon = lang === 'ar' ? ArrowRight : ArrowLeft;
@@ -139,14 +135,14 @@ export const AuthView: React.FC = () => {
   };
 
   useEffect(() => {
-    if (!authLoading && !signingIn && !authError && !pendingPhoneOtp && firebaseUser && isVerified) {
+    if (!authLoading && !signingIn && !authError && !pendingPhoneOtp && supabaseUser && isVerified) {
       if (returnTarget.view === 'landing' && !userDoc) {
         return;
       }
       navigateAfterAuth(userDoc?.role, true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authLoading, signingIn, authError, pendingPhoneOtp, firebaseUser, isVerified, userDoc?.role, returnTarget.view]);
+  }, [authLoading, signingIn, authError, pendingPhoneOtp, supabaseUser, isVerified, userDoc?.role, returnTarget.view]);
 
   const handleModeSwitch = (next: AuthMode) => {
     clearAuthError();
@@ -331,7 +327,7 @@ export const AuthView: React.FC = () => {
   };
 
   // Pending Email Verification View
-  if (!authLoading && firebaseUser && needsEmailVerification) {
+  if (!authLoading && supabaseUser && needsEmailVerification) {
     return (
       <div className="max-w-md mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <div className="bg-white rounded-3xl border border-[#0B3D2E]/12 p-7 sm:p-9 shadow-sm space-y-5">
@@ -343,8 +339,8 @@ export const AuthView: React.FC = () => {
           </h1>
           <p className="text-sm text-[#4E6359] leading-relaxed">
             {isAr
-              ? `أرسلنا رسالة تفعيل إلى ${firebaseUser.email}. لن يتم اعتبار بريدك موثقًا أو تفعيل الحساب قبل فتح رابط التحقق ثم الضغط على زر المتابعة.`
-              : `We sent a verification link to ${firebaseUser.email}. Your account remains unverified until you open the link and continue below.`}
+              ? `أرسلنا رسالة تفعيل إلى ${supabaseUser.email}. لن يتم اعتبار بريدك موثقًا أو تفعيل الحساب قبل فتح رابط التحقق ثم الضغط على زر المتابعة.`
+              : `We sent a verification link to ${supabaseUser.email}. Your account remains unverified until you open the link and continue below.`}
           </p>
 
           {authError && (
@@ -470,7 +466,7 @@ export const AuthView: React.FC = () => {
 
   return (
     <div className="max-w-xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-      {/* Persistent invisible reCAPTCHA mount for Firebase Phone Auth */}
+      {/* Legacy reCAPTCHA mount — phone OTP no longer uses reCAPTCHA (kept for compatibility) */}
       <div id={RECAPTCHA_CONTAINER_ID} />
 
       <div className="bg-white rounded-3xl border border-[#0B3D2E]/12 p-6 sm:p-9 shadow-sm space-y-6">
@@ -593,46 +589,6 @@ export const AuthView: React.FC = () => {
             className="px-4 py-3 rounded-2xl bg-[#E97858]/12 border border-[#E97858]/35 text-xs sm:text-sm text-[#9E3F24] font-semibold leading-relaxed space-y-2.5"
           >
             <p>{displayedError}</p>
-            {unauthorizedDomainHost && !localError && (
-              <div className="p-3 rounded-xl bg-white/85 border border-[#E97858]/30 text-[11px] text-[#13221C] space-y-2">
-                <p className="font-bold text-[#9E3F24]">
-                  {isAr
-                    ? `لإصلاح الدخول عبر جوجل أو الهاتف على هذا النطاق، أضفه إلى Authorized domains في مشروع Firebase (${firebaseConfig.projectId}):`
-                    : `To enable Google & Phone Auth on this origin, add it to Authorized domains in Firebase project (${firebaseConfig.projectId}):`}
-                </p>
-                <div className="flex items-center justify-between gap-2 bg-[#FFF7E6] border border-[#0B3D2E]/15 rounded-lg px-2.5 py-1.5" dir="ltr">
-                  <code className="text-[11px] font-mono text-[#0B3D2E] truncate">
-                    {unauthorizedDomainHost}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void navigator.clipboard?.writeText(unauthorizedDomainHost);
-                      setCopiedDomain(true);
-                      setTimeout(() => setCopiedDomain(false), 2000);
-                    }}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#0B3D2E] text-white text-[10px] font-bold shrink-0 cursor-pointer"
-                  >
-                    {copiedDomain ? (
-                      <>
-                        <Check className="w-3 h-3" />
-                        <span>{isAr ? 'تم النسخ' : 'Copied'}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3 h-3" />
-                        <span>{isAr ? 'نسخ النطاق' : 'Copy'}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-                <p className="text-[10px] text-[#4E6359]">
-                  {isAr
-                    ? 'المسار: Firebase Console → Authentication → Settings → Authorized domains → Add domain'
-                    : 'Path: Firebase Console → Authentication → Settings → Authorized domains → Add domain'}
-                </p>
-              </div>
-            )}
           </div>
         )}
 
@@ -1164,15 +1120,15 @@ export const AuthView: React.FC = () => {
             <ShieldCheck className="w-4 h-4 text-[#0B3D2E] shrink-0 mt-0.5" />
             <span>
               {isAr
-                ? 'كلمات المرور مشفرة بالكامل عبر Firebase Authentication ولا تُخزّن كنص عادي مطلقاً.'
-                : 'Passwords are encrypted and managed securely by Firebase Authentication—never stored in plaintext.'}
+                ? 'كلمات المرور مشفرة بالكامل عبر Supabase Authentication ولا تُخزّن كنص عادي مطلقاً.'
+                : 'Passwords are encrypted and managed securely by Supabase Authentication—never stored in plaintext.'}
             </span>
           </div>
           {channel === 'phone' && (
             <p className="text-[11px] text-[#4E6359]/90 leading-relaxed ps-6">
               {isAr
-                ? 'ملاحظة: إرسال رسائل SMS الحقيقية (OTP) يعتمد على تفعيل موفر Phone في Firebase Console (Authentication → Sign-in method → Phone).'
-                : 'Note: Live SMS OTP delivery requires the Phone provider enabled in Firebase Console (Authentication → Sign-in method → Phone).'}
+                ? 'ملاحظة: إرسال رسائل SMS الحقيقية (OTP) يعتمد على تفعيل موفر رسائل SMS (Twilio) في لوحة تحكم Supabase (Authentication → Providers → Phone).'
+                : 'Note: Live SMS OTP delivery requires an SMS provider (Twilio) enabled in the Supabase Dashboard (Authentication → Providers → Phone).'}
             </p>
           )}
         </div>
@@ -1221,8 +1177,8 @@ export const AuthView: React.FC = () => {
               </p>
               <p>
                 {isAr
-                  ? '4. لا يُسمح بتكرار رقم الهاتف أو البريد الإلكتروني لأكثر من حساب، وتُحفظ بيانات الجلسة بأمان عبر Firebase Authentication.'
-                  : '4. Duplicate phone numbers or emails are prohibited, and credentials are secured via Firebase Authentication.'}
+                  ? '4. لا يُسمح بتكرار رقم الهاتف أو البريد الإلكتروني لأكثر من حساب، وتُحفظ بيانات الجلسة بأمان عبر Supabase Authentication.'
+                  : '4. Duplicate phone numbers or emails are prohibited, and credentials are secured via Supabase Authentication.'}
               </p>
             </div>
 

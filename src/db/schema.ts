@@ -4,7 +4,7 @@ import { pgEnum, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-c
 export const eventCategoryEnum = pgEnum('event_category', ['workshop', 'course', 'event']);
 export const eventStatusEnum = pgEnum('event_status', ['draft', 'published', 'hidden']);
 
-// 1. users (id comes from Firebase Auth UID on the server)
+// 1. users (id comes from the Supabase Auth user id on the server)
 export const users = pgTable('users', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),

@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import homemadePackagingPhoto from '../assets/images/placeholder.svg';
-import { useFirebaseAuth } from '../context/FirebaseAuthContext';
+import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { useLokma } from '../context/LokmaContext';
 import { Meal, OrderStatus } from '../types/database';
 import { getProviderRatingStats } from '../utils/recommendation';
@@ -54,23 +54,23 @@ export const ProviderPortal: React.FC = () => {
     setView,
   } = useLokma();
 
-  const { firebaseUser, needsEmailVerification, setReturnTarget } = useFirebaseAuth();
+  const { supabaseUser, needsEmailVerification, setReturnTarget } = useSupabaseAuth();
 
   const [tab, setTab] = useState<ProviderTab>('dashboard');
 
   const providerMeals = useMemo(() => {
-    if (!firebaseUser) return [];
+    if (!supabaseUser) return [];
     return meals.filter(
-      (m) => m.provider_id === firebaseUser.uid && m.deleted_at === null
+      (m) => m.provider_id === supabaseUser.id && m.deleted_at === null
     );
-  }, [meals, firebaseUser]);
+  }, [meals, supabaseUser]);
 
   const providerOrders = useMemo(() => {
-    if (!firebaseUser) return [];
+    if (!supabaseUser) return [];
     return orders
-      .filter((o) => o.provider_id === firebaseUser.uid)
+      .filter((o) => o.provider_id === supabaseUser.id)
       .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
-  }, [orders, firebaseUser]);
+  }, [orders, supabaseUser]);
 
   const completedRevenue = providerOrders
     .filter((o) => o.status !== 'cancelled' && o.status !== 'rejected')
@@ -83,10 +83,10 @@ export const ProviderPortal: React.FC = () => {
 
   const ratingStats = useMemo(
     () =>
-      firebaseUser
-        ? getProviderRatingStats(firebaseUser.uid, reviews)
+      supabaseUser
+        ? getProviderRatingStats(supabaseUser.id, reviews)
         : { avg_rating: 0, review_count: 0 },
-    [firebaseUser, reviews]
+    [supabaseUser, reviews]
   );
 
   const mealSalesStats = useMemo(() => {
@@ -114,9 +114,9 @@ export const ProviderPortal: React.FC = () => {
   }, [providerOrders]);
 
   const providerReviews = useMemo(() => {
-    if (!firebaseUser) return [];
-    return reviews.filter((r) => r.provider_id === firebaseUser.uid);
-  }, [reviews, firebaseUser]);
+    if (!supabaseUser) return [];
+    return reviews.filter((r) => r.provider_id === supabaseUser.id);
+  }, [reviews, supabaseUser]);
 
   // Meal Form Modal state
   const [mealModalOpen, setMealModalOpen] = useState(false);
@@ -366,7 +366,7 @@ export const ProviderPortal: React.FC = () => {
     return lang === 'ar' ? map[status].ar : map[status].en;
   };
 
-  if (!firebaseUser) {
+  if (!supabaseUser) {
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
         <div className="bg-white rounded-3xl border border-[#0B3D2E]/12 overflow-hidden shadow-xs grid grid-cols-1 md:grid-cols-12 items-stretch">

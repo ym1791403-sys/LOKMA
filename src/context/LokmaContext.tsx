@@ -1,19 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import {
-  collection,
-  deleteDoc,
-  doc,
-  onSnapshot,
-  query,
-  runTransaction,
-  serverTimestamp,
-  setDoc,
-  Timestamp,
-  updateDoc,
-  where,
-  writeBatch,
-} from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { supabase } from '../lib/supabase';
 import {
   Allergen,
   CartItem,
@@ -53,10 +39,10 @@ import {
   VerificationStatus,
 } from '../types/database';
 import {
-  isFirebaseAccountVerified,
+  isSupabaseAccountVerified,
   PRIMARY_ADMIN_EMAIL,
-  useFirebaseAuth,
-} from './FirebaseAuthContext';
+  useSupabaseAuth,
+} from './SupabaseAuthContext';
 
 export type AppView =
   | 'landing'
@@ -252,10 +238,87 @@ interface LokmaContextValue {
 
 const LokmaContext = createContext<LokmaContextValue | undefined>(undefined);
 
+type SupabaseRow = Record<string, unknown>;
+
+/** Supabase returns timestamptz columns as ISO strings; tolerate Date/legacy values too. */
 function tsToIso(val: unknown): string {
-  if (val instanceof Timestamp) return val.toDate().toISOString();
-  if (typeof val === 'string') return val;
+  if (typeof val === 'string' && val) return val;
+  if (val instanceof Date) return val.toISOString();
   return new Date().toISOString();
+}
+
+function newId(): string {
+  return typeof globalThis.crypto?.randomUUID === 'function'
+    ? globalThis.crypto.randomUUID()
+    : `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+}
+
+async function fetchTableRows(
+  table: string,
+  filter?: { column: string; value: string | boolean | number }
+): Promise<SupabaseRow[]> {
+  let query = supabase.from(table).select('*');
+  if (filter) query = query.eq(filter.column, filter.value);
+  const { data, error } = await query;
+  if (error) throw error;
+  return (data ?? []) as SupabaseRow[];
+}
+
+async function fetchSingleRow(
+  table: string,
+  column: string,
+  value: string
+): Promise<SupabaseRow | null> {
+  const { data, error } = await supabase
+    .from(table)
+    .select('*')
+    .eq(column, value)
+    .maybeSingle();
+  if (error) throw error;
+  return (data ?? null) as SupabaseRow | null;
+}
+
+/**
+ * Update the row(s) matching `match`; if none matched, insert `match` + `row`
+ * (+ `insertExtras`, e.g. a generated id / created_at that only applies on insert).
+ * This mirrors the old Firestore setDoc/updateDoc-on-a-known-id behaviour without
+ * depending on a specific unique constraint existing in the schema.
+ */
+async function updateOrInsert(
+  table: string,
+  match: Record<string, unknown>,
+  row: Record<string, unknown>,
+  insertExtras: Record<string, unknown> = {}
+): Promise<{ ok: boolean; error?: unknown }> {
+  const { data, error } = await supabase.from(table).update(row).match(match).select();
+  if (error) return { ok: false, error };
+  if (Array.isArray(data) && data.length > 0) return { ok: true };
+  const { error: insertError } = await supabase
+    .from(table)
+    .insert({ ...match, ...row, ...insertExtras });
+  if (insertError) return { ok: false, error: insertError };
+  return { ok: true };
+}
+
+/**
+ * Realtime replacement for Firestore onSnapshot: on ANY change to `table`,
+ * re-run `onChange` (which re-fetches the scoped query). Returns an unsubscribe
+ * function. Channel names must be unique per subscription.
+ */
+function subscribeToTable(
+  channelName: string,
+  table: string,
+  onChange: () => void
+): () => void {
+  const channel = supabase
+    .channel(channelName)
+    .on('postgres_changes', { event: '*', schema: 'public', table }, () => {
+      onChange();
+    })
+    .subscribe();
+  return () => {
+    void supabase.removeChannel(channel);
+  };
 }
 
 function mapProviderDoc(id: string, d: Record<string, unknown>): ProviderProfile {
@@ -273,8 +336,8 @@ function mapProviderDoc(id: string, d: Record<string, unknown>): ProviderProfile
     is_accepting_orders: Boolean(d.is_accepting_orders),
     avg_rating: Number(d.avg_rating || 0),
     review_count: Number(d.review_count || 0),
-    created_at: tsToIso(d.createdAt),
-    updated_at: tsToIso(d.updatedAt),
+    created_at: tsToIso(d.created_at ?? d.createdAt),
+    updated_at: tsToIso(d.updated_at ?? d.updatedAt),
   };
 }
 
@@ -302,8 +365,8 @@ function mapMealDoc(id: string, d: Record<string, unknown>): Meal {
     ingredients_text: d.ingredients_text ? String(d.ingredients_text) : undefined,
     allergen_ids: Array.isArray(d.allergen_ids) ? d.allergen_ids.map(String) : [],
     dietary_pref_ids: Array.isArray(d.dietary_pref_ids) ? d.dietary_pref_ids.map(String) : [],
-    created_at: tsToIso(d.createdAt),
-    updated_at: tsToIso(d.updatedAt),
+    created_at: tsToIso(d.created_at ?? d.createdAt),
+    updated_at: tsToIso(d.updated_at ?? d.updatedAt),
   };
 }
 
@@ -331,8 +394,8 @@ function mapOrderDoc(id: string, d: Record<string, unknown>): Order {
     item_count: Number(d.item_count || 0),
     items_summary: Array.isArray(d.items_summary) ? d.items_summary : [],
     status_history: Array.isArray(d.status_history) ? d.status_history : [],
-    created_at: tsToIso(d.createdAt),
-    updated_at: tsToIso(d.updatedAt),
+    created_at: tsToIso(d.created_at ?? d.createdAt),
+    updated_at: tsToIso(d.updated_at ?? d.updatedAt),
   };
 }
 
@@ -351,8 +414,8 @@ function mapDeliveryPartnerDoc(id: string, d: Record<string, unknown>): Delivery
     is_online: Boolean(d.is_online),
     availability_schedule: String(d.availability_schedule || ''),
     completed_deliveries: Number(d.completed_deliveries || 0),
-    created_at: tsToIso(d.createdAt),
-    updated_at: tsToIso(d.updatedAt),
+    created_at: tsToIso(d.created_at ?? d.createdAt),
+    updated_at: tsToIso(d.updated_at ?? d.updatedAt),
   };
 }
 
@@ -370,13 +433,159 @@ function mapReviewDoc(id: string, d: Record<string, unknown>): Review {
     provider_response: d.provider_response ? String(d.provider_response) : null,
     responded_at: d.responded_at ? tsToIso(d.responded_at) : null,
     is_visible: Boolean(d.is_visible),
-    created_at: tsToIso(d.createdAt),
-    updated_at: tsToIso(d.updatedAt),
+    created_at: tsToIso(d.created_at ?? d.createdAt),
+    updated_at: tsToIso(d.updated_at ?? d.updatedAt),
+  };
+}
+
+function mapStudentProfileRow(d: SupabaseRow): StudentProfile {
+  return {
+    user_id: String(d.user_id || ''),
+    university_id: String(d.university_id || ''),
+    university_name: d.university_name ? String(d.university_name) : '',
+    faculty: String(d.faculty || ''),
+    academic_year: d.academic_year ? Number(d.academic_year) : undefined,
+    daily_budget: Number(d.daily_budget || 0),
+    weekly_budget: Number(d.weekly_budget || 0),
+    delivery_location: String(d.delivery_location || ''),
+    allergen_ids: Array.isArray(d.allergen_ids) ? d.allergen_ids.map(String) : [],
+    dietary_pref_ids: Array.isArray(d.dietary_pref_ids) ? d.dietary_pref_ids.map(String) : [],
+    category_prefs:
+      d.category_prefs && typeof d.category_prefs === 'object'
+        ? (d.category_prefs as Record<string, number>)
+        : {},
+    created_at: tsToIso(d.created_at ?? d.createdAt),
+    updated_at: tsToIso(d.updated_at ?? d.updatedAt),
+  };
+}
+
+function mapNotificationRow(id: string, d: SupabaseRow): Notification {
+  return {
+    id,
+    user_id: String(d.user_id || ''),
+    type: (d.type as Notification['type']) || 'order_placed',
+    title: String(d.title || ''),
+    body: String(d.body || ''),
+    order_id: d.order_id ? String(d.order_id) : null,
+    status: d.status === 'read' ? 'read' : 'unread',
+    read_at: d.read_at ? tsToIso(d.read_at) : null,
+    created_at: tsToIso(d.created_at ?? d.createdAt),
+  };
+}
+
+function mapComplaintRow(id: string, d: SupabaseRow): Complaint {
+  return {
+    id,
+    complainant_id: String(d.complainant_id || ''),
+    against_user_id: String(d.against_user_id || ''),
+    order_id: d.order_id ? String(d.order_id) : null,
+    subject: String(d.subject || ''),
+    description: String(d.description || ''),
+    status: (d.status as ComplaintStatus) || 'open',
+    resolved_by: d.resolved_by ? String(d.resolved_by) : null,
+    resolution_note: d.resolution_note ? String(d.resolution_note) : null,
+    resolved_at: d.resolved_at ? tsToIso(d.resolved_at) : null,
+    created_at: tsToIso(d.created_at ?? d.createdAt),
+    updated_at: tsToIso(d.updated_at ?? d.updatedAt),
+  };
+}
+
+function mapDeliveryTransactionRow(id: string, d: SupabaseRow): DeliveryTransaction {
+  return {
+    id,
+    order_id: String(d.order_id || ''),
+    order_number: String(d.order_number || ''),
+    delivery_partner_id: String(d.delivery_partner_id || ''),
+    customer_delivery_fee: Number(d.customer_delivery_fee || 0),
+    partner_earning: Number(d.partner_earning || 0),
+    platform_commission: Number(d.platform_commission || 0),
+    status: d.status === 'settled' ? 'settled' : 'recorded',
+    created_at: tsToIso(d.created_at ?? d.createdAt),
+  };
+}
+
+function mapDeliveryOfferRow(id: string, d: SupabaseRow): DeliveryOffer {
+  return {
+    id,
+    order_id: String(d.order_id || id),
+    order_number: String(d.order_number || ''),
+    provider_id: String(d.provider_id || ''),
+    provider_name: String(d.provider_name || ''),
+    pickup_address: String(d.pickup_address || ''),
+    delivery_area_hint: d.delivery_area_hint ? String(d.delivery_area_hint) : '',
+    partner_earning: Number(d.partner_earning || 0),
+    total_amount: Number(d.total_amount || 0),
+    status: (d.status as DeliveryOffer['status']) || 'open',
+    delivery_partner_id: d.delivery_partner_id ? String(d.delivery_partner_id) : null,
+    created_at: tsToIso(d.created_at ?? d.createdAt),
+    updated_at: tsToIso(d.updated_at ?? d.updatedAt),
+  };
+}
+
+function mapUserRow(id: string, d: SupabaseRow): User {
+  return {
+    id: String(d.id || id),
+    full_name: String(d.full_name || ''),
+    email: String(d.email || ''),
+    phone: String(d.phone || ''),
+    role: (d.role as User['role']) || 'student',
+    status: (d.status as User['status']) || 'active',
+    auth_method:
+      d.auth_method === 'phone' || d.auth_method === 'google' || d.auth_method === 'email'
+        ? d.auth_method
+        : undefined,
+    email_verified: typeof d.email_verified === 'boolean' ? d.email_verified : undefined,
+    phone_verified: typeof d.phone_verified === 'boolean' ? d.phone_verified : undefined,
+    terms_accepted_at: d.terms_accepted_at ? tsToIso(d.terms_accepted_at) : undefined,
+    last_login_at: d.last_login_at ? tsToIso(d.last_login_at) : undefined,
+    created_at: tsToIso(d.created_at ?? d.createdAt),
+    updated_at: tsToIso(d.updated_at ?? d.updatedAt),
+  };
+}
+
+function mapLokmaBoxLeadRow(id: string, d: SupabaseRow): LokmaBoxLead {
+  return {
+    id,
+    full_name: String(d.full_name || ''),
+    phone: String(d.phone || ''),
+    email: d.email ? String(d.email) : null,
+    university_id: d.university_id ? String(d.university_id) : null,
+    university_name: String(d.university_name || ''),
+    housing_area: String(d.housing_area || ''),
+    wants_to_try: (d.wants_to_try as LokmaBoxTryInterest) || 'yes',
+    consent_accepted: Boolean(d.consent_accepted),
+    consent_accepted_at: tsToIso(d.consent_accepted_at),
+    user_id: d.user_id ? String(d.user_id) : null,
+    source: 'landing_lokma_box',
+    created_at: tsToIso(d.created_at ?? d.createdAt),
+  };
+}
+
+function mapLokmaBoxSurveyRow(id: string, d: SupabaseRow): LokmaBoxSurvey {
+  return {
+    id,
+    daily_prep_difficulty:
+      (d.daily_prep_difficulty as LokmaBoxPrepDifficulty) || 'sometimes',
+    biggest_food_problem: (d.biggest_food_problem as LokmaBoxFoodProblem) || 'time',
+    preferred_meal_types: Array.isArray(d.preferred_meal_types)
+      ? (d.preferred_meal_types.map(String) as LokmaBoxMealType[])
+      : [],
+    preferred_prep_time: (d.preferred_prep_time as LokmaBoxPrepTime) || '10_to_20_min',
+    preferred_budget_tier:
+      (d.preferred_budget_tier as LokmaBoxBudgetTier) || '50_to_75',
+    purchase_frequency: (d.purchase_frequency as LokmaBoxPurchaseFrequency) || 'weekly',
+    preferred_box_timing: (d.preferred_box_timing as LokmaBoxTimingPreference) || 'lunch',
+    willing_to_buy: (d.willing_to_buy as LokmaBoxWillingnessToBuy) || 'maybe',
+    suggestions: String(d.suggestions || ''),
+    university_name: d.university_name ? String(d.university_name) : null,
+    consent_accepted: Boolean(d.consent_accepted),
+    user_id: d.user_id ? String(d.user_id) : null,
+    created_at: tsToIso(d.created_at ?? d.createdAt),
   };
 }
 
 export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { firebaseUser, userDoc, isAdmin } = useFirebaseAuth();
+  const { supabaseUser, userDoc, isAdmin } = useSupabaseAuth();
 
   const [lang, setLang] = useState<Language>('ar');
   const [view, setView] = useState<AppView>('landing');
@@ -385,7 +594,7 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [adminSyncError, setAdminSyncError] = useState<string | null>(null);
   const [adminRetryCounter, setAdminRetryCounter] = useState<number>(0);
 
-  // Public Firestore collections
+  // Public Supabase tables
   const [universities, setUniversities] = useState<University[]>([]);
   const [mealCategories, setMealCategories] = useState<MealCategory[]>([]);
   const [allergens, setAllergens] = useState<Allergen[]>([]);
@@ -459,8 +668,8 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const isTokenAdminUser = Boolean(
-    firebaseUser?.emailVerified &&
-      firebaseUser?.email?.toLowerCase() === PRIMARY_ADMIN_EMAIL
+    supabaseUser?.email_confirmed_at &&
+      supabaseUser?.email?.toLowerCase() === PRIMARY_ADMIN_EMAIL
   );
 
   useEffect(() => {
@@ -486,16 +695,14 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const handleMutationError = (
     err: unknown,
-    operationType: OperationType,
     path: string,
     arMessage: string,
     enMessage: string
   ) => {
     console.error(
-      'Firestore Error:',
+      'Supabase Error:',
       JSON.stringify({
         error: err instanceof Error ? err.message : String(err),
-        operationType,
         path,
       })
     );
@@ -504,7 +711,7 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // Clear user-scoped data & cart on sign out
   useEffect(() => {
-    if (!firebaseUser) {
+    if (!supabaseUser) {
       setCart([]);
       setRecommendationFeedback({});
       setMyStudentProfile(null);
@@ -528,395 +735,352 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setLokmaBoxSurveys([]);
       setLokmaBoxSyncError(null);
     }
-  }, [firebaseUser]);
+  }, [supabaseUser]);
 
-  // 1. Public Firestore Listeners
+  // 1. Public Supabase Listeners (initial fetch + realtime re-fetch on any change)
   useEffect(() => {
+    let cancelled = false;
     const unsubs: Array<() => void> = [];
 
-    unsubs.push(
-      onSnapshot(
-        collection(db, 'universities'),
-        (snap) => {
-          setUniversities(
-            snap.docs.map((docSnap) => {
-              const d = docSnap.data();
-              return {
-                id: docSnap.id,
-                name_ar: String(d.name_ar || ''),
-                name_en: String(d.name_en || ''),
-                city: String(d.city || ''),
-                governorate: String(d.governorate || ''),
-                is_active: d.is_active !== false,
-                created_at: tsToIso(d.createdAt),
-              };
-            })
-          );
-        },
-        (err) => handleFirestoreError(err, OperationType.LIST, 'universities')
-      )
-    );
+    const loadUniversities = async () => {
+      try {
+        const rows = await fetchTableRows('universities');
+        if (cancelled) return;
+        setUniversities(
+          rows.map((d) => ({
+            id: String(d.id ?? ''),
+            name_ar: String(d.name_ar || ''),
+            name_en: String(d.name_en || ''),
+            city: String(d.city || ''),
+            governorate: String(d.governorate || ''),
+            is_active: d.is_active !== false,
+            created_at: tsToIso(d.created_at ?? d.createdAt),
+          }))
+        );
+      } catch (err) {
+        console.error('Supabase fetch failed (universities):', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        collection(db, 'meal_categories'),
-        (snap) => {
-          const list = snap.docs.map((docSnap) => {
-            const d = docSnap.data();
-            return {
-              id: docSnap.id,
-              name_ar: String(d.name_ar || ''),
-              name_en: String(d.name_en || ''),
-              sort_order: Number(d.sort_order || 0),
-              is_active: d.is_active !== false,
-              created_at: tsToIso(d.createdAt),
-            };
-          });
-          list.sort((a, b) => a.sort_order - b.sort_order);
-          setMealCategories(list);
-        },
-        (err) => handleFirestoreError(err, OperationType.LIST, 'meal_categories')
-      )
-    );
+    const loadMealCategories = async () => {
+      try {
+        const rows = await fetchTableRows('meal_categories');
+        if (cancelled) return;
+        const list = rows.map((d) => ({
+          id: String(d.id ?? ''),
+          name_ar: String(d.name_ar || ''),
+          name_en: String(d.name_en || ''),
+          sort_order: Number(d.sort_order || 0),
+          is_active: d.is_active !== false,
+          created_at: tsToIso(d.created_at ?? d.createdAt),
+        }));
+        list.sort((a, b) => a.sort_order - b.sort_order);
+        setMealCategories(list);
+      } catch (err) {
+        console.error('Supabase fetch failed (meal_categories):', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        collection(db, 'allergens'),
-        (snap) => {
-          setAllergens(
-            snap.docs.map((docSnap) => {
-              const d = docSnap.data();
-              return {
-                id: docSnap.id,
-                code: String(d.code || docSnap.id),
-                name_ar: String(d.name_ar || ''),
-                name_en: String(d.name_en || ''),
-                created_at: tsToIso(d.createdAt),
-              };
-            })
-          );
-        },
-        (err) => handleFirestoreError(err, OperationType.LIST, 'allergens')
-      )
-    );
+    const loadAllergens = async () => {
+      try {
+        const rows = await fetchTableRows('allergens');
+        if (cancelled) return;
+        setAllergens(
+          rows.map((d) => ({
+            id: String(d.id ?? ''),
+            code: String(d.code || d.id || ''),
+            name_ar: String(d.name_ar || ''),
+            name_en: String(d.name_en || ''),
+            created_at: tsToIso(d.created_at ?? d.createdAt),
+          }))
+        );
+      } catch (err) {
+        console.error('Supabase fetch failed (allergens):', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        collection(db, 'dietary_preferences'),
-        (snap) => {
-          setDietaryPreferences(
-            snap.docs.map((docSnap) => {
-              const d = docSnap.data();
-              return {
-                id: docSnap.id,
-                code: String(d.code || docSnap.id),
-                name_ar: String(d.name_ar || ''),
-                name_en: String(d.name_en || ''),
-                is_restriction: Boolean(d.is_restriction),
-                created_at: tsToIso(d.createdAt),
-              };
-            })
-          );
-        },
-        (err) => handleFirestoreError(err, OperationType.LIST, 'dietary_preferences')
-      )
-    );
+    const loadDietaryPreferences = async () => {
+      try {
+        const rows = await fetchTableRows('dietary_preferences');
+        if (cancelled) return;
+        setDietaryPreferences(
+          rows.map((d) => ({
+            id: String(d.id ?? ''),
+            code: String(d.code || d.id || ''),
+            name_ar: String(d.name_ar || ''),
+            name_en: String(d.name_en || ''),
+            is_restriction: Boolean(d.is_restriction),
+            created_at: tsToIso(d.created_at ?? d.createdAt),
+          }))
+        );
+      } catch (err) {
+        console.error('Supabase fetch failed (dietary_preferences):', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        doc(db, 'config', 'delivery_pricing'),
-        (snap) => {
-          if (snap.exists()) {
-            const d = snap.data();
-            setDeliveryPricingConfig({
-              customer_delivery_fee: Number(d.customer_delivery_fee ?? 15),
-              partner_earning: Number(d.partner_earning ?? 12),
-              platform_commission: Number(d.platform_commission ?? 3),
-              updated_at: tsToIso(d.updatedAt),
-            });
-          }
-        },
-        (err) => handleFirestoreError(err, OperationType.GET, 'config/delivery_pricing')
-      )
-    );
+    const loadDeliveryPricing = async () => {
+      try {
+        const row = await fetchSingleRow('config', 'id', 'delivery_pricing');
+        if (cancelled || !row) return;
+        setDeliveryPricingConfig({
+          customer_delivery_fee: Number(row.customer_delivery_fee ?? 15),
+          partner_earning: Number(row.partner_earning ?? 12),
+          platform_commission: Number(row.platform_commission ?? 3),
+          updated_at: tsToIso(row.updated_at ?? row.updatedAt),
+        });
+      } catch (err) {
+        console.error('Supabase fetch failed (config/delivery_pricing):', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        query(collection(db, 'provider_profiles'), where('verification_status', '==', 'verified')),
-        (snap) => {
-          setVerifiedProviders(snap.docs.map((ds) => mapProviderDoc(ds.id, ds.data())));
-        },
-        (err) => handleFirestoreError(err, OperationType.LIST, 'provider_profiles')
-      )
-    );
+    const loadVerifiedProviders = async () => {
+      try {
+        const rows = await fetchTableRows('provider_profiles', {
+          column: 'verification_status',
+          value: 'verified',
+        });
+        if (cancelled) return;
+        setVerifiedProviders(rows.map((d) => mapProviderDoc(String(d.user_id ?? d.id ?? ''), d)));
+      } catch (err) {
+        console.error('Supabase fetch failed (provider_profiles):', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        query(collection(db, 'meals'), where('is_available', '==', true)),
-        (snap) => {
-          setPublicMeals(
-            snap.docs
-              .map((ds) => mapMealDoc(ds.id, ds.data()))
-              .filter((m) => m.deleted_at === null)
-          );
-          setDataLoading(false);
-        },
-        (err) => {
-          setDataLoading(false);
-          handleFirestoreError(err, OperationType.LIST, 'meals');
-        }
-      )
-    );
+    const loadPublicMeals = async () => {
+      try {
+        const rows = await fetchTableRows('meals', { column: 'is_available', value: true });
+        if (cancelled) return;
+        setPublicMeals(
+          rows
+            .map((d) => mapMealDoc(String(d.id ?? ''), d))
+            .filter((m) => m.deleted_at === null)
+        );
+        setDataLoading(false);
+      } catch (err) {
+        if (cancelled) return;
+        setDataLoading(false);
+        console.error('Supabase fetch failed (meals):', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        query(collection(db, 'reviews'), where('is_visible', '==', true)),
-        (snap) => {
-          setVisibleReviews(snap.docs.map((ds) => mapReviewDoc(ds.id, ds.data())));
-        },
-        (err) => handleFirestoreError(err, OperationType.LIST, 'reviews')
-      )
-    );
+    const loadVisibleReviews = async () => {
+      try {
+        const rows = await fetchTableRows('reviews', { column: 'is_visible', value: true });
+        if (cancelled) return;
+        setVisibleReviews(rows.map((d) => mapReviewDoc(String(d.id ?? ''), d)));
+      } catch (err) {
+        console.error('Supabase fetch failed (reviews):', err);
+      }
+    };
+
+    void loadUniversities();
+    void loadMealCategories();
+    void loadAllergens();
+    void loadDietaryPreferences();
+    void loadDeliveryPricing();
+    void loadVerifiedProviders();
+    void loadPublicMeals();
+    void loadVisibleReviews();
+
+    unsubs.push(subscribeToTable('public-universities', 'universities', () => void loadUniversities()));
+    unsubs.push(subscribeToTable('public-meal-categories', 'meal_categories', () => void loadMealCategories()));
+    unsubs.push(subscribeToTable('public-allergens', 'allergens', () => void loadAllergens()));
+    unsubs.push(subscribeToTable('public-dietary-preferences', 'dietary_preferences', () => void loadDietaryPreferences()));
+    unsubs.push(subscribeToTable('public-config', 'config', () => void loadDeliveryPricing()));
+    unsubs.push(subscribeToTable('public-provider-profiles', 'provider_profiles', () => void loadVerifiedProviders()));
+    unsubs.push(subscribeToTable('public-meals', 'meals', () => void loadPublicMeals()));
+    unsubs.push(subscribeToTable('public-reviews', 'reviews', () => void loadVisibleReviews()));
 
     return () => {
+      cancelled = true;
       unsubs.forEach((u) => u());
     };
   }, []);
 
-  // 2. Authenticated Owner-Scoped Firestore Listeners
+  // 2. Authenticated Owner-Scoped Supabase Listeners
   useEffect(() => {
-    if (!firebaseUser || !isFirebaseAccountVerified(firebaseUser)) return;
-    const uid = firebaseUser.uid;
+    if (!supabaseUser || !isSupabaseAccountVerified(supabaseUser)) return;
+    const uid = supabaseUser.id;
+    let cancelled = false;
     const unsubs: Array<() => void> = [];
 
-    unsubs.push(
-      onSnapshot(
-        doc(db, 'student_profiles', uid),
-        (snap) => {
-          if (!snap.exists()) {
-            setMyStudentProfile(null);
-            return;
-          }
-          const d = snap.data();
-          setMyStudentProfile({
-            user_id: String(d.user_id || snap.id),
-            university_id: String(d.university_id || ''),
-            university_name: d.university_name ? String(d.university_name) : '',
-            faculty: String(d.faculty || ''),
-            academic_year: d.academic_year ? Number(d.academic_year) : undefined,
-            daily_budget: Number(d.daily_budget || 0),
-            weekly_budget: Number(d.weekly_budget || 0),
-            delivery_location: String(d.delivery_location || ''),
-            allergen_ids: Array.isArray(d.allergen_ids) ? d.allergen_ids.map(String) : [],
-            dietary_pref_ids: Array.isArray(d.dietary_pref_ids) ? d.dietary_pref_ids.map(String) : [],
-            category_prefs:
-              d.category_prefs && typeof d.category_prefs === 'object' ? d.category_prefs : {},
-            created_at: tsToIso(d.createdAt),
-            updated_at: tsToIso(d.updatedAt),
-          });
-        },
-        (err) => handleFirestoreError(err, OperationType.GET, `student_profiles/${uid}`)
-      )
-    );
+    const loadMyStudentProfile = async () => {
+      try {
+        const row = await fetchSingleRow('student_profiles', 'user_id', uid);
+        if (cancelled) return;
+        setMyStudentProfile(row ? mapStudentProfileRow(row) : null);
+      } catch (err) {
+        console.error('Supabase fetch failed (student_profiles):', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        doc(db, 'provider_profiles', uid),
-        (snap) => {
-          if (!snap.exists()) {
-            setMyProviderProfile(null);
-            return;
-          }
-          setMyProviderProfile(mapProviderDoc(snap.id, snap.data()));
-        },
-        (err) => handleFirestoreError(err, OperationType.GET, `provider_profiles/${uid}`)
-      )
-    );
+    const loadMyProviderProfile = async () => {
+      try {
+        const row = await fetchSingleRow('provider_profiles', 'user_id', uid);
+        if (cancelled) return;
+        setMyProviderProfile(row ? mapProviderDoc(uid, row) : null);
+      } catch (err) {
+        console.error('Supabase fetch failed (provider_profiles):', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        doc(db, 'delivery_partner_profiles', uid),
-        (snap) => {
-          if (!snap.exists()) {
-            setMyDeliveryPartnerProfile(null);
-            return;
-          }
-          setMyDeliveryPartnerProfile(mapDeliveryPartnerDoc(snap.id, snap.data()));
-        },
-        (err) => handleFirestoreError(err, OperationType.GET, `delivery_partner_profiles/${uid}`)
-      )
-    );
+    const loadMyDeliveryPartnerProfile = async () => {
+      try {
+        const row = await fetchSingleRow('delivery_partner_profiles', 'user_id', uid);
+        if (cancelled) return;
+        setMyDeliveryPartnerProfile(row ? mapDeliveryPartnerDoc(uid, row) : null);
+      } catch (err) {
+        console.error('Supabase fetch failed (delivery_partner_profiles):', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        query(collection(db, 'meals'), where('provider_id', '==', uid)),
-        (snap) => {
-          setOwnProviderMeals(
-            snap.docs
-              .map((ds) => mapMealDoc(ds.id, ds.data()))
-              .filter((m) => m.deleted_at === null)
-          );
-        },
-        (err) => handleFirestoreError(err, OperationType.LIST, 'meals')
-      )
-    );
+    const loadOwnProviderMeals = async () => {
+      try {
+        const rows = await fetchTableRows('meals', { column: 'provider_id', value: uid });
+        if (cancelled) return;
+        setOwnProviderMeals(
+          rows
+            .map((d) => mapMealDoc(String(d.id ?? ''), d))
+            .filter((m) => m.deleted_at === null)
+        );
+      } catch (err) {
+        console.error('Supabase fetch failed (meals):', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        query(collection(db, 'orders'), where('student_id', '==', uid)),
-        (snap) => {
-          setStudentOrders(snap.docs.map((ds) => mapOrderDoc(ds.id, ds.data())));
-        },
-        (err) => handleFirestoreError(err, OperationType.LIST, 'orders')
-      )
-    );
+    const loadStudentOrders = async () => {
+      try {
+        const rows = await fetchTableRows('orders', { column: 'student_id', value: uid });
+        if (cancelled) return;
+        setStudentOrders(rows.map((d) => mapOrderDoc(String(d.id ?? ''), d)));
+      } catch (err) {
+        console.error('Supabase fetch failed (orders):', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        query(collection(db, 'orders'), where('provider_id', '==', uid)),
-        (snap) => {
-          setProviderOrders(snap.docs.map((ds) => mapOrderDoc(ds.id, ds.data())));
-        },
-        (err) => handleFirestoreError(err, OperationType.LIST, 'orders')
-      )
-    );
+    const loadProviderOrders = async () => {
+      try {
+        const rows = await fetchTableRows('orders', { column: 'provider_id', value: uid });
+        if (cancelled) return;
+        setProviderOrders(rows.map((d) => mapOrderDoc(String(d.id ?? ''), d)));
+      } catch (err) {
+        console.error('Supabase fetch failed (orders):', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        query(collection(db, 'orders'), where('delivery_partner_id', '==', uid)),
-        (snap) => {
-          setPartnerOrders(snap.docs.map((ds) => mapOrderDoc(ds.id, ds.data())));
-        },
-        (err) => handleFirestoreError(err, OperationType.LIST, 'orders')
-      )
-    );
+    const loadPartnerOrders = async () => {
+      try {
+        const rows = await fetchTableRows('orders', {
+          column: 'delivery_partner_id',
+          value: uid,
+        });
+        if (cancelled) return;
+        setPartnerOrders(rows.map((d) => mapOrderDoc(String(d.id ?? ''), d)));
+      } catch (err) {
+        console.error('Supabase fetch failed (orders):', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        query(collection(db, 'delivery_transactions'), where('delivery_partner_id', '==', uid)),
-        (snap) => {
-          if (isTokenAdminUser) return;
-          setDeliveryTransactions(
-            snap.docs.map((ds) => {
-              const d = ds.data();
-              return {
-                id: ds.id,
-                order_id: String(d.order_id || ''),
-                order_number: String(d.order_number || ''),
-                delivery_partner_id: String(d.delivery_partner_id || ''),
-                customer_delivery_fee: Number(d.customer_delivery_fee || 0),
-                partner_earning: Number(d.partner_earning || 0),
-                platform_commission: Number(d.platform_commission || 0),
-                status: d.status === 'settled' ? 'settled' : 'recorded',
-                created_at: tsToIso(d.createdAt),
-              };
-            })
-          );
-        },
-        (err) => handleFirestoreError(err, OperationType.LIST, 'delivery_transactions')
-      )
-    );
+    const loadMyDeliveryTransactions = async () => {
+      if (isTokenAdminUser) return;
+      try {
+        const rows = await fetchTableRows('delivery_transactions', {
+          column: 'delivery_partner_id',
+          value: uid,
+        });
+        if (cancelled) return;
+        setDeliveryTransactions(rows.map((d) => mapDeliveryTransactionRow(String(d.id ?? ''), d)));
+      } catch (err) {
+        console.error('Supabase fetch failed (delivery_transactions):', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        query(collection(db, 'notifications'), where('user_id', '==', uid)),
-        (snap) => {
-          const list: Notification[] = snap.docs.map((ds) => {
-            const d = ds.data();
-            return {
-              id: ds.id,
-              user_id: String(d.user_id || ''),
-              type: d.type || 'order_placed',
-              title: String(d.title || ''),
-              body: String(d.body || ''),
-              order_id: d.order_id ? String(d.order_id) : null,
-              status: d.status === 'read' ? 'read' : 'unread',
-              read_at: d.read_at ? tsToIso(d.read_at) : null,
-              created_at: tsToIso(d.createdAt),
-            };
-          });
-          list.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
-          setNotifications(list);
-        },
-        (err) => handleFirestoreError(err, OperationType.LIST, 'notifications')
-      )
-    );
+    const loadMyNotifications = async () => {
+      try {
+        const rows = await fetchTableRows('notifications', { column: 'user_id', value: uid });
+        if (cancelled) return;
+        const list = rows.map((d) => mapNotificationRow(String(d.id ?? ''), d));
+        list.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+        setNotifications(list);
+      } catch (err) {
+        console.error('Supabase fetch failed (notifications):', err);
+      }
+    };
 
+    const loadMyComplaints = async () => {
+      try {
+        const rows = await fetchTableRows('complaints', { column: 'complainant_id', value: uid });
+        if (cancelled) return;
+        setComplaints(rows.map((d) => mapComplaintRow(String(d.id ?? ''), d)));
+      } catch (err) {
+        console.error('Supabase fetch failed (complaints):', err);
+      }
+    };
+
+    void loadMyStudentProfile();
+    void loadMyProviderProfile();
+    void loadMyDeliveryPartnerProfile();
+    void loadOwnProviderMeals();
+    void loadStudentOrders();
+    void loadProviderOrders();
+    void loadPartnerOrders();
+    void loadMyDeliveryTransactions();
+    void loadMyNotifications();
+    if (!isTokenAdminUser) void loadMyComplaints();
+
+    unsubs.push(subscribeToTable('owner-student-profiles', 'student_profiles', () => void loadMyStudentProfile()));
+    unsubs.push(subscribeToTable('owner-provider-profiles', 'provider_profiles', () => void loadMyProviderProfile()));
+    unsubs.push(subscribeToTable('owner-delivery-partner-profiles', 'delivery_partner_profiles', () => void loadMyDeliveryPartnerProfile()));
+    unsubs.push(subscribeToTable('owner-meals', 'meals', () => void loadOwnProviderMeals()));
+    unsubs.push(subscribeToTable('owner-orders', 'orders', () => {
+      void loadStudentOrders();
+      void loadProviderOrders();
+      void loadPartnerOrders();
+    }));
+    unsubs.push(subscribeToTable('owner-delivery-transactions', 'delivery_transactions', () => void loadMyDeliveryTransactions()));
+    unsubs.push(subscribeToTable('owner-notifications', 'notifications', () => void loadMyNotifications()));
     if (!isTokenAdminUser) {
-      unsubs.push(
-        onSnapshot(
-          query(collection(db, 'complaints'), where('complainant_id', '==', uid)),
-          (snap) => {
-            setComplaints(
-              snap.docs.map((ds) => {
-                const d = ds.data();
-                return {
-                  id: ds.id,
-                  complainant_id: String(d.complainant_id || ''),
-                  against_user_id: String(d.against_user_id || ''),
-                  order_id: d.order_id ? String(d.order_id) : null,
-                  subject: String(d.subject || ''),
-                  description: String(d.description || ''),
-                  status: (d.status as ComplaintStatus) || 'open',
-                  resolved_by: d.resolved_by ? String(d.resolved_by) : null,
-                  resolution_note: d.resolution_note ? String(d.resolution_note) : null,
-                  resolved_at: d.resolved_at ? tsToIso(d.resolved_at) : null,
-                  created_at: tsToIso(d.createdAt),
-                  updated_at: tsToIso(d.updatedAt),
-                };
-              })
-            );
-          },
-          (err) => handleFirestoreError(err, OperationType.LIST, 'complaints')
-        )
-      );
+      unsubs.push(subscribeToTable('owner-complaints', 'complaints', () => void loadMyComplaints()));
     }
 
     return () => {
+      cancelled = true;
       unsubs.forEach((u) => u());
     };
-  }, [firebaseUser, isTokenAdminUser]);
+  }, [supabaseUser, isTokenAdminUser]);
 
   // 3. Verified Delivery Partner Open Offers Listener
   useEffect(() => {
     if (
-      !firebaseUser ||
-      !isFirebaseAccountVerified(firebaseUser) ||
+      !supabaseUser ||
+      !isSupabaseAccountVerified(supabaseUser) ||
       myDeliveryPartnerProfile?.verification_status !== 'verified'
     ) {
       setDeliveryOffers([]);
       return;
     }
 
-    const unsub = onSnapshot(
-      query(collection(db, 'delivery_offers'), where('status', '==', 'open')),
-      (snap) => {
-        setDeliveryOffers(
-          snap.docs.map((ds) => {
-            const d = ds.data();
-            return {
-              id: ds.id,
-              order_id: String(d.order_id || ds.id),
-              order_number: String(d.order_number || ''),
-              provider_id: String(d.provider_id || ''),
-              provider_name: String(d.provider_name || ''),
-              pickup_address: String(d.pickup_address || ''),
-              delivery_area_hint: d.delivery_area_hint ? String(d.delivery_area_hint) : '',
-              partner_earning: Number(d.partner_earning || 0),
-              total_amount: Number(d.total_amount || 0),
-              status: 'open',
-              delivery_partner_id: d.delivery_partner_id ? String(d.delivery_partner_id) : null,
-              created_at: tsToIso(d.createdAt),
-              updated_at: tsToIso(d.updatedAt),
-            };
-          })
-        );
-      },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'delivery_offers')
+    let cancelled = false;
+    const loadOpenOffers = async () => {
+      try {
+        const rows = await fetchTableRows('delivery_offers', { column: 'status', value: 'open' });
+        if (cancelled) return;
+        setDeliveryOffers(rows.map((d) => mapDeliveryOfferRow(String(d.id ?? ''), d)));
+      } catch (err) {
+        console.error('Supabase fetch failed (delivery_offers):', err);
+      }
+    };
+
+    void loadOpenOffers();
+    const unsub = subscribeToTable('partner-open-delivery-offers', 'delivery_offers', () =>
+      void loadOpenOffers()
     );
 
-    return () => unsub();
-  }, [firebaseUser, myDeliveryPartnerProfile?.verification_status]);
+    return () => {
+      cancelled = true;
+      unsub();
+    };
+  }, [supabaseUser, myDeliveryPartnerProfile?.verification_status]);
 
   const retryAdminSync = () => {
     setAdminSyncError(null);
@@ -938,6 +1102,7 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setAdminSyncError(null);
     setLokmaBoxSyncError(null);
 
+    let cancelled = false;
     const expectedStreams = [
       'users',
       'provider_profiles',
@@ -955,246 +1120,176 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setAdminSyncLoading(false);
       }
     };
-    const handleAdminSnapshotError = (streamName: string, err: unknown) => {
-      console.error(`Admin Firestore listener failed (${streamName}):`, err);
+    const handleAdminFetchError = (streamName: string, err: unknown) => {
+      console.error(`Admin Supabase fetch failed (${streamName}):`, err);
+      if (cancelled) return;
       markSettled(streamName);
       setAdminSyncError(
         lang === 'ar'
           ? 'تعذر مزامنة بيانات الإدارة من قاعدة البيانات. يرجى التحقق من الاتصال والصلاحيات والمحاولة مرة أخرى.'
-          : 'Could not sync platform administration data from Firestore. Please check connection and permissions and retry.'
+          : 'Could not sync platform administration data from Supabase. Please check connection and permissions and retry.'
       );
     };
 
     const unsubs: Array<() => void> = [];
 
-    unsubs.push(
-      onSnapshot(
-        collection(db, 'users'),
-        (snap) => {
-          setUsers(
-            snap.docs.map((ds) => {
-              const d = ds.data();
-              return {
-                id: String(d.id || ds.id),
-                full_name: String(d.full_name || ''),
-                email: String(d.email || ''),
-                phone: String(d.phone || ''),
-                role: d.role || 'student',
-                status: d.status || 'active',
-                auth_method:
-                  d.auth_method === 'phone' || d.auth_method === 'google' || d.auth_method === 'email'
-                    ? d.auth_method
-                    : undefined,
-                email_verified: typeof d.email_verified === 'boolean' ? d.email_verified : undefined,
-                phone_verified: typeof d.phone_verified === 'boolean' ? d.phone_verified : undefined,
-                terms_accepted_at: d.terms_accepted_at ? tsToIso(d.terms_accepted_at) : undefined,
-                last_login_at: d.last_login_at ? tsToIso(d.last_login_at) : undefined,
-                created_at: tsToIso(d.createdAt),
-                updated_at: tsToIso(d.updatedAt),
-              };
-            })
-          );
-          markSettled('users');
-        },
-        (err) => handleAdminSnapshotError('users', err)
-      )
-    );
+    const loadAdminUsers = async () => {
+      try {
+        const rows = await fetchTableRows('users');
+        if (cancelled) return;
+        setUsers(rows.map((d) => mapUserRow(String(d.id ?? ''), d)));
+        markSettled('users');
+      } catch (err) {
+        handleAdminFetchError('users', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        collection(db, 'provider_profiles'),
-        (snap) => {
-          setAdminAllProviders(snap.docs.map((ds) => mapProviderDoc(ds.id, ds.data())));
-          markSettled('provider_profiles');
-        },
-        (err) => handleAdminSnapshotError('provider_profiles', err)
-      )
-    );
+    const loadAdminAllProviders = async () => {
+      try {
+        const rows = await fetchTableRows('provider_profiles');
+        if (cancelled) return;
+        setAdminAllProviders(
+          rows.map((d) => mapProviderDoc(String(d.user_id ?? d.id ?? ''), d))
+        );
+        markSettled('provider_profiles');
+      } catch (err) {
+        handleAdminFetchError('provider_profiles', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        collection(db, 'delivery_partner_profiles'),
-        (snap) => {
-          setAllDeliveryPartnerProfiles(
-            snap.docs.map((ds) => mapDeliveryPartnerDoc(ds.id, ds.data()))
-          );
-          markSettled('delivery_partner_profiles');
-        },
-        (err) => handleAdminSnapshotError('delivery_partner_profiles', err)
-      )
-    );
+    const loadAdminAllDeliveryPartners = async () => {
+      try {
+        const rows = await fetchTableRows('delivery_partner_profiles');
+        if (cancelled) return;
+        setAllDeliveryPartnerProfiles(
+          rows.map((d) => mapDeliveryPartnerDoc(String(d.user_id ?? d.id ?? ''), d))
+        );
+        markSettled('delivery_partner_profiles');
+      } catch (err) {
+        handleAdminFetchError('delivery_partner_profiles', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        collection(db, 'meals'),
-        (snap) => {
-          setAdminAllMeals(
-            snap.docs
-              .map((ds) => mapMealDoc(ds.id, ds.data()))
-              .filter((m) => m.deleted_at === null)
-          );
-          markSettled('meals');
-        },
-        (err) => handleAdminSnapshotError('meals', err)
-      )
-    );
+    const loadAdminAllMeals = async () => {
+      try {
+        const rows = await fetchTableRows('meals');
+        if (cancelled) return;
+        setAdminAllMeals(
+          rows
+            .map((d) => mapMealDoc(String(d.id ?? ''), d))
+            .filter((m) => m.deleted_at === null)
+        );
+        markSettled('meals');
+      } catch (err) {
+        handleAdminFetchError('meals', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        collection(db, 'orders'),
-        (snap) => {
-          setAdminOrders(snap.docs.map((ds) => mapOrderDoc(ds.id, ds.data())));
-          markSettled('orders');
-        },
-        (err) => handleAdminSnapshotError('orders', err)
-      )
-    );
+    const loadAdminOrders = async () => {
+      try {
+        const rows = await fetchTableRows('orders');
+        if (cancelled) return;
+        setAdminOrders(rows.map((d) => mapOrderDoc(String(d.id ?? ''), d)));
+        markSettled('orders');
+      } catch (err) {
+        handleAdminFetchError('orders', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        collection(db, 'delivery_transactions'),
-        (snap) => {
-          setDeliveryTransactions(
-            snap.docs.map((ds) => {
-              const d = ds.data();
-              return {
-                id: ds.id,
-                order_id: String(d.order_id || ''),
-                order_number: String(d.order_number || ''),
-                delivery_partner_id: String(d.delivery_partner_id || ''),
-                customer_delivery_fee: Number(d.customer_delivery_fee || 0),
-                partner_earning: Number(d.partner_earning || 0),
-                platform_commission: Number(d.platform_commission || 0),
-                status: d.status === 'settled' ? 'settled' : 'recorded',
-                created_at: tsToIso(d.createdAt),
-              };
-            })
-          );
-          markSettled('delivery_transactions');
-        },
-        (err) => handleAdminSnapshotError('delivery_transactions', err)
-      )
-    );
+    const loadAdminDeliveryTransactions = async () => {
+      try {
+        const rows = await fetchTableRows('delivery_transactions');
+        if (cancelled) return;
+        setDeliveryTransactions(rows.map((d) => mapDeliveryTransactionRow(String(d.id ?? ''), d)));
+        markSettled('delivery_transactions');
+      } catch (err) {
+        handleAdminFetchError('delivery_transactions', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        collection(db, 'reviews'),
-        (snap) => {
-          setAdminReviews(snap.docs.map((ds) => mapReviewDoc(ds.id, ds.data())));
-          markSettled('reviews');
-        },
-        (err) => handleAdminSnapshotError('reviews', err)
-      )
-    );
+    const loadAdminReviews = async () => {
+      try {
+        const rows = await fetchTableRows('reviews');
+        if (cancelled) return;
+        setAdminReviews(rows.map((d) => mapReviewDoc(String(d.id ?? ''), d)));
+        markSettled('reviews');
+      } catch (err) {
+        handleAdminFetchError('reviews', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        collection(db, 'complaints'),
-        (snap) => {
-          setComplaints(
-            snap.docs.map((ds) => {
-              const d = ds.data();
-              return {
-                id: ds.id,
-                complainant_id: String(d.complainant_id || ''),
-                against_user_id: String(d.against_user_id || ''),
-                order_id: d.order_id ? String(d.order_id) : null,
-                subject: String(d.subject || ''),
-                description: String(d.description || ''),
-                status: (d.status as ComplaintStatus) || 'open',
-                resolved_by: d.resolved_by ? String(d.resolved_by) : null,
-                resolution_note: d.resolution_note ? String(d.resolution_note) : null,
-                resolved_at: d.resolved_at ? tsToIso(d.resolved_at) : null,
-                created_at: tsToIso(d.createdAt),
-                updated_at: tsToIso(d.updatedAt),
-              };
-            })
-          );
-          markSettled('complaints');
-        },
-        (err) => handleAdminSnapshotError('complaints', err)
-      )
-    );
+    const loadAdminComplaints = async () => {
+      try {
+        const rows = await fetchTableRows('complaints');
+        if (cancelled) return;
+        setComplaints(rows.map((d) => mapComplaintRow(String(d.id ?? ''), d)));
+        markSettled('complaints');
+      } catch (err) {
+        handleAdminFetchError('complaints', err);
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        collection(db, 'lokma_box_leads'),
-        (snap) => {
-          const list: LokmaBoxLead[] = snap.docs.map((ds) => {
-            const d = ds.data();
-            return {
-              id: ds.id,
-              full_name: String(d.full_name || ''),
-              phone: String(d.phone || ''),
-              email: d.email ? String(d.email) : null,
-              university_id: d.university_id ? String(d.university_id) : null,
-              university_name: String(d.university_name || ''),
-              housing_area: String(d.housing_area || ''),
-              wants_to_try: (d.wants_to_try as LokmaBoxTryInterest) || 'yes',
-              consent_accepted: Boolean(d.consent_accepted),
-              consent_accepted_at: tsToIso(d.consent_accepted_at),
-              user_id: d.user_id ? String(d.user_id) : null,
-              source: 'landing_lokma_box',
-              created_at: tsToIso(d.createdAt),
-            };
-          });
-          list.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
-          setLokmaBoxLeads(list);
-          setLokmaBoxSyncError(null);
-        },
-        (err) => {
-          console.error('Admin Firestore listener failed (lokma_box_leads):', err);
-          setLokmaBoxSyncError(
-            lang === 'ar'
-              ? 'تعذر تحميل بيانات LOKMA BOX من قاعدة البيانات. تأكد من نشر قواعد Firestore المحدثة.'
-              : 'Could not load LOKMA BOX market research leads. Ensure updated Firestore rules are published.'
-          );
-        }
-      )
-    );
+    const loadLokmaBoxLeads = async () => {
+      try {
+        const rows = await fetchTableRows('lokma_box_leads');
+        if (cancelled) return;
+        const list = rows.map((d) => mapLokmaBoxLeadRow(String(d.id ?? ''), d));
+        list.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+        setLokmaBoxLeads(list);
+        setLokmaBoxSyncError(null);
+      } catch (err) {
+        console.error('Admin Supabase fetch failed (lokma_box_leads):', err);
+        if (cancelled) return;
+        setLokmaBoxSyncError(
+          lang === 'ar'
+            ? 'تعذر تحميل بيانات LOKMA BOX من قاعدة البيانات. تأكد من إعدادات قاعدة البيانات وصلاحياتها.'
+            : 'Could not load LOKMA BOX market research leads. Ensure Supabase policies are configured.'
+        );
+      }
+    };
 
-    unsubs.push(
-      onSnapshot(
-        collection(db, 'lokma_box_surveys'),
-        (snap) => {
-          const list: LokmaBoxSurvey[] = snap.docs.map((ds) => {
-            const d = ds.data();
-            return {
-              id: ds.id,
-              daily_prep_difficulty:
-                (d.daily_prep_difficulty as LokmaBoxPrepDifficulty) || 'sometimes',
-              biggest_food_problem: (d.biggest_food_problem as LokmaBoxFoodProblem) || 'time',
-              preferred_meal_types: Array.isArray(d.preferred_meal_types)
-                ? (d.preferred_meal_types.map(String) as LokmaBoxMealType[])
-                : [],
-              preferred_prep_time: (d.preferred_prep_time as LokmaBoxPrepTime) || '10_to_20_min',
-              preferred_budget_tier:
-                (d.preferred_budget_tier as LokmaBoxBudgetTier) || '50_to_75',
-              purchase_frequency: (d.purchase_frequency as LokmaBoxPurchaseFrequency) || 'weekly',
-              preferred_box_timing: (d.preferred_box_timing as LokmaBoxTimingPreference) || 'lunch',
-              willing_to_buy: (d.willing_to_buy as LokmaBoxWillingnessToBuy) || 'maybe',
-              suggestions: String(d.suggestions || ''),
-              university_name: d.university_name ? String(d.university_name) : null,
-              consent_accepted: Boolean(d.consent_accepted),
-              user_id: d.user_id ? String(d.user_id) : null,
-              created_at: tsToIso(d.createdAt),
-            };
-          });
-          list.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
-          setLokmaBoxSurveys(list);
-        },
-        (err) => {
-          console.error('Admin Firestore listener failed (lokma_box_surveys):', err);
-          setLokmaBoxSyncError(
-            lang === 'ar'
-              ? 'تعذر تحميل نتائج استبيان LOKMA BOX من قاعدة البيانات. تأكد من نشر قواعد Firestore المحدثة.'
-              : 'Could not load LOKMA BOX survey results. Ensure updated Firestore rules are published.'
-          );
-        }
-      )
-    );
+    const loadLokmaBoxSurveys = async () => {
+      try {
+        const rows = await fetchTableRows('lokma_box_surveys');
+        if (cancelled) return;
+        const list = rows.map((d) => mapLokmaBoxSurveyRow(String(d.id ?? ''), d));
+        list.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+        setLokmaBoxSurveys(list);
+      } catch (err) {
+        console.error('Admin Supabase fetch failed (lokma_box_surveys):', err);
+        if (cancelled) return;
+        setLokmaBoxSyncError(
+          lang === 'ar'
+            ? 'تعذر تحميل نتائج استبيان LOKMA BOX من قاعدة البيانات. تأكد من إعدادات قاعدة البيانات وصلاحياتها.'
+            : 'Could not load LOKMA BOX survey results. Ensure Supabase policies are configured.'
+        );
+      }
+    };
+
+    void loadAdminUsers();
+    void loadAdminAllProviders();
+    void loadAdminAllDeliveryPartners();
+    void loadAdminAllMeals();
+    void loadAdminOrders();
+    void loadAdminDeliveryTransactions();
+    void loadAdminReviews();
+    void loadAdminComplaints();
+    void loadLokmaBoxLeads();
+    void loadLokmaBoxSurveys();
+
+    unsubs.push(subscribeToTable('admin-users', 'users', () => void loadAdminUsers()));
+    unsubs.push(subscribeToTable('admin-provider-profiles', 'provider_profiles', () => void loadAdminAllProviders()));
+    unsubs.push(subscribeToTable('admin-delivery-partner-profiles', 'delivery_partner_profiles', () => void loadAdminAllDeliveryPartners()));
+    unsubs.push(subscribeToTable('admin-meals', 'meals', () => void loadAdminAllMeals()));
+    unsubs.push(subscribeToTable('admin-orders', 'orders', () => void loadAdminOrders()));
+    unsubs.push(subscribeToTable('admin-delivery-transactions', 'delivery_transactions', () => void loadAdminDeliveryTransactions()));
+    unsubs.push(subscribeToTable('admin-reviews', 'reviews', () => void loadAdminReviews()));
+    unsubs.push(subscribeToTable('admin-complaints', 'complaints', () => void loadAdminComplaints()));
+    unsubs.push(subscribeToTable('admin-lokma-box-leads', 'lokma_box_leads', () => void loadLokmaBoxLeads()));
+    unsubs.push(subscribeToTable('admin-lokma-box-surveys', 'lokma_box_surveys', () => void loadLokmaBoxSurveys()));
 
     return () => {
+      cancelled = true;
       unsubs.forEach((u) => u());
     };
   }, [isTokenAdminUser, adminRetryCounter, lang]);
@@ -1259,14 +1354,14 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const toggleLang = () => setLang((prev) => (prev === 'ar' ? 'en' : 'ar'));
 
   const requireVerifiedAuth = (): string | null => {
-    if (!firebaseUser) {
+    if (!supabaseUser) {
       pushToast(
         lang === 'ar' ? 'يرجى تسجيل الدخول أولاً' : 'Please sign in first',
         'info'
       );
       return null;
     }
-    if (!isFirebaseAccountVerified(firebaseUser)) {
+    if (!isSupabaseAccountVerified(supabaseUser)) {
       pushToast(
         lang === 'ar'
           ? 'يرجى تأكيد حسابك (البريد الإلكتروني أو رقم الهاتف) قبل إجراء هذه العملية'
@@ -1282,8 +1377,19 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       );
       return null;
     }
-    return firebaseUser.uid;
+    return supabaseUser.id;
   };
+
+  const getDisplayName = (fallback: string): string =>
+    (
+      userDoc?.full_name ||
+      supabaseUser?.user_metadata?.full_name ||
+      supabaseUser?.user_metadata?.name ||
+      supabaseUser?.email?.split('@')[0] ||
+      fallback
+    )
+      .trim()
+      .slice(0, 120);
 
   // Cart Actions
   const addToCart = (
@@ -1368,6 +1474,7 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (!uid) return false;
     const path = `student_profiles/${uid}`;
     const uni = universities.find((u) => u.id === payload.university_id);
+    const nowIso = new Date().toISOString();
     const data = {
       user_id: uid,
       university_id: payload.university_id.slice(0, 128),
@@ -1379,17 +1486,13 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       allergen_ids: payload.allergen_ids.slice(0, 30),
       dietary_pref_ids: payload.dietary_pref_ids.slice(0, 30),
       category_prefs: payload.category_prefs || {},
-      updatedAt: serverTimestamp(),
+      updated_at: nowIso,
     };
     try {
-      if (myStudentProfile) {
-        await updateDoc(doc(db, 'student_profiles', uid), data);
-      } else {
-        await setDoc(doc(db, 'student_profiles', uid), {
-          ...data,
-          createdAt: serverTimestamp(),
-        });
-      }
+      const res = await updateOrInsert('student_profiles', { user_id: uid }, data, {
+        created_at: nowIso,
+      });
+      if (!res.ok) throw res.error;
       pushToast(
         lang === 'ar'
           ? 'تم حفظ ميزانيتك وتفضيلاتك الغذائية في قاعدة البيانات'
@@ -1399,7 +1502,6 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.WRITE,
         path,
         'تعذر حفظ الإعدادات. يرجى المحاولة مرة أخرى.',
         'Could not save budget settings. Please try again.'
@@ -1484,106 +1586,102 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         ? Number(deliveryPricingConfig.customer_delivery_fee)
         : 0;
     const total = Number((subtotal + deliveryFee).toFixed(2));
-    const orderRef = doc(collection(db, 'orders'));
+    const orderId = newId();
     const orderNumber = `LKM-${Date.now().toString().slice(-6)}`;
     const nowIso = new Date().toISOString();
 
-    const studentName = (
-      userDoc?.full_name ||
-      firebaseUser?.displayName ||
-      firebaseUser?.email?.split('@')[0] ||
-      'Student'
-    )
-      .trim()
-      .slice(0, 120);
-
-    const batch = writeBatch(db);
-    batch.set(orderRef, {
-      order_number: orderNumber,
-      student_id: uid,
-      student_name: studentName,
-      student_phone: (userDoc?.phone || '').slice(0, 30),
-      provider_id: providerId,
-      provider_name: provider.business_name.slice(0, 150),
-      delivery_partner_id: null,
-      delivery_partner_name: null,
-      delivery_partner_method: null,
-      status: 'pending',
-      fulfillment_type: payload.fulfillment_type,
-      delivery_location:
-        payload.fulfillment_type === 'delivery'
-          ? payload.delivery_location.trim().slice(0, 300)
-          : provider.pickup_address.slice(0, 300),
-      subtotal_amount: subtotal,
-      delivery_fee: deliveryFee,
-      total_amount: total,
-      payment_method: 'cash',
-      payment_status: 'unpaid',
-      student_notes: payload.student_notes.trim().slice(0, 500),
-      item_count: lineItems.length,
-      items_summary: lineItems.map((li) => ({
-        meal_id: li.meal_id,
-        meal_name: li.meal_name,
-        quantity: li.quantity,
-        unit_price: li.unit_price,
-        line_total: li.line_total,
-        notes: li.notes,
-      })),
-      status_history: [
-        {
-          status: 'pending',
-          changed_by: uid,
-          note:
-            lang === 'ar'
-              ? 'تم إرسال الطلب إلى المطبخ'
-              : 'Order sent to kitchen',
-          created_at: nowIso,
-        },
-      ],
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
-
-    lineItems.forEach((li, idx) => {
-      batch.set(doc(db, 'orders', orderRef.id, 'items', `item_${idx}`), {
-        meal_id: li.meal_id,
-        meal_name: li.meal_name,
-        quantity: li.quantity,
-        unit_price: li.unit_price,
-        line_total: li.line_total,
-        notes: li.notes,
-        createdAt: serverTimestamp(),
-      });
-    });
-
-    const notifRef = doc(collection(db, 'notifications'));
-    batch.set(notifRef, {
-      user_id: providerId,
-      type: 'order_placed',
-      title: lang === 'ar' ? `طلب جديد ${orderNumber}` : `New Order ${orderNumber}`,
-      body:
-        lang === 'ar'
-          ? `طلب جديد من ${studentName} بقيمة ${subtotal} ج.م`
-          : `New order from ${studentName} totaling ${subtotal} EGP`,
-      order_id: orderRef.id,
-      status: 'unread',
-      createdAt: serverTimestamp(),
-    });
+    const studentName = getDisplayName('Student');
 
     try {
-      await batch.commit();
+      const { error: orderError } = await supabase.from('orders').insert({
+        id: orderId,
+        order_number: orderNumber,
+        student_id: uid,
+        student_name: studentName,
+        student_phone: (userDoc?.phone || '').slice(0, 30),
+        provider_id: providerId,
+        provider_name: provider.business_name.slice(0, 150),
+        delivery_partner_id: null,
+        delivery_partner_name: null,
+        delivery_partner_method: null,
+        status: 'pending',
+        fulfillment_type: payload.fulfillment_type,
+        delivery_location:
+          payload.fulfillment_type === 'delivery'
+            ? payload.delivery_location.trim().slice(0, 300)
+            : provider.pickup_address.slice(0, 300),
+        subtotal_amount: subtotal,
+        delivery_fee: deliveryFee,
+        total_amount: total,
+        payment_method: 'cash',
+        payment_status: 'unpaid',
+        student_notes: payload.student_notes.trim().slice(0, 500),
+        item_count: lineItems.length,
+        items_summary: lineItems.map((li) => ({
+          meal_id: li.meal_id,
+          meal_name: li.meal_name,
+          quantity: li.quantity,
+          unit_price: li.unit_price,
+          line_total: li.line_total,
+          notes: li.notes,
+        })),
+        status_history: [
+          {
+            status: 'pending',
+            changed_by: uid,
+            note:
+              lang === 'ar'
+                ? 'تم إرسال الطلب إلى المطبخ'
+                : 'Order sent to kitchen',
+            created_at: nowIso,
+          },
+        ],
+        created_at: nowIso,
+        updated_at: nowIso,
+      });
+      if (orderError) throw orderError;
+
+      const { error: itemsError } = await supabase.from('order_items').insert(
+        lineItems.map((li) => ({
+          id: newId(),
+          order_id: orderId,
+          meal_id: li.meal_id,
+          meal_name: li.meal_name,
+          quantity: li.quantity,
+          unit_price: li.unit_price,
+          line_total: li.line_total,
+          notes: li.notes,
+          created_at: nowIso,
+        }))
+      );
+      if (itemsError) throw itemsError;
+
+      const { error: notifError } = await supabase.from('notifications').insert({
+        id: newId(),
+        user_id: providerId,
+        type: 'order_placed',
+        title: lang === 'ar' ? `طلب جديد ${orderNumber}` : `New Order ${orderNumber}`,
+        body:
+          lang === 'ar'
+            ? `طلب جديد من ${studentName} بقيمة ${subtotal} ج.م`
+            : `New order from ${studentName} totaling ${subtotal} EGP`,
+        order_id: orderId,
+        status: 'unread',
+        created_at: nowIso,
+      });
+      if (notifError) throw notifError;
+
       setCart([]);
       pushToast(
         lang === 'ar'
           ? `تم إرسال طلبك ${orderNumber} بنجاح`
           : `Order ${orderNumber} placed successfully`
       );
-      return { ok: true, orderId: orderRef.id, orderNumber };
+      return { ok: true, orderId, orderNumber };
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.WRITE,
-        `orders/${orderRef.id}`,
+        `orders/${orderId}`,
         'تعذر إرسال الطلب حالياً. تأكد من الاتصال وحالة الوجبات.',
         'Could not submit order right now. Please check your connection and meal availability.'
       );
@@ -1601,7 +1699,6 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const order = orders.find((o) => o.id === orderId);
     if (!order) return false;
 
-    const batch = writeBatch(db);
     const nowIso = new Date().toISOString();
     const updatedHistory = [
       ...order.status_history.slice(-19),
@@ -1616,56 +1713,66 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const orderUpdate: Record<string, unknown> = {
       status: nextStatus,
       status_history: updatedHistory,
-      updatedAt: serverTimestamp(),
+      updated_at: nowIso,
     };
     if (nextStatus === 'delivered') {
       orderUpdate.payment_status = 'paid';
     }
-    batch.update(doc(db, 'orders', orderId), orderUpdate);
-
-    // If kitchen marks a delivery order ready_for_pickup, publish a non-PII DeliveryOffer
-    if (nextStatus === 'ready_for_pickup' && order.fulfillment_type === 'delivery') {
-      const prov = providerProfiles.find((p) => p.user_id === order.provider_id);
-      batch.set(doc(db, 'delivery_offers', orderId), {
-        order_id: orderId,
-        order_number: order.order_number,
-        provider_id: order.provider_id,
-        provider_name: order.provider_name,
-        pickup_address: (prov?.pickup_address || order.provider_name).slice(0, 300),
-        delivery_area_hint: (prov?.area || '').slice(0, 150),
-        partner_earning: Number(deliveryPricingConfig.partner_earning),
-        total_amount: Number(order.total_amount),
-        status: 'open',
-        delivery_partner_id: null,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    }
-
-    const targetNotifUser =
-      nextStatus === 'cancelled' ? order.provider_id : order.student_id;
-    batch.set(doc(collection(db, 'notifications')), {
-      user_id: targetNotifUser,
-      type: `order_${nextStatus}`,
-      title: `${order.order_number}`,
-      body:
-        note ||
-        (lang === 'ar'
-          ? `تم تحديث حالة الطلب إلى ${nextStatus}`
-          : `Order status updated to ${nextStatus}`),
-      order_id: orderId,
-      status: 'unread',
-      createdAt: serverTimestamp(),
-    });
 
     try {
-      await batch.commit();
+      const { error: orderError } = await supabase
+        .from('orders')
+        .update(orderUpdate)
+        .eq('id', orderId);
+      if (orderError) throw orderError;
+
+      // If kitchen marks a delivery order ready_for_pickup, publish a non-PII DeliveryOffer
+      if (nextStatus === 'ready_for_pickup' && order.fulfillment_type === 'delivery') {
+        const prov = providerProfiles.find((p) => p.user_id === order.provider_id);
+        const offerRes = await updateOrInsert(
+          'delivery_offers',
+          { order_id: orderId },
+          {
+            order_id: orderId,
+            order_number: order.order_number,
+            provider_id: order.provider_id,
+            provider_name: order.provider_name,
+            pickup_address: (prov?.pickup_address || order.provider_name).slice(0, 300),
+            delivery_area_hint: (prov?.area || '').slice(0, 150),
+            partner_earning: Number(deliveryPricingConfig.partner_earning),
+            total_amount: Number(order.total_amount),
+            status: 'open',
+            delivery_partner_id: null,
+            updated_at: nowIso,
+          },
+          { id: newId(), created_at: nowIso }
+        );
+        if (!offerRes.ok) throw offerRes.error;
+      }
+
+      const targetNotifUser =
+        nextStatus === 'cancelled' ? order.provider_id : order.student_id;
+      const { error: notifError } = await supabase.from('notifications').insert({
+        id: newId(),
+        user_id: targetNotifUser,
+        type: `order_${nextStatus}`,
+        title: `${order.order_number}`,
+        body:
+          note ||
+          (lang === 'ar'
+            ? `تم تحديث حالة الطلب إلى ${nextStatus}`
+            : `Order status updated to ${nextStatus}`),
+        order_id: orderId,
+        status: 'unread',
+        created_at: nowIso,
+      });
+      if (notifError) throw notifError;
+
       pushToast(lang === 'ar' ? 'تم تحديث حالة الطلب' : 'Order status updated');
       return true;
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.UPDATE,
         `orders/${orderId}`,
         'تعذر تحديث حالة الطلب. يرجى المحاولة مرة أخرى.',
         'Could not update order status.'
@@ -1686,46 +1793,51 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const order = orders.find((o) => o.id === orderId);
     if (!order || order.status !== 'delivered') return false;
 
-    const batch = writeBatch(db);
-    batch.set(doc(db, 'reviews', orderId), {
-      order_id: orderId,
-      student_id: uid,
-      provider_id: order.provider_id,
-      delivery_partner_id: order.delivery_partner_id ?? null,
-      rating: Math.max(1, Math.min(5, Math.round(rating))),
-      delivery_rating:
-        order.fulfillment_type === 'delivery' && deliveryRating !== null
-          ? Math.max(1, Math.min(5, Math.round(deliveryRating)))
-          : null,
-      comment: comment.trim().slice(0, 1000),
-      delivery_comment: deliveryComment.trim()
-        ? deliveryComment.trim().slice(0, 500)
-        : null,
-      provider_response: null,
-      responded_at: null,
-      is_visible: true,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
-
-    batch.set(doc(collection(db, 'notifications')), {
-      user_id: order.provider_id,
-      type: 'review_received',
-      title: lang === 'ar' ? 'تقييم جديد لطلب مكتمل' : 'New Order Review',
-      body: `${order.order_number} · ${rating}/5`,
-      order_id: orderId,
-      status: 'unread',
-      createdAt: serverTimestamp(),
-    });
-
+    const nowIso = new Date().toISOString();
     try {
-      await batch.commit();
+      const reviewRes = await updateOrInsert(
+        'reviews',
+        { order_id: orderId },
+        {
+          order_id: orderId,
+          student_id: uid,
+          provider_id: order.provider_id,
+          delivery_partner_id: order.delivery_partner_id ?? null,
+          rating: Math.max(1, Math.min(5, Math.round(rating))),
+          delivery_rating:
+            order.fulfillment_type === 'delivery' && deliveryRating !== null
+              ? Math.max(1, Math.min(5, Math.round(deliveryRating)))
+              : null,
+          comment: comment.trim().slice(0, 1000),
+          delivery_comment: deliveryComment.trim()
+            ? deliveryComment.trim().slice(0, 500)
+            : null,
+          provider_response: null,
+          responded_at: null,
+          is_visible: true,
+          updated_at: nowIso,
+        },
+        { id: newId(), created_at: nowIso }
+      );
+      if (!reviewRes.ok) throw reviewRes.error;
+
+      const { error: notifError } = await supabase.from('notifications').insert({
+        id: newId(),
+        user_id: order.provider_id,
+        type: 'review_received',
+        title: lang === 'ar' ? 'تقييم جديد لطلب مكتمل' : 'New Order Review',
+        body: `${order.order_number} · ${rating}/5`,
+        order_id: orderId,
+        status: 'unread',
+        created_at: nowIso,
+      });
+      if (notifError) throw notifError;
+
       pushToast(lang === 'ar' ? 'شكراً لتقييمك!' : 'Thank you for your review!');
       return true;
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.WRITE,
         `reviews/${orderId}`,
         'تعذر إرسال التقييم. يرجى المحاولة مرة أخرى.',
         'Could not submit review.'
@@ -1737,9 +1849,11 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const fileComplaint: LokmaContextValue['fileComplaint'] = async (payload) => {
     const uid = requireVerifiedAuth();
     if (!uid) return false;
-    const compRef = doc(collection(db, 'complaints'));
+    const nowIso = new Date().toISOString();
+    const complaintId = newId();
     try {
-      await setDoc(compRef, {
+      const { error } = await supabase.from('complaints').insert({
+        id: complaintId,
         complainant_id: uid,
         against_user_id: payload.against_user_id,
         order_id: payload.order_id,
@@ -1749,9 +1863,10 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         resolved_by: null,
         resolution_note: null,
         resolved_at: null,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
+        created_at: nowIso,
+        updated_at: nowIso,
       });
+      if (error) throw error;
       pushToast(
         lang === 'ar' ? 'تم إرسال الشكوى للإدارة بنجاح' : 'Complaint submitted to admin'
       );
@@ -1759,8 +1874,7 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.CREATE,
-        `complaints/${compRef.id}`,
+        `complaints/${complaintId}`,
         'تعذر إرسال الشكوى حالياً.',
         'Could not submit complaint.'
       );
@@ -1774,36 +1888,48 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const uid = requireVerifiedAuth();
       if (!uid) return false;
       const path = `provider_profiles/${uid}`;
+      const nowIso = new Date().toISOString();
       try {
         if (myProviderProfile) {
-          await updateDoc(doc(db, 'provider_profiles', uid), {
-            university_id: payload.university_id.slice(0, 128),
-            business_name: payload.business_name.trim().slice(0, 150),
-            bio: payload.bio.trim().slice(0, 600),
-            area: payload.area.trim().slice(0, 150),
-            pickup_address: payload.pickup_address.trim().slice(0, 300),
-            logo_url: (payload.logo_url ?? myProviderProfile.logo_url ?? '').slice(0, 500000),
-            updatedAt: serverTimestamp(),
-          });
+          const res = await updateOrInsert(
+            'provider_profiles',
+            { user_id: uid },
+            {
+              university_id: payload.university_id.slice(0, 128),
+              business_name: payload.business_name.trim().slice(0, 150),
+              bio: payload.bio.trim().slice(0, 600),
+              area: payload.area.trim().slice(0, 150),
+              pickup_address: payload.pickup_address.trim().slice(0, 300),
+              logo_url: (payload.logo_url ?? myProviderProfile.logo_url ?? '').slice(0, 500000),
+              updated_at: nowIso,
+            },
+            { created_at: nowIso }
+          );
+          if (!res.ok) throw res.error;
           pushToast(lang === 'ar' ? 'تم تحديث بيانات المطبخ' : 'Kitchen profile updated');
         } else {
-          await setDoc(doc(db, 'provider_profiles', uid), {
-            user_id: uid,
-            university_id: payload.university_id.slice(0, 128),
-            business_name: payload.business_name.trim().slice(0, 150),
-            bio: payload.bio.trim().slice(0, 600),
-            area: payload.area.trim().slice(0, 150),
-            pickup_address: payload.pickup_address.trim().slice(0, 300),
-            logo_url: (payload.logo_url ?? '').slice(0, 500000),
-            verification_status: 'pending',
-            verified_by: null,
-            verified_at: null,
-            is_accepting_orders: true,
-            avg_rating: 0,
-            review_count: 0,
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          });
+          const res = await updateOrInsert(
+            'provider_profiles',
+            { user_id: uid },
+            {
+              user_id: uid,
+              university_id: payload.university_id.slice(0, 128),
+              business_name: payload.business_name.trim().slice(0, 150),
+              bio: payload.bio.trim().slice(0, 600),
+              area: payload.area.trim().slice(0, 150),
+              pickup_address: payload.pickup_address.trim().slice(0, 300),
+              logo_url: (payload.logo_url ?? '').slice(0, 500000),
+              verification_status: 'pending',
+              verified_by: null,
+              verified_at: null,
+              is_accepting_orders: true,
+              avg_rating: 0,
+              review_count: 0,
+              updated_at: nowIso,
+            },
+            { created_at: nowIso }
+          );
+          if (!res.ok) throw res.error;
           pushToast(
             lang === 'ar'
               ? 'تم تسجيل مطبخك وإرساله لمراجعة الإدارة'
@@ -1814,7 +1940,6 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       } catch (err) {
         handleMutationError(
           err,
-          OperationType.WRITE,
           path,
           'تعذر حفظ بيانات المطبخ. يرجى المحاولة مرة أخرى.',
           'Could not save kitchen profile.'
@@ -1837,10 +1962,14 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
     try {
       const nextAccepting = !myProviderProfile.is_accepting_orders;
-      await updateDoc(doc(db, 'provider_profiles', uid), {
-        is_accepting_orders: nextAccepting,
-        updatedAt: serverTimestamp(),
-      });
+      const { error } = await supabase
+        .from('provider_profiles')
+        .update({
+          is_accepting_orders: nextAccepting,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('user_id', uid);
+      if (error) throw error;
       pushToast(
         nextAccepting
           ? lang === 'ar'
@@ -1854,7 +1983,6 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.UPDATE,
         `provider_profiles/${uid}`,
         'تعذر تحديث حالة استقبال الطلبات.',
         'Could not update kitchen availability.'
@@ -1899,8 +2027,9 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return false;
     }
 
-    const mealId = payload.id || doc(collection(db, 'meals')).id;
+    const mealId = payload.id || newId();
     const path = `meals/${mealId}`;
+    const nowIso = new Date().toISOString();
     const safeImage =
       payload.image_url &&
       (payload.image_url.startsWith('https://') || payload.image_url.startsWith('data:image/'))
@@ -1922,7 +2051,7 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       deleted_at: null,
       allergen_ids: payload.allergen_ids.slice(0, 20),
       dietary_pref_ids: payload.dietary_pref_ids.slice(0, 20),
-      updatedAt: serverTimestamp(),
+      updated_at: nowIso,
     };
 
     if (payload.calories_kcal !== undefined) {
@@ -1947,12 +2076,15 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     try {
       if (payload.id) {
-        await updateDoc(doc(db, 'meals', mealId), docPayload);
+        const { error } = await supabase.from('meals').update(docPayload).eq('id', mealId);
+        if (error) throw error;
       } else {
-        await setDoc(doc(db, 'meals', mealId), {
+        const { error } = await supabase.from('meals').insert({
+          id: mealId,
           ...docPayload,
-          createdAt: serverTimestamp(),
+          created_at: nowIso,
         });
+        if (error) throw error;
       }
       if (!payload.silentToast) {
         pushToast(lang === 'ar' ? 'تم حفظ الوجبة في قاعدة البيانات' : 'Meal saved');
@@ -1961,7 +2093,6 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.WRITE,
         path,
         'تعذر حفظ الوجبة. يرجى التحقق من البيانات والمحاولة مرة أخرى.',
         'Could not save meal.'
@@ -1978,10 +2109,14 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (!isAdmin && meal.provider_id !== uid) return false;
     const nextState = !meal.is_available;
     try {
-      await updateDoc(doc(db, 'meals', mealId), {
-        is_available: nextState,
-        updatedAt: serverTimestamp(),
-      });
+      const { error } = await supabase
+        .from('meals')
+        .update({
+          is_available: nextState,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', mealId);
+      if (error) throw error;
       pushToast(
         nextState
           ? lang === 'ar'
@@ -1996,7 +2131,6 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.UPDATE,
         `meals/${mealId}`,
         'تعذر تغيير حالة توفر الوجبة.',
         'Could not update meal availability.'
@@ -2008,17 +2142,21 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const softDeleteMeal = async (mealId: string) => {
     const uid = requireVerifiedAuth();
     if (!uid) return;
+    const nowIso = new Date().toISOString();
     try {
-      await updateDoc(doc(db, 'meals', mealId), {
-        deleted_at: serverTimestamp(),
-        is_available: false,
-        updatedAt: serverTimestamp(),
-      });
+      const { error } = await supabase
+        .from('meals')
+        .update({
+          deleted_at: nowIso,
+          is_available: false,
+          updated_at: nowIso,
+        })
+        .eq('id', mealId);
+      if (error) throw error;
       pushToast(lang === 'ar' ? 'تم حذف الوجبة' : 'Meal deleted', 'info');
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.UPDATE,
         `meals/${mealId}`,
         'تعذر حذف الوجبة.',
         'Could not delete meal.'
@@ -2055,16 +2193,22 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     try {
+      const nowIso = new Date().toISOString();
       if (linkedOrders.length > 0) {
-        await updateDoc(doc(db, 'meals', mealId), {
-          deleted_at: serverTimestamp(),
-          is_available: false,
-          updatedAt: serverTimestamp(),
-        });
+        const { error } = await supabase
+          .from('meals')
+          .update({
+            deleted_at: nowIso,
+            is_available: false,
+            updated_at: nowIso,
+          })
+          .eq('id', mealId);
+        if (error) throw error;
         return { ok: true, mode: 'archived' };
       }
 
-      await deleteDoc(doc(db, 'meals', mealId));
+      const { error } = await supabase.from('meals').delete().eq('id', mealId);
+      if (error) throw error;
       return { ok: true, mode: 'hard_deleted' };
     } catch (err) {
       console.error('Failed deleting meal safely:', err);
@@ -2075,17 +2219,21 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const replyToReview = async (reviewId: string, response: string) => {
     const uid = requireVerifiedAuth();
     if (!uid || !response.trim()) return;
+    const nowIso = new Date().toISOString();
     try {
-      await updateDoc(doc(db, 'reviews', reviewId), {
-        provider_response: response.trim().slice(0, 1000),
-        responded_at: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+      const { error } = await supabase
+        .from('reviews')
+        .update({
+          provider_response: response.trim().slice(0, 1000),
+          responded_at: nowIso,
+          updated_at: nowIso,
+        })
+        .eq('id', reviewId);
+      if (error) throw error;
       pushToast(lang === 'ar' ? 'تم نشر الرد على التقييم' : 'Reply posted');
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.UPDATE,
         `reviews/${reviewId}`,
         'تعذر نشر الرد على التقييم.',
         'Could not post reply.'
@@ -2106,32 +2254,31 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       );
       return false;
     }
-    const fullName = (
-      userDoc?.full_name ||
-      firebaseUser?.displayName ||
-      firebaseUser?.email?.split('@')[0] ||
-      'Student Partner'
-    )
-      .trim()
-      .slice(0, 120);
+    const fullName = getDisplayName('Student Partner');
+    const nowIso = new Date().toISOString();
     try {
-      await setDoc(doc(db, 'delivery_partner_profiles', uid), {
-        user_id: uid,
-        full_name: fullName,
-        phone: (payload.phone || userDoc?.phone || '').trim().slice(0, 30),
-        university_id: payload.university_id.slice(0, 128),
-        national_id_last4: payload.national_id_last4.trim(),
-        student_card_id: payload.student_card_id.trim().slice(0, 50),
-        delivery_method: payload.delivery_method,
-        verification_status: 'pending',
-        verified_by: null,
-        verified_at: null,
-        is_online: false,
-        availability_schedule: payload.availability_schedule.trim().slice(0, 150),
-        completed_deliveries: 0,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+      const res = await updateOrInsert(
+        'delivery_partner_profiles',
+        { user_id: uid },
+        {
+          user_id: uid,
+          full_name: fullName,
+          phone: (payload.phone || userDoc?.phone || '').trim().slice(0, 30),
+          university_id: payload.university_id.slice(0, 128),
+          national_id_last4: payload.national_id_last4.trim(),
+          student_card_id: payload.student_card_id.trim().slice(0, 50),
+          delivery_method: payload.delivery_method,
+          verification_status: 'pending',
+          verified_by: null,
+          verified_at: null,
+          is_online: false,
+          availability_schedule: payload.availability_schedule.trim().slice(0, 150),
+          completed_deliveries: 0,
+          updated_at: nowIso,
+        },
+        { created_at: nowIso }
+      );
+      if (!res.ok) throw res.error;
       pushToast(
         lang === 'ar'
           ? 'تم إرسال طلب شريك التوصيل للإدارة للمراجعة'
@@ -2141,7 +2288,6 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.CREATE,
         `delivery_partner_profiles/${uid}`,
         'تعذر إرسال طلب التوصيل. يرجى المحاولة مرة أخرى.',
         'Could not submit delivery partner application.'
@@ -2156,10 +2302,14 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (myDeliveryPartnerProfile.verification_status !== 'verified') return;
     try {
       const nextOnline = !myDeliveryPartnerProfile.is_online;
-      await updateDoc(doc(db, 'delivery_partner_profiles', uid), {
-        is_online: nextOnline,
-        updatedAt: serverTimestamp(),
-      });
+      const { error } = await supabase
+        .from('delivery_partner_profiles')
+        .update({
+          is_online: nextOnline,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('user_id', uid);
+      if (error) throw error;
       pushToast(
         nextOnline
           ? lang === 'ar'
@@ -2173,7 +2323,6 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.UPDATE,
         `delivery_partner_profiles/${uid}`,
         'تعذر تغيير حالة الاتصال.',
         'Could not update online status.'
@@ -2185,16 +2334,19 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const uid = requireVerifiedAuth();
     if (!uid || !myDeliveryPartnerProfile) return;
     try {
-      await updateDoc(doc(db, 'delivery_partner_profiles', uid), {
-        delivery_method: method,
-        availability_schedule: schedule.trim().slice(0, 150),
-        updatedAt: serverTimestamp(),
-      });
+      const { error } = await supabase
+        .from('delivery_partner_profiles')
+        .update({
+          delivery_method: method,
+          availability_schedule: schedule.trim().slice(0, 150),
+          updated_at: new Date().toISOString(),
+        })
+        .eq('user_id', uid);
+      if (error) throw error;
       pushToast(lang === 'ar' ? 'تم تحديث وسيلة التوصيل والتفرغ' : 'Delivery settings updated');
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.UPDATE,
         `delivery_partner_profiles/${uid}`,
         'تعذر حفظ إعدادات التوصيل.',
         'Could not save delivery settings.'
@@ -2213,36 +2365,60 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return false;
     }
 
+    const alreadyClaimedToast = () => {
+      pushToast(
+        lang === 'ar'
+          ? 'تم استلام هذا الطلب بالفعل من زميل آخر'
+          : 'This request has already been claimed',
+        'error'
+      );
+    };
+
     try {
-      const ok = await runTransaction(db, async (tx) => {
-        const offerRef = doc(db, 'delivery_offers', orderId);
-        const orderRef = doc(db, 'orders', orderId);
-        const offerSnap = await tx.get(offerRef);
-        const orderSnap = await tx.get(orderRef);
+      // Re-read the freshest rows instead of relying on the Firestore transaction's
+      // snapshot isolation; the conditional updates below are the atomic guards.
+      const offerRow = await fetchSingleRow('delivery_offers', 'order_id', orderId);
+      const orderRow = await fetchSingleRow('orders', 'id', orderId);
+      if (!offerRow || !orderRow) {
+        alreadyClaimedToast();
+        return false;
+      }
+      if (
+        offerRow.status !== 'open' ||
+        orderRow.status !== 'ready_for_pickup' ||
+        orderRow.delivery_partner_id !== null
+      ) {
+        alreadyClaimedToast();
+        return false;
+      }
 
-        if (!offerSnap.exists() || !orderSnap.exists()) return false;
-        const offerData = offerSnap.data();
-        const orderData = orderSnap.data();
-        if (
-          offerData.status !== 'open' ||
-          orderData.status !== 'ready_for_pickup' ||
-          orderData.delivery_partner_id !== null
-        ) {
-          return false;
-        }
+      const nowIso = new Date().toISOString();
+      const existingHistory = Array.isArray(orderRow.status_history)
+        ? orderRow.status_history
+        : [];
+      const partnerName = myDeliveryPartnerProfile.full_name.slice(0, 120);
 
-        const existingHistory = Array.isArray(orderData.status_history)
-          ? orderData.status_history
-          : [];
-        const partnerName = myDeliveryPartnerProfile.full_name.slice(0, 120);
-
-        tx.update(offerRef, {
+      // Claim the offer only if it is still open — a concurrent claim yields 0 rows.
+      const { data: claimed, error: offerError } = await supabase
+        .from('delivery_offers')
+        .update({
           status: 'claimed',
           delivery_partner_id: uid,
-          updatedAt: serverTimestamp(),
-        });
+          updated_at: nowIso,
+        })
+        .eq('order_id', orderId)
+        .eq('status', 'open')
+        .select();
+      if (offerError) throw offerError;
+      if (!claimed || claimed.length === 0) {
+        alreadyClaimedToast();
+        return false;
+      }
 
-        tx.update(orderRef, {
+      // Assign the order only if it is still awaiting pickup and unassigned.
+      const { data: assigned, error: orderError } = await supabase
+        .from('orders')
+        .update({
           delivery_partner_id: uid,
           delivery_partner_name: partnerName,
           delivery_partner_method: myDeliveryPartnerProfile.delivery_method,
@@ -2256,22 +2432,23 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 lang === 'ar'
                   ? `قبل ${partnerName} توصيل الطلب`
                   : `Accepted by ${partnerName}`,
-              created_at: new Date().toISOString(),
+              created_at: nowIso,
             },
           ],
-          updatedAt: serverTimestamp(),
-        });
-
-        return true;
-      });
-
-      if (!ok) {
-        pushToast(
-          lang === 'ar'
-            ? 'تم استلام هذا الطلب بالفعل من زميل آخر'
-            : 'This request has already been claimed',
-          'error'
-        );
+          updated_at: nowIso,
+        })
+        .eq('id', orderId)
+        .eq('status', 'ready_for_pickup')
+        .is('delivery_partner_id', null)
+        .select();
+      if (orderError) throw orderError;
+      if (!assigned || assigned.length === 0) {
+        // Another partner moved the order first — release the offer (best effort).
+        await supabase
+          .from('delivery_offers')
+          .update({ status: 'open', delivery_partner_id: null, updated_at: nowIso })
+          .eq('order_id', orderId);
+        alreadyClaimedToast();
         return false;
       }
 
@@ -2280,7 +2457,6 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.WRITE,
         `delivery_offers/${orderId}`,
         'تعذر قبول التوصيلة. يرجى المحاولة مرة أخرى.',
         'Could not accept delivery request.'
@@ -2302,97 +2478,111 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       delivered: 'out_for_delivery',
     };
 
+    const invalidStepToast = () => {
+      pushToast(
+        lang === 'ar'
+          ? 'تم تحديث هذه المرحلة مسبقاً أو لم تعد صالحة'
+          : 'This delivery step is already updated or invalid',
+        'info'
+      );
+    };
+
     try {
-      const txResult = await runTransaction(db, async (tx) => {
-        const orderRef = doc(db, 'orders', orderId);
-        const partnerRef = doc(db, 'delivery_partner_profiles', uid);
-        const orderSnap = await tx.get(orderRef);
-        const partnerSnap = await tx.get(partnerRef);
-
-        if (!orderSnap.exists() || !partnerSnap.exists()) {
-          return { ok: false as const, reason: 'not_found' as const };
-        }
-
-        const orderData = orderSnap.data();
-        if (orderData.delivery_partner_id !== uid) {
-          return { ok: false as const, reason: 'unauthorized' as const };
-        }
-        if (orderData.status !== validPrevStatus[nextStatus]) {
-          return { ok: false as const, reason: 'invalid_step' as const };
-        }
-
-        const existingHistory = Array.isArray(orderData.status_history)
-          ? orderData.status_history
-          : [];
-        const updatedHistory = [
-          ...existingHistory.slice(-19),
-          {
-            status: nextStatus,
-            changed_by: uid,
-            note: nextStatus,
-            created_at: new Date().toISOString(),
-          },
-        ];
-
-        const orderUpdate: Record<string, unknown> = {
-          status: nextStatus,
-          status_history: updatedHistory,
-          updatedAt: serverTimestamp(),
-        };
-
-        if (nextStatus === 'delivered') {
-          orderUpdate.payment_status = 'paid';
-          const partnerData = partnerSnap.data();
-          const currentCompleted = Number(partnerData.completed_deliveries || 0);
-
-          tx.set(doc(db, 'delivery_transactions', orderId), {
-            order_id: orderId,
-            order_number: String(orderData.order_number || ''),
-            delivery_partner_id: uid,
-            customer_delivery_fee: Number(deliveryPricingConfig.customer_delivery_fee),
-            partner_earning: Number(deliveryPricingConfig.partner_earning),
-            platform_commission: Number(deliveryPricingConfig.platform_commission),
-            status: 'recorded',
-            createdAt: serverTimestamp(),
-          });
-
-          tx.update(partnerRef, {
-            completed_deliveries: currentCompleted + 1,
-            updatedAt: serverTimestamp(),
-          });
-        }
-
-        tx.update(orderRef, orderUpdate);
-
-        tx.set(doc(collection(db, 'notifications')), {
-          user_id: String(orderData.student_id || ''),
-          type: `order_${nextStatus}`,
-          title: String(orderData.order_number || ''),
-          body:
-            nextStatus === 'delivered'
-              ? lang === 'ar'
-                ? 'تم تسليم طلبك! يمكنك تقييم الوجبة والتوصيل الآن.'
-                : 'Order delivered! You can rate your meal and delivery.'
-              : lang === 'ar'
-              ? `تحديث التوصيل: ${nextStatus}`
-              : `Delivery update: ${nextStatus}`,
-          order_id: orderId,
-          status: 'unread',
-          createdAt: serverTimestamp(),
-        });
-
-        return { ok: true as const };
-      });
-
-      if (!txResult.ok) {
-        pushToast(
-          lang === 'ar'
-            ? 'تم تحديث هذه المرحلة مسبقاً أو لم تعد صالحة'
-            : 'This delivery step is already updated or invalid',
-          'info'
-        );
+      const orderRow = await fetchSingleRow('orders', 'id', orderId);
+      const partnerRow = await fetchSingleRow('delivery_partner_profiles', 'user_id', uid);
+      if (!orderRow || !partnerRow) {
+        invalidStepToast();
         return false;
       }
+      if (orderRow.delivery_partner_id !== uid) {
+        invalidStepToast();
+        return false;
+      }
+      if (orderRow.status !== validPrevStatus[nextStatus]) {
+        invalidStepToast();
+        return false;
+      }
+
+      const nowIso = new Date().toISOString();
+      const existingHistory = Array.isArray(orderRow.status_history)
+        ? orderRow.status_history
+        : [];
+      const updatedHistory = [
+        ...existingHistory.slice(-19),
+        {
+          status: nextStatus,
+          changed_by: uid,
+          note: nextStatus,
+          created_at: nowIso,
+        },
+      ];
+
+      const orderUpdate: Record<string, unknown> = {
+        status: nextStatus,
+        status_history: updatedHistory,
+        updated_at: nowIso,
+      };
+      if (nextStatus === 'delivered') {
+        orderUpdate.payment_status = 'paid';
+      }
+
+      // Conditional update is the guard: only the partner holding the order at the
+      // expected previous step can move it forward.
+      const { data: updated, error: orderError } = await supabase
+        .from('orders')
+        .update(orderUpdate)
+        .eq('id', orderId)
+        .eq('status', validPrevStatus[nextStatus])
+        .select();
+      if (orderError) throw orderError;
+      if (!updated || updated.length === 0) {
+        invalidStepToast();
+        return false;
+      }
+
+      if (nextStatus === 'delivered') {
+        const { error: txError } = await supabase.from('delivery_transactions').insert({
+          id: newId(),
+          order_id: orderId,
+          order_number: String(orderRow.order_number || ''),
+          delivery_partner_id: uid,
+          customer_delivery_fee: Number(deliveryPricingConfig.customer_delivery_fee),
+          partner_earning: Number(deliveryPricingConfig.partner_earning),
+          platform_commission: Number(deliveryPricingConfig.platform_commission),
+          status: 'recorded',
+          created_at: nowIso,
+        });
+        if (txError) throw txError;
+
+        const currentCompleted = Number(partnerRow.completed_deliveries || 0);
+        const { error: partnerError } = await supabase
+          .from('delivery_partner_profiles')
+          .update({
+            completed_deliveries: currentCompleted + 1,
+            updated_at: nowIso,
+          })
+          .eq('user_id', uid);
+        if (partnerError) throw partnerError;
+      }
+
+      const { error: notifError } = await supabase.from('notifications').insert({
+        id: newId(),
+        user_id: String(orderRow.student_id || ''),
+        type: `order_${nextStatus}`,
+        title: String(orderRow.order_number || ''),
+        body:
+          nextStatus === 'delivered'
+            ? lang === 'ar'
+              ? 'تم تسليم طلبك! يمكنك تقييم الوجبة والتوصيل الآن.'
+              : 'Order delivered! You can rate your meal and delivery.'
+            : lang === 'ar'
+            ? `تحديث التوصيل: ${nextStatus}`
+            : `Delivery update: ${nextStatus}`,
+        order_id: orderId,
+        status: 'unread',
+        created_at: nowIso,
+      });
+      if (notifError) throw notifError;
 
       pushToast(
         nextStatus === 'delivered'
@@ -2407,7 +2597,6 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.WRITE,
         `orders/${orderId}`,
         'تعذر تحديث حالة التوصيل. يرجى المحاولة مرة أخرى.',
         'Could not update delivery step.'
@@ -2420,15 +2609,18 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const setUserStatus = async (userId: string, status: UserStatus) => {
     if (!isAdmin) return;
     try {
-      await updateDoc(doc(db, 'users', userId), {
-        status,
-        updatedAt: serverTimestamp(),
-      });
+      const { error } = await supabase
+        .from('users')
+        .update({
+          status,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', userId);
+      if (error) throw error;
       pushToast(lang === 'ar' ? 'تم تحديث حالة المستخدم' : 'User status updated', 'info');
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.UPDATE,
         `users/${userId}`,
         'تعذر تحديث حالة المستخدم.',
         'Could not update user status.'
@@ -2439,33 +2631,37 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const setProviderVerification = async (providerId: string, status: VerificationStatus) => {
     const uid = requireVerifiedAuth();
     if (!uid || !isAdmin) return;
-    const batch = writeBatch(db);
-    batch.update(doc(db, 'provider_profiles', providerId), {
-      verification_status: status,
-      verified_by: uid,
-      verified_at: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
-    if (status === 'verified') {
-      batch.set(doc(collection(db, 'notifications')), {
-        user_id: providerId,
-        type: 'provider_verified',
-        title: lang === 'ar' ? 'تم اعتماد مطبخك' : 'Kitchen Verified',
-        body:
-          lang === 'ar'
-            ? 'تهانينا! أصبح مطبخك موثقاً ومتاحاً لطلبات الطلبة.'
-            : 'Your kitchen is now verified and live for orders.',
-        status: 'unread',
-        createdAt: serverTimestamp(),
-      });
-    }
+    const nowIso = new Date().toISOString();
     try {
-      await batch.commit();
+      const { error } = await supabase
+        .from('provider_profiles')
+        .update({
+          verification_status: status,
+          verified_by: uid,
+          verified_at: nowIso,
+          updated_at: nowIso,
+        })
+        .eq('user_id', providerId);
+      if (error) throw error;
+      if (status === 'verified') {
+        const { error: notifError } = await supabase.from('notifications').insert({
+          id: newId(),
+          user_id: providerId,
+          type: 'provider_verified',
+          title: lang === 'ar' ? 'تم اعتماد مطبخك' : 'Kitchen Verified',
+          body:
+            lang === 'ar'
+              ? 'تهانينا! أصبح مطبخك موثقاً ومتاحاً لطلبات الطلبة.'
+              : 'Your kitchen is now verified and live for orders.',
+          status: 'unread',
+          created_at: nowIso,
+        });
+        if (notifError) throw notifError;
+      }
       pushToast(lang === 'ar' ? 'تم تحديث حالة توثيق المطبخ' : 'Provider verification updated');
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.UPDATE,
         `provider_profiles/${providerId}`,
         'تعذر تحديث حالة توثيق المطبخ.',
         'Could not update provider verification.'
@@ -2476,34 +2672,38 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const setDeliveryPartnerVerification = async (partnerId: string, status: VerificationStatus) => {
     const uid = requireVerifiedAuth();
     if (!uid || !isAdmin) return;
-    const batch = writeBatch(db);
-    batch.update(doc(db, 'delivery_partner_profiles', partnerId), {
-      verification_status: status,
-      verified_by: uid,
-      verified_at: serverTimestamp(),
-      is_online: status === 'verified',
-      updatedAt: serverTimestamp(),
-    });
-    if (status === 'verified') {
-      batch.set(doc(collection(db, 'notifications')), {
-        user_id: partnerId,
-        type: 'delivery_partner_verified',
-        title: lang === 'ar' ? 'تم اعتمادك كشريك توصيل' : 'Delivery Partner Approved',
-        body:
-          lang === 'ar'
-            ? 'أصبح حسابك موثقاً الآن لقبول طلبات التوصيل.'
-            : 'Your delivery partner profile is approved.',
-        status: 'unread',
-        createdAt: serverTimestamp(),
-      });
-    }
+    const nowIso = new Date().toISOString();
     try {
-      await batch.commit();
+      const { error } = await supabase
+        .from('delivery_partner_profiles')
+        .update({
+          verification_status: status,
+          verified_by: uid,
+          verified_at: nowIso,
+          is_online: status === 'verified',
+          updated_at: nowIso,
+        })
+        .eq('user_id', partnerId);
+      if (error) throw error;
+      if (status === 'verified') {
+        const { error: notifError } = await supabase.from('notifications').insert({
+          id: newId(),
+          user_id: partnerId,
+          type: 'delivery_partner_verified',
+          title: lang === 'ar' ? 'تم اعتمادك كشريك توصيل' : 'Delivery Partner Approved',
+          body:
+            lang === 'ar'
+              ? 'أصبح حسابك موثقاً الآن لقبول طلبات التوصيل.'
+              : 'Your delivery partner profile is approved.',
+          status: 'unread',
+          created_at: nowIso,
+        });
+        if (notifError) throw notifError;
+      }
       pushToast(lang === 'ar' ? 'تم تحديث توثيق طالب التوصيل' : 'Delivery partner updated');
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.UPDATE,
         `delivery_partner_profiles/${partnerId}`,
         'تعذر تحديث توثيق طالب التوصيل.',
         'Could not update delivery partner.'
@@ -2521,53 +2721,56 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const partner = allDeliveryPartnerProfiles.find((dp) => dp.user_id === partnerId);
     if (!order || !partner) return false;
 
-    const batch = writeBatch(db);
-    batch.update(doc(db, 'orders', orderId), {
-      delivery_partner_id: partnerId,
-      delivery_partner_name: partner.full_name,
-      delivery_partner_method: partner.delivery_method,
-      status: 'assigned',
-      status_history: [
-        ...order.status_history.slice(-19),
-        {
-          status: 'assigned',
-          changed_by: uid,
-          note:
-            lang === 'ar'
-              ? `تعيين إداري: ${partner.full_name}`
-              : `Admin assigned ${partner.full_name}`,
-          created_at: new Date().toISOString(),
-        },
-      ],
-      updatedAt: serverTimestamp(),
-    });
-
-    batch.set(
-      doc(db, 'delivery_offers', orderId),
-      {
-        order_id: orderId,
-        order_number: order.order_number,
-        provider_id: order.provider_id,
-        provider_name: order.provider_name,
-        pickup_address: order.provider_name,
-        partner_earning: Number(deliveryPricingConfig.partner_earning),
-        total_amount: Number(order.total_amount),
-        status: 'claimed',
-        delivery_partner_id: partnerId,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      },
-      { merge: true }
-    );
-
+    const nowIso = new Date().toISOString();
     try {
-      await batch.commit();
+      const { error: orderError } = await supabase
+        .from('orders')
+        .update({
+          delivery_partner_id: partnerId,
+          delivery_partner_name: partner.full_name,
+          delivery_partner_method: partner.delivery_method,
+          status: 'assigned',
+          status_history: [
+            ...order.status_history.slice(-19),
+            {
+              status: 'assigned',
+              changed_by: uid,
+              note:
+                lang === 'ar'
+                  ? `تعيين إداري: ${partner.full_name}`
+                  : `Admin assigned ${partner.full_name}`,
+              created_at: nowIso,
+            },
+          ],
+          updated_at: nowIso,
+        })
+        .eq('id', orderId);
+      if (orderError) throw orderError;
+
+      const offerRes = await updateOrInsert(
+        'delivery_offers',
+        { order_id: orderId },
+        {
+          order_id: orderId,
+          order_number: order.order_number,
+          provider_id: order.provider_id,
+          provider_name: order.provider_name,
+          pickup_address: order.provider_name,
+          partner_earning: Number(deliveryPricingConfig.partner_earning),
+          total_amount: Number(order.total_amount),
+          status: 'claimed',
+          delivery_partner_id: partnerId,
+          updated_at: nowIso,
+        },
+        { id: newId(), created_at: nowIso }
+      );
+      if (!offerRes.ok) throw offerRes.error;
+
       pushToast(lang === 'ar' ? 'تم تعيين طالب التوصيل للطلب' : 'Delivery partner assigned');
       return true;
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.UPDATE,
         `orders/${orderId}`,
         'تعذر تعيين طالب التوصيل.',
         'Could not assign delivery partner.'
@@ -2605,18 +2808,22 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     try {
-      await setDoc(doc(db, 'config', 'delivery_pricing'), {
-        customer_delivery_fee: fee,
-        partner_earning: partner,
-        platform_commission: commission,
-        updatedAt: serverTimestamp(),
-      });
+      const res = await updateOrInsert(
+        'config',
+        { id: 'delivery_pricing' },
+        {
+          customer_delivery_fee: fee,
+          partner_earning: partner,
+          platform_commission: commission,
+          updated_at: new Date().toISOString(),
+        }
+      );
+      if (!res.ok) throw res.error;
       pushToast(lang === 'ar' ? 'تم حفظ تسعيرة التوصيل' : 'Delivery pricing saved');
       return true;
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.WRITE,
         'config/delivery_pricing',
         'تعذر حفظ تسعيرة التوصيل.',
         'Could not save delivery pricing.'
@@ -2636,11 +2843,13 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         ? 'universities'
         : 'dietary_preferences';
 
-    const ref = doc(collection(db, colName));
+    const nowIso = new Date().toISOString();
+    const itemId = newId();
     const docData: Record<string, unknown> = {
+      id: itemId,
       name_ar: payload.name_ar.trim().slice(0, 120),
       name_en: payload.name_en.trim().slice(0, 120),
-      createdAt: serverTimestamp(),
+      created_at: nowIso,
     };
 
     if (kind === 'category') {
@@ -2658,14 +2867,14 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     try {
-      await setDoc(ref, docData);
+      const { error } = await supabase.from(colName).insert(docData);
+      if (error) throw error;
       pushToast(lang === 'ar' ? 'تمت الإضافة بنجاح' : 'Added lookup item');
       return true;
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.CREATE,
-        `${colName}/${ref.id}`,
+        `${colName}/${itemId}`,
         'تعذر إضافة العنصر.',
         'Could not add item.'
       );
@@ -2678,13 +2887,16 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const cat = mealCategories.find((c) => c.id === catId);
     if (!cat) return;
     try {
-      await updateDoc(doc(db, 'meal_categories', catId), {
-        is_active: !cat.is_active,
-      });
+      const { error } = await supabase
+        .from('meal_categories')
+        .update({
+          is_active: !cat.is_active,
+        })
+        .eq('id', catId);
+      if (error) throw error;
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.UPDATE,
         `meal_categories/${catId}`,
         'تعذر تحديث التصنيف.',
         'Could not update category.'
@@ -2699,20 +2911,24 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   ) => {
     const uid = requireVerifiedAuth();
     if (!uid || !isAdmin) return;
+    const nowIso = new Date().toISOString();
     try {
-      await updateDoc(doc(db, 'complaints', complaintId), {
-        status,
-        resolved_by: uid,
-        resolution_note: resolutionNote.trim().slice(0, 500),
-        resolved_at:
-          status === 'resolved' || status === 'dismissed' ? serverTimestamp() : null,
-        updatedAt: serverTimestamp(),
-      });
+      const { error } = await supabase
+        .from('complaints')
+        .update({
+          status,
+          resolved_by: uid,
+          resolution_note: resolutionNote.trim().slice(0, 500),
+          resolved_at:
+            status === 'resolved' || status === 'dismissed' ? nowIso : null,
+          updated_at: nowIso,
+        })
+        .eq('id', complaintId);
+      if (error) throw error;
       pushToast(lang === 'ar' ? 'تم تحديث حالة الشكوى' : 'Complaint updated', 'info');
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.UPDATE,
         `complaints/${complaintId}`,
         'تعذر تحديث حالة الشكوى.',
         'Could not update complaint.'
@@ -2725,15 +2941,18 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const rev = reviews.find((r) => r.id === reviewId);
     if (!rev) return;
     try {
-      await updateDoc(doc(db, 'reviews', reviewId), {
-        is_visible: !rev.is_visible,
-        updatedAt: serverTimestamp(),
-      });
+      const { error } = await supabase
+        .from('reviews')
+        .update({
+          is_visible: !rev.is_visible,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', reviewId);
+      if (error) throw error;
       pushToast(lang === 'ar' ? 'تم تحديث ظهور التقييم' : 'Review visibility updated', 'info');
     } catch (err) {
       handleMutationError(
         err,
-        OperationType.UPDATE,
         `reviews/${reviewId}`,
         'تعذر تحديث حالة التقييم.',
         'Could not update review visibility.'
@@ -2743,10 +2962,14 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const markNotificationRead = async (notifId: string) => {
     try {
-      await updateDoc(doc(db, 'notifications', notifId), {
-        status: 'read',
-        read_at: serverTimestamp(),
-      });
+      const { error } = await supabase
+        .from('notifications')
+        .update({
+          status: 'read',
+          read_at: new Date().toISOString(),
+        })
+        .eq('id', notifId);
+      if (error) throw error;
     } catch (err) {
       console.error('Notification read update failed:', err);
     }
@@ -2755,15 +2978,21 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const markAllNotificationsRead = async () => {
     const unread = notifications.filter((n) => n.status === 'unread');
     if (unread.length === 0) return;
-    const batch = writeBatch(db);
-    unread.forEach((n) => {
-      batch.update(doc(db, 'notifications', n.id), {
-        status: 'read',
-        read_at: serverTimestamp(),
-      });
-    });
     try {
-      await batch.commit();
+      const nowIso = new Date().toISOString();
+      const results = await Promise.all(
+        unread.map((n) =>
+          supabase
+            .from('notifications')
+            .update({
+              status: 'read',
+              read_at: nowIso,
+            })
+            .eq('id', n.id)
+        )
+      );
+      const failed = results.find((r) => r.error);
+      if (failed?.error) throw failed.error;
     } catch (err) {
       console.error('Mark all notifications failed:', err);
     }

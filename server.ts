@@ -100,20 +100,24 @@ async function startServer() {
 
   // Authenticated route: verifies session, syncs user record, and returns server-computed role
   app.get('/api/me', requireAuth, async (req: AuthRequest, res) => {
+    const metadataName = req.user!.user_metadata?.['name'];
     res.json({
-      user: req.dbUser ?? {
-        id: req.user!.uid,
-        email: req.user!.email ?? null,
-        name: req.user!.name ?? null,
-      },
       role: req.userRole ?? 'user',
+      user: req.dbUser ?? {
+        id: req.user!.id,
+        name:
+          (typeof metadataName === 'string' && metadataName.trim()) ||
+          req.user!.email?.split('@')[0] ||
+          null,
+        email: req.user!.email ?? null,
+      },
     });
   });
 
   // Authenticated route: user reads ONLY their own registrations (from verified session UID)
   app.get('/api/registrations/me', requireAuth, async (req: AuthRequest, res) => {
     try {
-      const rows = await getUserRegistrations(req.user!.uid);
+      const rows = await getUserRegistrations(req.user!.id);
       res.json({ registrations: rows });
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : 'Failed to load registrations';
@@ -129,7 +133,7 @@ async function startServer() {
         return res.status(400).json({ error: 'event_id is required' });
       }
 
-      const result = await createUserRegistration(req.user!.uid, rawEventId.trim());
+      const result = await createUserRegistration(req.user!.id, rawEventId.trim());
 
       if (result.status === 'invalid_event_id') {
         return res.status(400).json({ error: 'Invalid event ID format' });

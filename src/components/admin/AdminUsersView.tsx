@@ -17,7 +17,7 @@ import {
   ShoppingBag,
   Users,
 } from 'lucide-react';
-import { useFirebaseAuth } from '../../context/FirebaseAuthContext';
+import { useSupabaseAuth } from '../../context/SupabaseAuthContext';
 import { useLokma } from '../../context/LokmaContext';
 import {
   DeliveryPartnerProfile,
@@ -89,7 +89,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
   error,
   onRetry,
 }) => {
-  const { firebaseUser, getIdToken } = useFirebaseAuth();
+  const { supabaseUser, getIdToken } = useSupabaseAuth();
   const {
     lang,
     users,
@@ -109,7 +109,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
 
   // Strict Read-Only Backend Admin Verification (verifies role via user_roles on server)
   const verifyReadOnlyAccess = useCallback(async () => {
-    if (!firebaseUser) {
+    if (!supabaseUser) {
       setBackendVerifying(false);
       setBackendAuthorized(false);
       setBackendVerifyError(null);
@@ -155,7 +155,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
     } finally {
       setBackendVerifying(false);
     }
-  }, [firebaseUser, getIdToken, lang]);
+  }, [supabaseUser, getIdToken, lang]);
 
   useEffect(() => {
     void verifyReadOnlyAccess();

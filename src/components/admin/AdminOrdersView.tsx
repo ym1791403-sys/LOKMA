@@ -16,7 +16,7 @@ import {
   User as UserIcon,
   UtensilsCrossed,
 } from 'lucide-react';
-import { useFirebaseAuth } from '../../context/FirebaseAuthContext';
+import { useSupabaseAuth } from '../../context/SupabaseAuthContext';
 import { useLokma } from '../../context/LokmaContext';
 import { Language, Meal, Order, OrderStatus, ProviderProfile, User } from '../../types/database';
 import { getOrderStatusBadge } from './AdminOrderDetails';
@@ -105,7 +105,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
   onRetry,
   onSelectOrder,
 }) => {
-  const { firebaseUser, getIdToken } = useFirebaseAuth();
+  const { supabaseUser, getIdToken } = useSupabaseAuth();
   const { lang, orders, users, meals, providerProfiles } = useLokma();
 
   const [backendVerifying, setBackendVerifying] = useState(true);
@@ -115,7 +115,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
 
   // Strict Read-Only Backend Admin Verification
   const verifyReadOnlyAccess = useCallback(async () => {
-    if (!firebaseUser) {
+    if (!supabaseUser) {
       setBackendVerifying(false);
       setBackendAuthorized(false);
       setBackendVerifyError(null);
@@ -161,7 +161,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
     } finally {
       setBackendVerifying(false);
     }
-  }, [firebaseUser, getIdToken, lang]);
+  }, [supabaseUser, getIdToken, lang]);
 
   useEffect(() => {
     void verifyReadOnlyAccess();

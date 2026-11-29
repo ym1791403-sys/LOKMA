@@ -1,12 +1,18 @@
 import type { NextFunction, Request, Response } from 'express';
-import type { DecodedIdToken } from 'firebase-admin/auth';
 import { type AppRole, getUserRole } from '../db/roles.ts';
 import type { DbUser } from '../db/schema.ts';
 import { getOrCreateUser } from '../db/users.ts';
-import { adminAuth } from '../lib/firebase-admin.ts';
+import { supabaseAdmin } from '../lib/supabase-server.ts';
+
+export interface SupabaseAuthUser {
+  id: string;
+  email?: string | null;
+  email_confirmed_at?: string | null;
+  user_metadata?: Record<string, unknown> | null;
+}
 
 export interface AuthRequest extends Request {
-  user?: DecodedIdToken;
+  user?: SupabaseAuthUser;
   dbUser?: DbUser;
   userRole?: AppRole;
 }
@@ -19,38 +25,49 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
 
   const token = authHeader.split('Bearer ')[1];
   try {
-    const decodedToken = await adminAuth.verifyIdToken(token);
-    req.user = decodedToken;
+    const { data, error } = await supabaseAdmin.auth.getUser(token);
+    if (error || !data.user) {
+      throw error ?? new Error('Invalid Supabase token');
+    }
 
-    const email = decodedToken.email || `${decodedToken.uid}@lokma.local`;
+    const supabaseUser = data.user;
+    const user: SupabaseAuthUser = {
+      id: supabaseUser.id,
+      email: supabaseUser.email ?? null,
+      email_confirmed_at: supabaseUser.email_confirmed_at ?? null,
+      user_metadata: supabaseUser.user_metadata ?? null,
+    };
+    req.user = user;
+
+    const email = user.email || `${user.id}@lokma.local`;
+    const metadataName = user.user_metadata?.['name'];
     const name =
-      (typeof decodedToken.name === 'string' && decodedToken.name.trim()) ||
-      email.split('@')[0];
+      (typeof metadataName === 'string' && metadataName.trim()) || email.split('@')[0];
 
-    req.dbUser = await getOrCreateUser(decodedToken.uid, name, email);
+    req.dbUser = await getOrCreateUser(user.id, name, email);
     req.userRole = await getUserRole(
-      decodedToken.uid,
-      decodedToken.email,
-      Boolean(decodedToken.email_verified)
+      user.id,
+      user.email,
+      Boolean(user.email_confirmed_at)
     );
     next();
   } catch (error) {
-    console.error('Error verifying Firebase ID token or syncing user:', error);
+    console.error('Error verifying Supabase token or syncing user:', error);
     return res.status(401).json({ error: 'انتهت صلاحية الجلسة أو الرمز غير صالح، يرجى إعادة تسجيل الدخول' });
   }
 };
 
 export const requireAdmin = async (req: AuthRequest, res: Response, next: NextFunction) => {
-  if (!req.user?.uid) {
+  if (!req.user?.id) {
     return res.status(401).json({ error: 'يجب تسجيل الدخول أولاً' });
   }
 
   try {
     // Always re-verify the role directly on the server before executing any admin route
     const role = await getUserRole(
-      req.user.uid,
+      req.user.id,
       req.user.email,
-      Boolean(req.user.email_verified)
+      Boolean(req.user.email_confirmed_at)
     );
     req.userRole = role;
 

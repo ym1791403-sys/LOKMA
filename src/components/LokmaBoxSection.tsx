@@ -21,7 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import lokmaBoxPhoto from '../assets/images/placeholder.svg';
-import { useFirebaseAuth } from '../context/FirebaseAuthContext';
+import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { useLokma } from '../context/LokmaContext';
 import {
   LokmaBoxBudgetTier,
@@ -52,7 +52,7 @@ type ModalMode = 'lead' | 'survey' | null;
 
 export const LokmaBoxSection: React.FC = () => {
   const { lang, universities, myStudentProfile, pushToast } = useLokma();
-  const { firebaseUser, userDoc } = useFirebaseAuth();
+  const { supabaseUser, userDoc } = useSupabaseAuth();
 
   const [activeModal, setActiveModal] = useState<ModalMode>(null);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
@@ -171,7 +171,7 @@ export const LokmaBoxSection: React.FC = () => {
         wantsToTry,
         consentAccepted: leadConsent,
       },
-      firebaseUser?.uid ?? null
+      supabaseUser?.id ?? null
     );
 
     setLeadSubmitting(false);
@@ -251,7 +251,7 @@ export const LokmaBoxSection: React.FC = () => {
         universityName: surveyUniversity || resolveUniversityName() || undefined,
         consentAccepted: surveyConsent,
       },
-      firebaseUser?.uid ?? null
+      supabaseUser?.id ?? null
     );
 
     setSurveySubmitting(false);

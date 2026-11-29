@@ -22,7 +22,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import { useFirebaseAuth } from '../context/FirebaseAuthContext';
+import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { useLokma } from '../context/LokmaContext';
 import { FulfillmentType, Meal, OrderStatus } from '../types/database';
 import {
@@ -89,7 +89,7 @@ export const StudentPortal: React.FC<{
     setView,
   } = useLokma();
 
-  const { firebaseUser, userDoc, needsEmailVerification, setReturnTarget } = useFirebaseAuth();
+  const { supabaseUser, userDoc, needsEmailVerification, setReturnTarget } = useSupabaseAuth();
 
   const [tab, setTab] = useState<StudentTab>(initialTab);
 
@@ -315,11 +315,11 @@ export const StudentPortal: React.FC<{
   }, [filteredMeals, mealsPage, totalMealsPages]);
 
   const myOrders = useMemo(() => {
-    if (!firebaseUser) return [];
+    if (!supabaseUser) return [];
     return orders
-      .filter((o) => o.student_id === firebaseUser.uid)
+      .filter((o) => o.student_id === supabaseUser.id)
       .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
-  }, [orders, firebaseUser]);
+  }, [orders, supabaseUser]);
 
   const filteredMyOrders = useMemo(() => {
     if (orderFilter === 'all') return myOrders;
@@ -411,7 +411,7 @@ export const StudentPortal: React.FC<{
   };
 
   const displayStudentName =
-    userDoc?.full_name || firebaseUser?.displayName || firebaseUser?.email || '';
+    userDoc?.full_name || supabaseUser?.user_metadata?.full_name || supabaseUser?.email || '';
 
   const monthlyRemaining = Math.max(
     0,
@@ -453,7 +453,7 @@ export const StudentPortal: React.FC<{
             )}
           </div>
           <h1 className="text-2xl font-extrabold text-[#13221C] mt-1">
-            {firebaseUser
+            {supabaseUser
               ? lang === 'ar'
                 ? `أهلاً ${displayStudentName}، وجبتك البيتي على قد جيبك`
                 : `Welcome, ${displayStudentName} — Homemade Meals Within Budget`
@@ -464,7 +464,7 @@ export const StudentPortal: React.FC<{
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {!firebaseUser ? (
+          {!supabaseUser ? (
             <button
               type="button"
               onClick={goToLogin}
@@ -542,7 +542,7 @@ export const StudentPortal: React.FC<{
         <div className="space-y-8">
           {/* Compact Budget Companion Bar */}
           <section className="bg-white rounded-3xl border border-[#0B3D2E]/12 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xs">
-            {firebaseUser && monthlySpending.monthlyBudget > 0 ? (
+            {supabaseUser && monthlySpending.monthlyBudget > 0 ? (
               <>
                 <div className="flex-1 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -623,10 +623,10 @@ export const StudentPortal: React.FC<{
                 </div>
                 <button
                   type="button"
-                  onClick={() => (firebaseUser ? setTab('profile') : goToLogin())}
+                  onClick={() => (supabaseUser ? setTab('profile') : goToLogin())}
                   className="px-5 min-h-[42px] rounded-xl bg-[#0B3D2E] hover:bg-[#072B20] text-white text-xs font-bold shrink-0 cursor-pointer"
                 >
-                  {firebaseUser
+                  {supabaseUser
                     ? lang === 'ar'
                       ? 'نظّم ميزانيتك الآن'
                       : 'Set Your Budget'
@@ -659,7 +659,7 @@ export const StudentPortal: React.FC<{
                     : 'Recommended Meals from Verified Kitchens'}
                 </h2>
               </div>
-              {firebaseUser && (
+              {supabaseUser && (
                 <button
                   type="button"
                   onClick={() => setTab('profile')}
@@ -1206,7 +1206,7 @@ export const StudentPortal: React.FC<{
               {lang === 'ar' ? 'تأكيد الطلب والدفع' : 'Checkout Summary'}
             </h3>
 
-            {!firebaseUser ? (
+            {!supabaseUser ? (
               <div className="p-5 rounded-2xl bg-[#FFF7E6] border border-[#0B3D2E]/15 text-center space-y-3">
                 <p className="text-xs font-bold text-[#13221C]">
                   {lang === 'ar'
@@ -1425,7 +1425,7 @@ export const StudentPortal: React.FC<{
             </div>
           )}
 
-          {!firebaseUser ? (
+          {!supabaseUser ? (
             <div className="bg-white rounded-3xl border border-[#0B3D2E]/12 p-10 text-center space-y-3">
               <Package className="w-10 h-10 text-[#4E6359] mx-auto" />
               <p className="font-bold text-[#13221C]">
@@ -1695,7 +1695,7 @@ export const StudentPortal: React.FC<{
 
       {/* TAB 4: PROFILE & BUDGET SETTINGS */}
       {tab === 'profile' && (
-        !firebaseUser ? (
+        !supabaseUser ? (
           <div className="bg-white rounded-3xl border border-[#0B3D2E]/12 p-10 text-center space-y-3">
             <UserIcon className="w-10 h-10 text-[#4E6359] mx-auto" />
             <p className="font-bold text-[#13221C]">

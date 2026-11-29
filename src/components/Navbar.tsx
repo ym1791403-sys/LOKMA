@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Bell, Globe, LogOut, Menu, ShoppingBag, User as UserIcon, X } from 'lucide-react';
-import { useFirebaseAuth } from '../context/FirebaseAuthContext';
+import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { AppView, useLokma } from '../context/LokmaContext';
 import { LokmaLogo } from './LokmaLogo';
 
@@ -17,14 +17,14 @@ export const Navbar: React.FC<{ onOpenCart?: () => void }> = ({ onOpenCart }) =>
   } = useLokma();
 
   const {
-    firebaseUser,
+    supabaseUser,
     userDoc,
     syncedUser,
     isAdmin,
     authLoading,
     signOutUser,
     setReturnTarget,
-  } = useFirebaseAuth();
+  } = useSupabaseAuth();
 
   const [notifOpen, setNotifOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -66,8 +66,8 @@ export const Navbar: React.FC<{ onOpenCart?: () => void }> = ({ onOpenCart }) =>
   const displayName =
     userDoc?.full_name ||
     syncedUser?.name ||
-    firebaseUser?.displayName ||
-    firebaseUser?.email ||
+    supabaseUser?.user_metadata?.full_name ||
+    supabaseUser?.email ||
     '';
 
   return (
@@ -116,7 +116,7 @@ export const Navbar: React.FC<{ onOpenCart?: () => void }> = ({ onOpenCart }) =>
             <span>{lang === 'ar' ? 'EN' : 'عربي'}</span>
           </button>
 
-          {firebaseUser && (
+          {supabaseUser && (
             <div className="relative">
               <button
                 type="button"
@@ -198,7 +198,7 @@ export const Navbar: React.FC<{ onOpenCart?: () => void }> = ({ onOpenCart }) =>
           )}
 
           {!authLoading &&
-            (firebaseUser ? (
+            (supabaseUser ? (
               <div className="hidden sm:flex items-center gap-2">
                 <div className="inline-flex items-center gap-1.5 px-3 min-h-[40px] bg-[#0B3D2E]/8 text-[#0B3D2E] text-xs font-bold rounded-xl whitespace-nowrap shrink-0">
                   <UserIcon className="w-3.5 h-3.5" />
@@ -254,7 +254,7 @@ export const Navbar: React.FC<{ onOpenCart?: () => void }> = ({ onOpenCart }) =>
             ))}
           </div>
 
-          {!authLoading && firebaseUser && (
+          {!authLoading && supabaseUser && (
             <div className="pt-3 border-t border-[#0B3D2E]/10 flex items-center justify-between gap-2 sm:hidden">
               <div className="inline-flex items-center gap-2 text-xs font-bold text-[#0B3D2E] truncate">
                 <UserIcon className="w-4 h-4 shrink-0" />

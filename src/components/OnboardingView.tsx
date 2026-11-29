@@ -3,12 +3,12 @@ import { ArrowLeft, ArrowRight, Bike, ChefHat, GraduationCap } from 'lucide-reac
 import heroMealPhoto from '../assets/images/placeholder.svg';
 import kitchenCookingPhoto from '../assets/images/placeholder.svg';
 import studentsSharingPhoto from '../assets/images/placeholder.svg';
-import { useFirebaseAuth } from '../context/FirebaseAuthContext';
+import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { useLokma } from '../context/LokmaContext';
 
 export const OnboardingView: React.FC = () => {
   const { lang, setView, deliveryPricingConfig } = useLokma();
-  const { setReturnTarget } = useFirebaseAuth();
+  const { setReturnTarget } = useSupabaseAuth();
   const [step, setStep] = useState(0);
   const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
 
