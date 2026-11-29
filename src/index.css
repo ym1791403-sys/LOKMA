@@ -12,6 +12,13 @@
   --lokma-charcoal: #13221C;
   --lokma-muted: #4E6359;
   --lokma-border: rgba(11, 61, 46, 0.14);
+  /* MealHood landing tokens (dark page #0B1210, green primary) */
+  --lokma-primary: #159A6C;
+  --lokma-primary-hover: #0F7A55;
+  --lokma-page-dark: #0B1210;
+  --lokma-star: #F5A623;
+  --lokma-eyebrow: #4ADE80;
+  --lokma-dark-body: #A8B8AF;
 }
 
 html {

@@ -299,7 +299,7 @@ export const EventsPortal: React.FC = () => {
           <button
             type="button"
             onClick={() => setViewMode('all')}
-            className={`px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+            className={`px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer transition-colors ${
               viewMode === 'all'
                 ? 'bg-[#0B3D2E] text-white'
                 : 'bg-[#FFF7E6] text-[#13221C] hover:bg-[#F7931E]/20'
@@ -312,7 +312,7 @@ export const EventsPortal: React.FC = () => {
             <button
               type="button"
               onClick={() => setViewMode('mine')}
-              className={`px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+              className={`px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer transition-colors ${
                 viewMode === 'mine'
                   ? 'bg-[#0B3D2E] text-white'
                   : 'bg-[#FFF7E6] text-[#13221C] hover:bg-[#F7931E]/20'
@@ -338,7 +338,7 @@ export const EventsPortal: React.FC = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={lang === 'ar' ? 'ابحث عن فعالية أو ورشة...' : 'Search events...'}
-                className={`py-2.5 min-h-[42px] rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3D2E]/35 ${
+                className={`py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3D2E]/35 ${
                   lang === 'ar' ? 'pr-10 pl-3' : 'pl-10 pr-3'
                 }`}
               />
@@ -357,7 +357,7 @@ export const EventsPortal: React.FC = () => {
                   key={cat.id}
                   type="button"
                   onClick={() => setActiveCategory(cat.id)}
-                  className={`px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  className={`px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     activeCategory === cat.id
                       ? 'bg-[#0B3D2E] text-white'
                       : 'bg-[#FFF7E6] text-[#13221C] hover:bg-[#F7931E]/20'
@@ -384,7 +384,7 @@ export const EventsPortal: React.FC = () => {
               <button
                 type="button"
                 onClick={fetchPublishedEvents}
-                className="px-4 py-2 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                className="px-4 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}
               </button>
@@ -518,7 +518,7 @@ export const EventsPortal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewMode('all')}
-                className="px-4 py-2 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                className="px-4 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'استعرض الفعاليات المتاحة' : 'Browse Published Events'}
               </button>

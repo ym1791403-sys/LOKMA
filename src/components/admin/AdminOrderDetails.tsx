@@ -174,7 +174,7 @@ export const AdminOrderDetails: React.FC<AdminOrderDetailsProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-xl bg-white border border-[#0B3D2E]/15 text-xs font-bold text-[#0B3D2E] hover:bg-[#FFF7E6] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-xl bg-white border border-[#0B3D2E]/15 text-xs font-bold text-[#0B3D2E] hover:bg-[#FFF7E6] transition-colors cursor-pointer"
         >
           <BackArrow className="w-4 h-4" />
           <span>{lang === 'ar' ? 'العودة إلى الطلبات' : 'Back to Orders'}</span>
@@ -323,7 +323,7 @@ export const AdminOrderDetails: React.FC<AdminOrderDetailsProps> = ({
                     type="button"
                     disabled={!selectedPartnerId || busy}
                     onClick={handleAssign}
-                    className="px-4 py-2.5 min-h-[42px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] disabled:opacity-50 transition-colors cursor-pointer"
+                    className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] disabled:opacity-50 transition-colors cursor-pointer"
                   >
                     {lang === 'ar' ? 'تعيين المندوب' : 'Assign Partner'}
                   </button>
@@ -345,7 +345,7 @@ export const AdminOrderDetails: React.FC<AdminOrderDetailsProps> = ({
                   type="button"
                   disabled={busy}
                   onClick={() => handleTransition('accepted')}
-                  className="px-4 py-2.5 min-h-[42px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] disabled:opacity-50 cursor-pointer"
                 >
                   {lang === 'ar' ? 'تأكيد الطلب' : 'Confirm Order'}
                 </button>
@@ -357,7 +357,7 @@ export const AdminOrderDetails: React.FC<AdminOrderDetailsProps> = ({
                   type="button"
                   disabled={busy}
                   onClick={() => handleTransition('delivered')}
-                  className="px-4 py-2.5 min-h-[42px] rounded-xl bg-[#A7C957] text-[#0B3D2E] text-xs font-extrabold hover:bg-[#95B848] disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#A7C957] text-[#0B3D2E] text-xs font-extrabold hover:bg-[#95B848] disabled:opacity-50 cursor-pointer"
                 >
                   {lang === 'ar' ? 'تحديد كمكتمل' : 'Mark Delivered'}
                 </button>
@@ -366,7 +366,7 @@ export const AdminOrderDetails: React.FC<AdminOrderDetailsProps> = ({
                 type="button"
                 disabled={busy}
                 onClick={() => setCancelConfirmOpen(true)}
-                className="px-4 py-2.5 min-h-[42px] rounded-xl bg-[#B43C25]/10 text-[#B43C25] border border-[#B43C25]/25 text-xs font-bold hover:bg-[#B43C25]/20 disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#B43C25]/10 text-[#B43C25] border border-[#B43C25]/25 text-xs font-bold hover:bg-[#B43C25]/20 disabled:opacity-50 cursor-pointer"
               >
                 {lang === 'ar' ? 'إلغاء الطلب' : 'Cancel Order'}
               </button>

@@ -276,7 +276,7 @@ export const LokmaBoxSection: React.FC = () => {
       icon: Clock,
       ar: 'سريع التحضير',
       en: 'Quick to prepare',
-      tone: 'bg-[#F7931E]/18 text-[#0B3D2E]',
+      tone: 'bg-[#159A6C]/18 text-[#0B3D2E]',
     },
     {
       icon: Wallet,
@@ -294,7 +294,7 @@ export const LokmaBoxSection: React.FC = () => {
       icon: Sparkles,
       ar: 'يوفر الوقت والمجهود',
       en: 'Saves daily time & effort',
-      tone: 'bg-[#F7931E]/18 text-[#0B3D2E]',
+      tone: 'bg-[#159A6C]/18 text-[#0B3D2E]',
     },
     {
       icon: GraduationCap,
@@ -311,8 +311,8 @@ export const LokmaBoxSection: React.FC = () => {
           {/* Copy & Features Column */}
           <div className="lg:col-span-7 space-y-6">
             {/* Required Launch Status Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#F7931E]/16 border border-[#F7931E]/40 text-xs font-black text-[#9A5304]">
-              <Package className="w-4 h-4 text-[#F7931E]" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#159A6C]/16 border border-[#159A6C]/40 text-xs font-black text-[#0F7A55]">
+              <Package className="w-4 h-4 text-[#159A6C]" />
               <span>COMING SOON – قريباً خلال شهر</span>
             </div>
 
@@ -356,7 +356,7 @@ export const LokmaBoxSection: React.FC = () => {
               <button
                 type="button"
                 onClick={openLeadModal}
-                className="inline-flex items-center justify-center gap-2 px-7 min-h-[50px] rounded-2xl bg-[#F7931E] hover:bg-[#E08112] active:scale-[0.98] text-[#0B3D2E] text-sm sm:text-base font-black transition-all cursor-pointer shadow-xs"
+                className="inline-flex items-center justify-center gap-2 px-7 min-h-[50px] rounded-2xl bg-[#159A6C] hover:bg-[#0F7A55] active:scale-[0.98] text-white text-sm sm:text-base font-black transition-all cursor-pointer shadow-xs"
               >
                 <HeartHandshake className="w-5 h-5" />
                 <span>{lang === 'ar' ? 'أنا مهتم بالتجربة' : "I'm Interested to Try"}</span>
@@ -397,7 +397,7 @@ export const LokmaBoxSection: React.FC = () => {
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-[#0B3D2E] p-6">
-                    <Package className="w-12 h-12 text-[#F7931E]" />
+                    <Package className="w-12 h-12 text-[#159A6C]" />
                     <span className="font-black text-base">LOKMA BOX</span>
                   </div>
                 )}
@@ -408,7 +408,7 @@ export const LokmaBoxSection: React.FC = () => {
                   <span className="text-xs font-black text-[#0B3D2E]">
                     {lang === 'ar' ? 'ماذا نختبر قبل الإطلاق؟' : 'What We Are Validating'}
                   </span>
-                  <span className="text-[11px] font-extrabold text-[#C26906]">
+                  <span className="text-[11px] font-extrabold text-[#0F7A55]">
                     {lang === 'ar' ? 'إطلاق متوقع خلال شهر' : 'Launching in ~1 month'}
                   </span>
                 </div>
@@ -502,7 +502,7 @@ export const LokmaBoxSection: React.FC = () => {
                       setSurveyStep(1);
                       setActiveModal('survey');
                     }}
-                    className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] rounded-xl bg-[#F7931E] hover:bg-[#E08112] text-[#0B3D2E] text-xs sm:text-sm font-black cursor-pointer transition-colors"
+                    className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] rounded-xl bg-[#159A6C] hover:bg-[#0F7A55] text-white text-xs sm:text-sm font-black cursor-pointer transition-colors"
                   >
                     <ClipboardCheck className="w-4 h-4" />
                     <span>
@@ -544,7 +544,7 @@ export const LokmaBoxSection: React.FC = () => {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder={lang === 'ar' ? 'مثال: أحمد محمد علي' : 'e.g. Ahmed Mohamed'}
-                      className={`w-full py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/65 border border-[#0B3D2E]/15 text-sm text-[#13221C] focus:outline-none focus:border-[#F7931E] ${
+                      className={`w-full py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/65 border border-[#0B3D2E]/15 text-sm text-[#13221C] focus:outline-none focus:border-[#159A6C] ${
                         lang === 'ar' ? 'pr-10 pl-3.5' : 'pl-10 pr-3.5'
                       }`}
                     />
@@ -570,7 +570,7 @@ export const LokmaBoxSection: React.FC = () => {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+201012345678"
-                        className={`w-full py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/65 border border-[#0B3D2E]/15 text-sm text-[#13221C] focus:outline-none focus:border-[#F7931E] ${
+                        className={`w-full py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/65 border border-[#0B3D2E]/15 text-sm text-[#13221C] focus:outline-none focus:border-[#159A6C] ${
                           lang === 'ar' ? 'pr-10 pl-3.5 text-end' : 'pl-10 pr-3.5'
                         }`}
                       />
@@ -594,7 +594,7 @@ export const LokmaBoxSection: React.FC = () => {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="name@example.com"
-                        className={`w-full py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/65 border border-[#0B3D2E]/15 text-sm text-[#13221C] focus:outline-none focus:border-[#F7931E] ${
+                        className={`w-full py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/65 border border-[#0B3D2E]/15 text-sm text-[#13221C] focus:outline-none focus:border-[#159A6C] ${
                           lang === 'ar' ? 'pr-10 pl-3.5 text-end' : 'pl-10 pr-3.5'
                         }`}
                       />
@@ -616,7 +616,7 @@ export const LokmaBoxSection: React.FC = () => {
                       required
                       value={universityId}
                       onChange={(e) => setUniversityId(e.target.value)}
-                      className={`w-full py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/65 border border-[#0B3D2E]/15 text-sm text-[#13221C] focus:outline-none focus:border-[#F7931E] ${
+                      className={`w-full py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/65 border border-[#0B3D2E]/15 text-sm text-[#13221C] focus:outline-none focus:border-[#159A6C] ${
                         lang === 'ar' ? 'pr-10 pl-3.5' : 'pl-10 pr-3.5'
                       }`}
                     >
@@ -642,7 +642,7 @@ export const LokmaBoxSection: React.FC = () => {
                       value={customUniversity}
                       onChange={(e) => setCustomUniversity(e.target.value)}
                       placeholder={lang === 'ar' ? 'اكتب اسم الجامعة...' : 'Enter university name...'}
-                      className="mt-2 w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-white border border-[#0B3D2E]/20 text-sm text-[#13221C] focus:outline-none focus:border-[#F7931E]"
+                      className="mt-2 w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-white border border-[#0B3D2E]/20 text-sm text-[#13221C] focus:outline-none focus:border-[#159A6C]"
                     />
                   )}
                 </div>
@@ -668,7 +668,7 @@ export const LokmaBoxSection: React.FC = () => {
                           ? 'مثال: المسلة، السكن الجامعي، حي الجامعة...'
                           : 'e.g. Dorms, Campus district, El-Masalla...'
                       }
-                      className={`w-full py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/65 border border-[#0B3D2E]/15 text-sm text-[#13221C] focus:outline-none focus:border-[#F7931E] ${
+                      className={`w-full py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/65 border border-[#0B3D2E]/15 text-sm text-[#13221C] focus:outline-none focus:border-[#159A6C] ${
                         lang === 'ar' ? 'pr-10 pl-3.5' : 'pl-10 pr-3.5'
                       }`}
                     />
@@ -692,7 +692,7 @@ export const LokmaBoxSection: React.FC = () => {
                           className={`w-full text-start px-3.5 py-2.5 min-h-[44px] rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                             selected
                               ? 'bg-[#0B3D2E] text-[#FFF7E6] border-[#0B3D2E]'
-                              : 'bg-[#FFF7E6]/50 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#F7931E]'
+                              : 'bg-[#FFF7E6]/50 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#159A6C]'
                           }`}
                         >
                           <span>{lang === 'ar' ? opt.ar : opt.en}</span>
@@ -721,7 +721,7 @@ export const LokmaBoxSection: React.FC = () => {
                 <button
                   type="submit"
                   disabled={leadSubmitting}
-                  className="w-full min-h-[48px] rounded-2xl bg-[#F7931E] hover:bg-[#E08112] disabled:opacity-60 text-[#0B3D2E] text-sm font-black flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full min-h-[48px] rounded-2xl bg-[#159A6C] hover:bg-[#0F7A55] disabled:opacity-60 text-white text-sm font-black flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   {leadSubmitting ? (
                     <>
@@ -803,7 +803,7 @@ export const LokmaBoxSection: React.FC = () => {
                         setLeadError(null);
                         setActiveModal('lead');
                       }}
-                      className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] rounded-xl bg-[#F7931E] hover:bg-[#E08112] text-[#0B3D2E] text-xs sm:text-sm font-black cursor-pointer transition-colors"
+                      className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] rounded-xl bg-[#159A6C] hover:bg-[#0F7A55] text-white text-xs sm:text-sm font-black cursor-pointer transition-colors"
                     >
                       <HeartHandshake className="w-4 h-4" />
                       <span>
@@ -848,7 +848,7 @@ export const LokmaBoxSection: React.FC = () => {
                   </div>
                   <div className="w-24 h-2 rounded-full bg-[#0B3D2E]/10 overflow-hidden shrink-0">
                     <div
-                      className={`h-full bg-[#F7931E] transition-all duration-200 ${
+                      className={`h-full bg-[#159A6C] transition-all duration-200 ${
                         surveyStep === 1 ? 'w-1/2' : 'w-full'
                       }`}
                     />
@@ -882,7 +882,7 @@ export const LokmaBoxSection: React.FC = () => {
                               className={`text-start px-3.5 py-2.5 min-h-[44px] rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                 selected
                                   ? 'bg-[#0B3D2E] text-[#FFF7E6] border-[#0B3D2E]'
-                                  : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#F7931E]'
+                                  : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#159A6C]'
                               }`}
                             >
                               <span>{lang === 'ar' ? opt.ar : opt.en}</span>
@@ -911,7 +911,7 @@ export const LokmaBoxSection: React.FC = () => {
                               className={`text-start px-3.5 py-2.5 min-h-[44px] rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                 selected
                                   ? 'bg-[#0B3D2E] text-[#FFF7E6] border-[#0B3D2E]'
-                                  : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#F7931E]'
+                                  : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#159A6C]'
                               }`}
                             >
                               <span>{lang === 'ar' ? opt.ar : opt.en}</span>
@@ -930,7 +930,7 @@ export const LokmaBoxSection: React.FC = () => {
                             ? '3. ما نوع الوجبات التي تفضل وجودها داخل LOKMA BOX؟ *'
                             : '3. Which meal types do you want inside LOKMA BOX? *'}
                         </label>
-                        <span className="text-[11px] font-bold text-[#C26906] shrink-0">
+                        <span className="text-[11px] font-bold text-[#0F7A55] shrink-0">
                           {lang === 'ar' ? 'يمكنك اختيار أكثر من نوع' : 'Multi-select'}
                         </span>
                       </div>
@@ -944,8 +944,8 @@ export const LokmaBoxSection: React.FC = () => {
                               onClick={() => toggleMealType(opt.value)}
                               className={`text-start px-3.5 py-2.5 min-h-[44px] rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                 selected
-                                  ? 'bg-[#F7931E]/22 text-[#0B3D2E] border-[#F7931E]'
-                                  : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#F7931E]'
+                                  ? 'bg-[#159A6C]/22 text-[#0B3D2E] border-[#159A6C]'
+                                  : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#159A6C]'
                               }`}
                             >
                               <span>{lang === 'ar' ? opt.ar : opt.en}</span>
@@ -982,7 +982,7 @@ export const LokmaBoxSection: React.FC = () => {
                               className={`text-start px-3.5 py-2.5 min-h-[44px] rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                 selected
                                   ? 'bg-[#0B3D2E] text-[#FFF7E6] border-[#0B3D2E]'
-                                  : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#F7931E]'
+                                  : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#159A6C]'
                               }`}
                             >
                               <span>{lang === 'ar' ? opt.ar : opt.en}</span>
@@ -1023,7 +1023,7 @@ export const LokmaBoxSection: React.FC = () => {
                               className={`text-start px-3.5 py-3 min-h-[46px] rounded-xl border text-xs font-extrabold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                 selected
                                   ? 'bg-[#0B3D2E] text-[#FFF7E6] border-[#0B3D2E]'
-                                  : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#F7931E]'
+                                  : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#159A6C]'
                               }`}
                             >
                               <span>{lang === 'ar' ? opt.ar : opt.en}</span>
@@ -1052,7 +1052,7 @@ export const LokmaBoxSection: React.FC = () => {
                               className={`text-start px-3.5 py-2.5 min-h-[44px] rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                 selected
                                   ? 'bg-[#0B3D2E] text-[#FFF7E6] border-[#0B3D2E]'
-                                  : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#F7931E]'
+                                  : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#159A6C]'
                               }`}
                             >
                               <span>{lang === 'ar' ? opt.ar : opt.en}</span>
@@ -1081,7 +1081,7 @@ export const LokmaBoxSection: React.FC = () => {
                               className={`text-start px-3.5 py-2.5 min-h-[44px] rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                 selected
                                   ? 'bg-[#0B3D2E] text-[#FFF7E6] border-[#0B3D2E]'
-                                  : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#F7931E]'
+                                  : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#159A6C]'
                               }`}
                             >
                               <span>{lang === 'ar' ? opt.ar : opt.en}</span>
@@ -1110,7 +1110,7 @@ export const LokmaBoxSection: React.FC = () => {
                               className={`w-full text-start px-3.5 py-2.5 min-h-[44px] rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                 selected
                                   ? 'bg-[#0B3D2E] text-[#FFF7E6] border-[#0B3D2E]'
-                                  : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#F7931E]'
+                                  : 'bg-[#FFF7E6]/55 text-[#13221C] border-[#0B3D2E]/12 hover:border-[#159A6C]'
                               }`}
                             >
                               <span>{lang === 'ar' ? opt.ar : opt.en}</span>
@@ -1124,7 +1124,7 @@ export const LokmaBoxSection: React.FC = () => {
                     {/* Q9 */}
                     <div className="space-y-2">
                       <label className="flex items-center gap-1.5 text-xs sm:text-sm font-black text-[#0B3D2E]">
-                        <MessageSquareText className="w-4 h-4 text-[#F7931E]" />
+                        <MessageSquareText className="w-4 h-4 text-[#159A6C]" />
                         <span>
                           {lang === 'ar'
                             ? '9. ما اقتراحاتك لتطوير المنتج؟ (اختياري)'
@@ -1141,7 +1141,7 @@ export const LokmaBoxSection: React.FC = () => {
                             ? 'مثال: إضافة وصفات سريعة بالفيديو، عبوات تكفي فرد أو فردين، توابل جاهزة...'
                             : 'Share ingredients, portion sizes, packaging, or delivery ideas...'
                         }
-                        className="w-full p-3.5 rounded-xl bg-[#FFF7E6]/65 border border-[#0B3D2E]/15 text-sm text-[#13221C] focus:outline-none focus:border-[#F7931E]"
+                        className="w-full p-3.5 rounded-xl bg-[#FFF7E6]/65 border border-[#0B3D2E]/15 text-sm text-[#13221C] focus:outline-none focus:border-[#159A6C]"
                       />
                     </div>
 
@@ -1161,7 +1161,7 @@ export const LokmaBoxSection: React.FC = () => {
                         value={surveyUniversity}
                         onChange={(e) => setSurveyUniversity(e.target.value)}
                         placeholder={lang === 'ar' ? 'مثال: جامعة الفيوم' : 'e.g. Fayoum University'}
-                        className="w-full px-3.5 py-2.5 min-h-[42px] rounded-xl bg-[#FFF7E6]/50 border border-[#0B3D2E]/12 text-xs text-[#13221C] focus:outline-none focus:border-[#F7931E]"
+                        className="w-full px-3.5 py-2.5 min-h-[42px] rounded-xl bg-[#FFF7E6]/50 border border-[#0B3D2E]/12 text-xs text-[#13221C] focus:outline-none focus:border-[#159A6C]"
                       />
                     </div>
 
@@ -1194,7 +1194,7 @@ export const LokmaBoxSection: React.FC = () => {
                       <button
                         type="submit"
                         disabled={surveySubmitting}
-                        className="sm:w-2/3 min-h-[48px] rounded-2xl bg-[#F7931E] hover:bg-[#E08112] disabled:opacity-60 text-[#0B3D2E] text-sm font-black flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                        className="sm:w-2/3 min-h-[48px] rounded-2xl bg-[#159A6C] hover:bg-[#0F7A55] disabled:opacity-60 text-white text-sm font-black flex items-center justify-center gap-2 transition-colors cursor-pointer"
                       >
                         {surveySubmitting ? (
                           <>

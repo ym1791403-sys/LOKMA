@@ -518,7 +518,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
           <button
             type="button"
             onClick={handleRetryAll}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl border border-[#0B3D2E]/20 bg-white text-[#0B3D2E] text-xs font-bold hover:bg-[#FFF7E6] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 bg-white text-[#0B3D2E] text-xs font-bold hover:bg-[#FFF7E6] transition-colors cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>{lang === 'ar' ? 'تحديث العرض' : 'Refresh'}</span>
@@ -549,7 +549,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
                   ? 'ابحث برقم الطلب أو اسم الطالب...'
                   : 'Search order ID or student name...'
               }
-              className="w-full ps-10 pe-3.5 py-2.5 min-h-[42px] rounded-xl border border-[#0B3D2E]/18 bg-[#FFF7E6]/35 text-xs font-medium text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
+              className="w-full ps-10 pe-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/18 bg-[#FFF7E6]/35 text-xs font-medium text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
             />
           </div>
 
@@ -568,7 +568,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
                   page: 1,
                 }))
               }
-              className="w-full px-3.5 py-2.5 min-h-[42px] rounded-xl border border-[#0B3D2E]/18 bg-white text-xs font-bold text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
+              className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/18 bg-white text-xs font-bold text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
             >
               <option value="all">
                 {lang === 'ar' ? 'كل مقدمي الطعام' : 'All Food Providers'}
@@ -596,7 +596,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
                   page: 1,
                 }))
               }
-              className="w-full px-3.5 py-2.5 min-h-[42px] rounded-xl border border-[#0B3D2E]/18 bg-white text-xs font-bold text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
+              className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/18 bg-white text-xs font-bold text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
             >
               <option value="all">{lang === 'ar' ? 'كل الوجبات' : 'All Meals'}</option>
               {mealOptions.map((meal) => (
@@ -622,7 +622,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
                   page: 1,
                 }))
               }
-              className="flex-1 px-3.5 py-2.5 min-h-[42px] rounded-xl border border-[#0B3D2E]/18 bg-white text-xs font-bold text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
+              className="flex-1 px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/18 bg-white text-xs font-bold text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
             >
               <option value="all">{lang === 'ar' ? 'كل الحالات' : 'All Statuses'}</option>
               {VALID_ORDER_STATUS_LIST.map((st) => (
@@ -637,7 +637,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
                 type="button"
                 onClick={resetFilters}
                 title={lang === 'ar' ? 'إعادة ضبط الفلاتر' : 'Reset filters'}
-                className="inline-flex items-center justify-center gap-1 px-3 py-2.5 min-h-[42px] rounded-xl border border-[#0B3D2E]/18 bg-[#FFF7E6] text-[#0B3D2E] text-xs font-bold hover:bg-[#F7931E]/20 transition-colors cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center gap-1 px-3 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/18 bg-[#FFF7E6] text-[#0B3D2E] text-xs font-bold hover:bg-[#F7931E]/20 transition-colors cursor-pointer shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">
@@ -740,7 +740,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{lang === 'ar' ? 'إعادة ضبط الفلاتر' : 'Reset Filters'}</span>
@@ -893,7 +893,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
                       </div>
                       <div className="flex items-center gap-2 text-[#4E6359]">
                         <Mail className="w-3.5 h-3.5 text-[#4E6359] shrink-0" />
-                        <span className="truncate" dir="ltr">
+                        <span className="truncate min-w-0" dir="ltr">
                           {studentEmail}
                         </span>
                       </div>
@@ -943,7 +943,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
                       page: Math.max(1, safePage - 1),
                     }))
                   }
-                  className="inline-flex items-center gap-1 px-3 py-2 min-h-[38px] rounded-xl border border-[#0B3D2E]/18 text-[#0B3D2E] font-bold hover:bg-[#FFF7E6] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/18 text-[#0B3D2E] font-bold hover:bg-[#FFF7E6] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <PrevIcon className="w-3.5 h-3.5" />
                   <span>{lang === 'ar' ? 'السابق' : 'Previous'}</span>
@@ -994,7 +994,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
                       page: Math.min(totalPages, safePage + 1),
                     }))
                   }
-                  className="inline-flex items-center gap-1 px-3 py-2 min-h-[38px] rounded-xl border border-[#0B3D2E]/18 text-[#0B3D2E] font-bold hover:bg-[#FFF7E6] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/18 text-[#0B3D2E] font-bold hover:bg-[#FFF7E6] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <span>{lang === 'ar' ? 'التالي' : 'Next'}</span>
                   <NextIcon className="w-3.5 h-3.5" />
