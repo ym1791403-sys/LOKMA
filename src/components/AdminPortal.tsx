@@ -1198,7 +1198,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <button
                 type="button"
                 onClick={retryAdminSync}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>{lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}</span>
@@ -1232,7 +1232,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     onClick={() =>
                       navigateAdmin({ section: 'meals', mealMode: 'new' })
                     }
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl bg-[#F7931E] text-[#13221C] text-xs font-extrabold hover:bg-[#E08112] transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#F7931E] text-[#13221C] text-xs font-extrabold hover:bg-[#E08112] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Plus className="w-4 h-4" />
                     <span>{lang === 'ar' ? '+ إضافة وجبة' : '+ Add Meal'}</span>
@@ -1243,7 +1243,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       retryAdminSync();
                       setVerifyAttempt((n) => n + 1);
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl border border-[#0B3D2E]/20 bg-white text-[#0B3D2E] text-xs font-bold hover:bg-[#FFF7E6] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 bg-white text-[#0B3D2E] text-xs font-bold hover:bg-[#FFF7E6] transition-colors cursor-pointer"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${adminSyncLoading ? 'animate-spin' : ''}`} />
                     <span>{lang === 'ar' ? 'تحديث البيانات' : 'Refresh'}</span>
@@ -1368,7 +1368,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         <button
                           type="button"
                           onClick={alert.onAction}
-                          className="px-3.5 py-2 rounded-xl bg-white border border-[#0B3D2E]/18 text-[#0B3D2E] text-[11px] font-extrabold hover:bg-[#0B3D2E] hover:text-white transition-colors cursor-pointer shrink-0"
+                          className="px-3.5 py-2 min-h-[44px] rounded-xl bg-white border border-[#0B3D2E]/18 text-[#0B3D2E] text-[11px] font-extrabold hover:bg-[#0B3D2E] hover:text-white transition-colors cursor-pointer shrink-0"
                         >
                           {alert.actionLabel}
                         </button>
@@ -1472,7 +1472,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                     onClick={() =>
                                       navigateAdmin({ section: 'orders', orderId: order.id })
                                     }
-                                    className="px-2.5 py-1.5 rounded-lg bg-[#FFF7E6] border border-[#0B3D2E]/15 text-[11px] font-bold text-[#0B3D2E] hover:bg-[#0B3D2E] hover:text-white transition-colors cursor-pointer"
+                                    className="px-2.5 py-1.5 min-h-[44px] rounded-lg bg-[#FFF7E6] border border-[#0B3D2E]/15 text-[11px] font-bold text-[#0B3D2E] hover:bg-[#0B3D2E] hover:text-white transition-colors cursor-pointer"
                                   >
                                     {lang === 'ar' ? 'التفاصيل' : 'View'}
                                   </button>
@@ -1567,14 +1567,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     <button
                       type="button"
                       onClick={() => navigateAdmin({ section: 'events' })}
-                      className="px-4 py-2 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
+                      className="px-4 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
                     >
                       {lang === 'ar' ? 'إدارة الفعاليات' : 'Manage Events'}
                     </button>
                     <button
                       type="button"
                       onClick={() => navigateAdmin({ section: 'registrations' })}
-                      className="px-4 py-2 rounded-xl border border-[#0B3D2E]/20 text-[#0B3D2E] text-xs font-bold hover:bg-[#FFF7E6] cursor-pointer"
+                      className="px-4 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 text-[#0B3D2E] text-xs font-bold hover:bg-[#FFF7E6] cursor-pointer"
                     >
                       {lang === 'ar' ? 'عرض التسجيلات' : 'View Registrations'}
                     </button>
@@ -1667,7 +1667,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           tabItem.id as 'providers' | 'delivery' | 'complaints' | 'pricing'
                         )
                       }
-                      className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                      className={`px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                         operationsTab === tabItem.id
                           ? 'bg-[#0B3D2E] text-white'
                           : 'bg-[#FFF7E6] text-[#13221C] hover:bg-[#FBF0D9]'
@@ -1695,7 +1695,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           key={st.id}
                           type="button"
                           onClick={() => setProviderStatusFilter(st.id)}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                          className={`px-3 py-1.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer ${
                             providerStatusFilter === st.id
                               ? 'bg-[#0B3D2E] text-white'
                               : 'bg-[#FFF7E6] text-[#13221C]'
@@ -1716,7 +1716,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         value={providerSearch}
                         onChange={(e) => setProviderSearch(e.target.value)}
                         placeholder={lang === 'ar' ? 'بحث باسم المطبخ أو المنطقة...' : 'Search kitchens...'}
-                        className={`w-full py-2 rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs ${
+                        className={`w-full py-2 min-h-[44px] rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs ${
                           lang === 'ar' ? 'pr-8 pl-3' : 'pl-8 pr-3'
                         }`}
                       />
@@ -1753,7 +1753,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => void setProviderVerification(p.user_id, 'verified')}
-                                    className="px-3 py-1.5 rounded-lg bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                                    className="px-3 py-1.5 min-h-[44px] rounded-lg bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
                                   >
                                     {lang === 'ar' ? 'اعتماد وتفعيل' : 'Verify'}
                                   </button>
@@ -1768,7 +1768,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                         name: p.business_name,
                                       })
                                     }
-                                    className="px-3 py-1.5 rounded-lg border border-[#B43C25]/30 text-[#B43C25] text-xs font-bold cursor-pointer"
+                                    className="px-3 py-1.5 min-h-[44px] rounded-lg border border-[#B43C25]/30 text-[#B43C25] text-xs font-bold cursor-pointer"
                                   >
                                     {lang === 'ar' ? 'إيقاف' : 'Suspend'}
                                   </button>
@@ -1791,7 +1791,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                               type="button"
                               disabled={providerPage <= 1}
                               onClick={() => setProviderPage((p) => Math.max(1, p - 1))}
-                              className="px-3 py-1.5 rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
+                              className="px-3 py-1.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
                             >
                               {lang === 'ar' ? 'السابق' : 'Prev'}
                             </button>
@@ -1799,7 +1799,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                               type="button"
                               disabled={providerPage >= totalProviderPages}
                               onClick={() => setProviderPage((p) => Math.min(totalProviderPages, p + 1))}
-                              className="px-3 py-1.5 rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
+                              className="px-3 py-1.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
                             >
                               {lang === 'ar' ? 'التالي' : 'Next'}
                             </button>
@@ -1827,7 +1827,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           key={st.id}
                           type="button"
                           onClick={() => setDeliveryStatusFilter(st.id)}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                          className={`px-3 py-1.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer ${
                             deliveryStatusFilter === st.id
                               ? 'bg-[#0B3D2E] text-white'
                               : 'bg-[#FFF7E6] text-[#13221C]'
@@ -1848,7 +1848,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         value={deliverySearch}
                         onChange={(e) => setDeliverySearch(e.target.value)}
                         placeholder={lang === 'ar' ? 'بحث بالاسم أو الكارنيه...' : 'Search partner or card...'}
-                        className={`w-full py-2 rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs ${
+                        className={`w-full py-2 min-h-[44px] rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs ${
                           lang === 'ar' ? 'pr-8 pl-3' : 'pl-8 pr-3'
                         }`}
                       />
@@ -1893,7 +1893,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => void setDeliveryPartnerVerification(dp.user_id, 'verified')}
-                                    className="px-3 py-1.5 rounded-lg bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                                    className="px-3 py-1.5 min-h-[44px] rounded-lg bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
                                   >
                                     {lang === 'ar' ? 'اعتماد المندوب' : 'Approve'}
                                   </button>
@@ -1908,7 +1908,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                         name: dp.full_name,
                                       })
                                     }
-                                    className="px-3 py-1.5 rounded-lg border border-[#B43C25]/30 text-[#B43C25] text-xs font-bold cursor-pointer"
+                                    className="px-3 py-1.5 min-h-[44px] rounded-lg border border-[#B43C25]/30 text-[#B43C25] text-xs font-bold cursor-pointer"
                                   >
                                     {lang === 'ar' ? 'إيقاف' : 'Suspend'}
                                   </button>
@@ -1931,7 +1931,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                               type="button"
                               disabled={deliveryPage <= 1}
                               onClick={() => setDeliveryPage((p) => Math.max(1, p - 1))}
-                              className="px-3 py-1.5 rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
+                              className="px-3 py-1.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
                             >
                               {lang === 'ar' ? 'السابق' : 'Prev'}
                             </button>
@@ -1941,7 +1941,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                               onClick={() =>
                                 setDeliveryPage((p) => Math.min(totalDeliveryPages, p + 1))
                               }
-                              className="px-3 py-1.5 rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
+                              className="px-3 py-1.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
                             >
                               {lang === 'ar' ? 'التالي' : 'Next'}
                             </button>
@@ -1972,7 +1972,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           value={complaintSearch}
                           onChange={(e) => setComplaintSearch(e.target.value)}
                           placeholder={lang === 'ar' ? 'بحث في الشكاوى...' : 'Search complaints...'}
-                          className={`w-full py-2 rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs ${
+                          className={`w-full py-2 min-h-[44px] rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs ${
                             lang === 'ar' ? 'pr-8 pl-3' : 'pl-8 pr-3'
                           }`}
                         />
@@ -1993,7 +1993,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           key={st.id}
                           type="button"
                           onClick={() => setComplaintStatusFilter(st.id)}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                          className={`px-3 py-1.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer ${
                             complaintStatusFilter === st.id
                               ? 'bg-[#0B3D2E] text-white'
                               : 'bg-[#FFF7E6] text-[#13221C]'
@@ -2044,7 +2044,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                       onClick={() =>
                                         void updateComplaintStatus(c.id, st, complaintNotes[c.id] || '')
                                       }
-                                      className="px-3 py-1.5 rounded-lg bg-[#0B3D2E]/8 text-[#0B3D2E] text-[11px] font-bold hover:bg-[#0B3D2E] hover:text-white cursor-pointer"
+                                      className="px-3 py-1.5 min-h-[44px] rounded-lg bg-[#0B3D2E]/8 text-[#0B3D2E] text-[11px] font-bold hover:bg-[#0B3D2E] hover:text-white cursor-pointer"
                                     >
                                       {getComplaintStatusLabel(st, lang)}
                                     </button>
@@ -2067,7 +2067,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                 type="button"
                                 disabled={complaintsPage <= 1}
                                 onClick={() => setComplaintsPage((p) => Math.max(1, p - 1))}
-                                className="px-3 py-1.5 rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
+                                className="px-3 py-1.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
                               >
                                 {lang === 'ar' ? 'السابق' : 'Prev'}
                               </button>
@@ -2077,7 +2077,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                 onClick={() =>
                                   setComplaintsPage((p) => Math.min(totalComplaintPages, p + 1))
                                 }
-                                className="px-3 py-1.5 rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
+                                className="px-3 py-1.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
                               >
                                 {lang === 'ar' ? 'التالي' : 'Next'}
                               </button>
@@ -2112,7 +2112,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => void toggleReviewVisibility(rev.id)}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#0B3D2E]/20 font-bold text-[#0B3D2E] cursor-pointer"
+                                className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[44px] rounded-lg border border-[#0B3D2E]/20 font-bold text-[#0B3D2E] cursor-pointer"
                               >
                                 {rev.is_visible ? (
                                   <>
@@ -2142,7 +2142,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                 type="button"
                                 disabled={reviewsModPage <= 1}
                                 onClick={() => setReviewsModPage((p) => Math.max(1, p - 1))}
-                                className="px-3 py-1.5 rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
+                                className="px-3 py-1.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
                               >
                                 {lang === 'ar' ? 'السابق' : 'Prev'}
                               </button>
@@ -2152,7 +2152,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                 onClick={() =>
                                   setReviewsModPage((p) => Math.min(totalReviewModPages, p + 1))
                                 }
-                                className="px-3 py-1.5 rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
+                                className="px-3 py-1.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
                               >
                                 {lang === 'ar' ? 'التالي' : 'Next'}
                               </button>
@@ -2181,7 +2181,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         max={500}
                         value={feeInput}
                         onChange={(e) => setFeeInput(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-[#0B3D2E]/20 font-bold tabular-nums"
+                        className="w-full px-3 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 font-bold tabular-nums"
                       />
                     </div>
                     <div>
@@ -2194,7 +2194,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         max={500}
                         value={partnerPayInput}
                         onChange={(e) => setPartnerPayInput(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-[#0B3D2E]/20 font-bold tabular-nums"
+                        className="w-full px-3 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 font-bold tabular-nums"
                       />
                     </div>
                     <div>
@@ -2207,7 +2207,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         max={500}
                         value={commissionInput}
                         onChange={(e) => setCommissionInput(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-[#0B3D2E]/20 font-bold tabular-nums"
+                        className="w-full px-3 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 font-bold tabular-nums"
                       />
                     </div>
                   </div>
@@ -2256,7 +2256,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         setSavingPricing(false);
                       }
                     }}
-                    className="px-5 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] disabled:opacity-50 cursor-pointer"
+                    className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] disabled:opacity-50 cursor-pointer"
                   >
                     {savingPricing
                       ? lang === 'ar'
@@ -2307,7 +2307,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   <button
                     type="button"
                     onClick={openCreateEventModal}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl bg-[#F7931E] text-[#13221C] text-xs font-extrabold hover:bg-[#E08112] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#F7931E] text-[#13221C] text-xs font-extrabold hover:bg-[#E08112] cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>{lang === 'ar' ? '+ إضافة فعالية' : '+ New Event'}</span>
@@ -2405,7 +2405,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           type="button"
                           disabled={eventsPage <= 1}
                           onClick={() => setEventsPage((p) => Math.max(1, p - 1))}
-                          className="px-3 py-1.5 rounded-xl border border-[#0B3D2E]/15 bg-white font-bold disabled:opacity-45 cursor-pointer"
+                          className="px-3 py-1.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 bg-white font-bold disabled:opacity-45 cursor-pointer"
                         >
                           {lang === 'ar' ? 'السابق' : 'Prev'}
                         </button>
@@ -2413,7 +2413,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           type="button"
                           disabled={eventsPage >= totalEventsPages}
                           onClick={() => setEventsPage((p) => Math.min(totalEventsPages, p + 1))}
-                          className="px-3 py-1.5 rounded-xl border border-[#0B3D2E]/15 bg-white font-bold disabled:opacity-45 cursor-pointer"
+                          className="px-3 py-1.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 bg-white font-bold disabled:opacity-45 cursor-pointer"
                         >
                           {lang === 'ar' ? 'التالي' : 'Next'}
                         </button>
@@ -2459,14 +2459,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         value={evTitle}
                         onChange={(e) => setEvTitle(e.target.value)}
                         placeholder={lang === 'ar' ? 'عنوان الفعالية *' : 'Event Title *'}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3D2E]/20"
+                        className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20"
                       />
                       <textarea
                         rows={3}
                         value={evDesc}
                         onChange={(e) => setEvDesc(e.target.value)}
                         placeholder={lang === 'ar' ? 'وصف الفعالية' : 'Description'}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3D2E]/20"
+                        className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20"
                       />
                       <div className="grid grid-cols-2 gap-3">
                         <select
@@ -2497,21 +2497,21 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         required
                         value={evStartsAt}
                         onChange={(e) => setEvStartsAt(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3D2E]/20"
+                        className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20"
                       />
                       <input
                         type="text"
                         value={evLocation}
                         onChange={(e) => setEvLocation(e.target.value)}
                         placeholder={lang === 'ar' ? 'المكان' : 'Location'}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3D2E]/20"
+                        className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20"
                       />
                       <input
                         type="text"
                         value={evOrganizer}
                         onChange={(e) => setEvOrganizer(e.target.value)}
                         placeholder={lang === 'ar' ? 'الجهة المنظمة' : 'Organizer'}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3D2E]/20"
+                        className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20"
                       />
                     </div>
 
@@ -2519,14 +2519,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       <button
                         type="button"
                         onClick={() => setEventModalOpen(false)}
-                        className="px-4 py-2 rounded-xl border border-[#0B3D2E]/20 text-xs font-bold cursor-pointer"
+                        className="px-4 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 text-xs font-bold cursor-pointer"
                       >
                         {lang === 'ar' ? 'إلغاء' : 'Cancel'}
                       </button>
                       <button
                         type="submit"
                         disabled={savingEvent}
-                        className="px-5 py-2 rounded-xl bg-[#F7931E] text-[#13221C] text-xs font-extrabold hover:bg-[#E08112] disabled:opacity-50 cursor-pointer"
+                        className="px-5 py-2 min-h-[44px] rounded-xl bg-[#F7931E] text-[#13221C] text-xs font-extrabold hover:bg-[#E08112] disabled:opacity-50 cursor-pointer"
                       >
                         {savingEvent
                           ? lang === 'ar'
@@ -2579,7 +2579,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   <button
                     type="button"
                     onClick={fetchAdminRegistrations}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#0B3D2E]/20 text-xs font-bold text-[#0B3D2E] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 text-xs font-bold text-[#0B3D2E] cursor-pointer"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                     <span>{lang === 'ar' ? 'تحديث' : 'Refresh'}</span>
@@ -2651,7 +2651,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           type="button"
                           disabled={regsPage <= 1}
                           onClick={() => setRegsPage((p) => Math.max(1, p - 1))}
-                          className="px-3 py-1.5 rounded-xl border border-[#0B3D2E]/15 bg-white font-bold disabled:opacity-45 cursor-pointer"
+                          className="px-3 py-1.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 bg-white font-bold disabled:opacity-45 cursor-pointer"
                         >
                           {lang === 'ar' ? 'السابق' : 'Prev'}
                         </button>
@@ -2659,7 +2659,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           type="button"
                           disabled={regsPage >= totalRegsPages}
                           onClick={() => setRegsPage((p) => Math.min(totalRegsPages, p + 1))}
-                          className="px-3 py-1.5 rounded-xl border border-[#0B3D2E]/15 bg-white font-bold disabled:opacity-45 cursor-pointer"
+                          className="px-3 py-1.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 bg-white font-bold disabled:opacity-45 cursor-pointer"
                         >
                           {lang === 'ar' ? 'التالي' : 'Next'}
                         </button>

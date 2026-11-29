@@ -265,7 +265,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
               type="button"
               disabled={signingIn}
               onClick={() => void refreshEmailVerification()}
-              className="px-5 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
             >
               {lang === 'ar' ? 'تحققت من بريدي — متابعة' : 'I Verified — Continue'}
             </button>
@@ -273,7 +273,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
               type="button"
               disabled={signingIn}
               onClick={() => void resendVerificationEmail()}
-              className="px-5 py-2.5 rounded-xl bg-[#FFF7E6] border border-[#0B3D2E]/20 text-[#0B3D2E] text-xs font-bold cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6] border border-[#0B3D2E]/20 text-[#0B3D2E] text-xs font-bold cursor-pointer disabled:opacity-50"
             >
               {lang === 'ar' ? 'إعادة إرسال رابط التفعيل' : 'Resend Link'}
             </button>
@@ -360,7 +360,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                   setTogglingOnline(false);
                 }
               }}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition-colors disabled:opacity-60 ${
+              className={`inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-xl text-xs font-extrabold cursor-pointer transition-colors disabled:opacity-60 ${
                 myDeliveryPartnerProfile.is_online
                   ? 'bg-[#F7931E] text-[#13221C]'
                   : 'bg-white/15 text-white border border-white/25'
@@ -417,7 +417,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                 value={appNationalId}
                 onChange={(e) => setAppNationalId(e.target.value.replace(/\D/g, '').slice(0, 4))}
                 placeholder="1234"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm tabular-nums"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm tabular-nums"
               />
             </div>
             <div>
@@ -429,7 +429,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                 value={appStudentCard}
                 onChange={(e) => setAppStudentCard(e.target.value)}
                 placeholder={lang === 'ar' ? 'رقم الكارنيه الجامعي' : 'Student Card ID'}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
               />
             </div>
           </div>
@@ -444,7 +444,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                 value={appPhone}
                 onChange={(e) => setAppPhone(e.target.value)}
                 placeholder="01XXXXXXXXX"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm tabular-nums"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm tabular-nums"
               />
             </div>
             {universities.length > 0 && (
@@ -455,7 +455,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                 <select
                   value={appUniversityId}
                   onChange={(e) => setAppUniversityId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
                 >
                   {universities.map((u) => (
                     <option key={u.id} value={u.id}>
@@ -512,7 +512,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
               value={appSchedule}
               onChange={(e) => setAppSchedule(e.target.value)}
               placeholder={lang === 'ar' ? 'مثال: 2 ظهراً - 7 مساءً' : 'e.g. 2 PM - 7 PM'}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+              className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
             />
           </div>
 
@@ -579,7 +579,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                 window.history.pushState({}, '', '/admin');
                 setView('admin');
               }}
-              className="px-4 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold shrink-0 cursor-pointer"
+              className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold shrink-0 cursor-pointer"
             >
               {lang === 'ar' ? 'مراجعة في لوحة الإدارة' : 'Review in Admin Portal'}
             </button>
@@ -615,7 +615,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                     key={t.id}
                     type="button"
                     onClick={() => setTab(t.id)}
-                    className={`px-4 min-h-[42px] rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                    className={`px-4 min-h-[44px] rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
                       tab === t.id
                         ? 'bg-[#0B3D2E] text-white'
                         : 'text-[#13221C]/80 hover:bg-[#FFF7E6]'
@@ -633,7 +633,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                 window.history.pushState({}, '', '/student');
                 setView('student');
               }}
-              className="text-xs font-bold text-[#0B3D2E] hover:underline cursor-pointer"
+              className="min-h-[44px] inline-flex items-center text-xs font-bold text-[#0B3D2E] hover:underline cursor-pointer"
             >
               {lang === 'ar'
                 ? 'التبديل لوضع الطالب (طلب وجبة لنفسي) ←'
@@ -683,7 +683,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                         setTogglingOnline(false);
                       }
                     }}
-                    className="px-5 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                    className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
                   >
                     {togglingOnline
                       ? lang === 'ar'
@@ -779,7 +779,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                                 setAcceptingOrderId(null);
                               }
                             }}
-                            className="flex-1 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] disabled:opacity-50 cursor-pointer"
+                            className="flex-1 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] disabled:opacity-50 cursor-pointer"
                           >
                             {isAccepting
                               ? lang === 'ar'
@@ -793,7 +793,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                             type="button"
                             disabled={isAccepting}
                             onClick={() => setSkippedIds((prev) => [...prev, offer.order_id])}
-                            className="px-4 py-2.5 rounded-xl border border-[#0B3D2E]/20 text-xs font-bold text-[#4E6359] hover:bg-[#FFF7E6] disabled:opacity-50 cursor-pointer"
+                            className="px-4 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 text-xs font-bold text-[#4E6359] hover:bg-[#FFF7E6] disabled:opacity-50 cursor-pointer"
                           >
                             {lang === 'ar' ? 'تخطي' : 'Skip'}
                           </button>
@@ -819,7 +819,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setTab('requests')}
-                      className="mt-2 px-4 py-2 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                      className="mt-2 px-4 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
                     >
                       {lang === 'ar' ? 'تصفح الطلبات المتاحة' : 'Browse Available Requests'}
                     </button>
@@ -894,7 +894,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                                   setUpdatingOrderId(null);
                                 }
                               }}
-                              className="px-5 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
                             >
                               {isUpdating
                                 ? lang === 'ar'
@@ -917,7 +917,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                                   setUpdatingOrderId(null);
                                 }
                               }}
-                              className="px-5 py-2.5 rounded-xl bg-[#F7931E] text-[#13221C] text-xs font-extrabold disabled:opacity-50 cursor-pointer"
+                              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#F7931E] text-[#13221C] text-xs font-extrabold disabled:opacity-50 cursor-pointer"
                             >
                               {isUpdating
                                 ? lang === 'ar'
@@ -940,7 +940,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                                   setUpdatingOrderId(null);
                                 }
                               }}
-                              className="px-5 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
                             >
                               {isUpdating
                                 ? lang === 'ar'
@@ -1064,7 +1064,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                               type="button"
                               disabled={txPage <= 1}
                               onClick={() => setTxPage((p) => Math.max(1, p - 1))}
-                              className="px-3 py-1.5 rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
+                              className="px-3 py-1.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
                             >
                               {lang === 'ar' ? 'السابق' : 'Prev'}
                             </button>
@@ -1072,7 +1072,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                               type="button"
                               disabled={txPage >= totalTxPages}
                               onClick={() => setTxPage((p) => Math.min(totalTxPages, p + 1))}
-                              className="px-3 py-1.5 rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
+                              className="px-3 py-1.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
                             >
                               {lang === 'ar' ? 'التالي' : 'Next'}
                             </button>
@@ -1175,7 +1175,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                             type="button"
                             disabled={completedPage <= 1}
                             onClick={() => setCompletedPage((p) => Math.max(1, p - 1))}
-                            className="px-3 py-1.5 rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
+                            className="px-3 py-1.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
                           >
                             {lang === 'ar' ? 'السابق' : 'Prev'}
                           </button>
@@ -1185,7 +1185,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                             onClick={() =>
                               setCompletedPage((p) => Math.min(totalCompletedPages, p + 1))
                             }
-                            className="px-3 py-1.5 rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
+                            className="px-3 py-1.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 font-bold disabled:opacity-45 cursor-pointer"
                           >
                             {lang === 'ar' ? 'التالي' : 'Next'}
                           </button>
@@ -1245,7 +1245,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                   value={editSchedule}
                   onChange={(e) => setEditSchedule(e.target.value)}
                   placeholder={lang === 'ar' ? 'مثال: 2 ظهراً - 8 مساءً' : 'e.g. 2 PM - 8 PM'}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
                 />
               </div>
 
@@ -1260,7 +1260,7 @@ export const DeliveryPartnerPortal: React.FC = () => {
                     setSavingSettings(false);
                   }
                 }}
-                className="px-6 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                className="px-6 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
               >
                 {savingSettings
                   ? lang === 'ar'

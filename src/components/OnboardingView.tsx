@@ -75,16 +75,20 @@ export const OnboardingView: React.FC = () => {
                 type="button"
                 onClick={() => setStep(idx)}
                 aria-label={`Slide ${idx + 1}`}
-                className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                  step === idx ? 'w-10 bg-[#0B3D2E]' : 'w-3 bg-[#0B3D2E]/20'
-                }`}
-              />
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
+              >
+                <span
+                  className={`h-2.5 rounded-full transition-all ${
+                    step === idx ? 'w-10 bg-[#0B3D2E]' : 'w-3 bg-[#0B3D2E]/20'
+                  }`}
+                />
+              </button>
             ))}
           </div>
           <button
             type="button"
             onClick={goToLogin}
-            className="min-h-[40px] px-3 text-xs font-bold text-[#4E6359] hover:text-[#0B3D2E] cursor-pointer"
+            className="min-h-[44px] px-3 text-xs font-bold text-[#4E6359] hover:text-[#0B3D2E] cursor-pointer"
           >
             {lang === 'ar' ? 'تخطي' : 'Skip'}
           </button>

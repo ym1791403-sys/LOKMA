@@ -39,6 +39,7 @@ export interface StudentLaunchOptions {
   mealId?: string;
   categoryId?: string;
   maxPrice?: number;
+  searchQuery?: string;
 }
 type MealSort = 'default' | 'price_asc' | 'price_desc' | 'prep_asc';
 type OrderFilterTab = 'all' | 'active' | 'delivered' | 'cancelled';
@@ -53,6 +54,7 @@ export const StudentPortal: React.FC<{
   launchMealId?: string | null;
   launchCategoryId?: string | null;
   launchMaxPrice?: number | null;
+  launchSearchQuery?: string | null;
 }> = ({
   initialTab = 'discover',
   openTabSignal = 0,
@@ -60,6 +62,7 @@ export const StudentPortal: React.FC<{
   launchMealId = null,
   launchCategoryId = null,
   launchMaxPrice = null,
+  launchSearchQuery = null,
 }) => {
   const {
     lang,
@@ -237,6 +240,9 @@ export const StudentPortal: React.FC<{
         setMaxPrice(launchMaxPrice);
         setPriceManuallyAdjusted(true);
       }
+      if (launchSearchQuery) {
+        setSearchQuery(launchSearchQuery);
+      }
       if (launchMealId) {
         const found = meals.find((m) => m.id === launchMealId);
         if (found) {
@@ -251,6 +257,7 @@ export const StudentPortal: React.FC<{
     launchCategoryId,
     launchMaxPrice,
     launchMealId,
+    launchSearchQuery,
     meals,
   ]);
 
@@ -468,7 +475,7 @@ export const StudentPortal: React.FC<{
             <button
               type="button"
               onClick={goToLogin}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
             >
               <LogIn className="w-4 h-4" />
               <span>{lang === 'ar' ? 'تسجيل الدخول للطلب' : 'Sign In to Order'}</span>
@@ -480,7 +487,7 @@ export const StudentPortal: React.FC<{
                 window.history.pushState({}, '', '/delivery');
                 setView('delivery');
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F7931E] text-[#13221C] text-xs font-extrabold hover:bg-[#E08112] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-xl bg-[#F7931E] text-[#13221C] text-xs font-extrabold hover:bg-[#E08112] transition-colors cursor-pointer"
             >
               <Bike className="w-4 h-4" />
               <span>
@@ -578,7 +585,7 @@ export const StudentPortal: React.FC<{
                           setPriceManuallyAdjusted(true);
                         }
                       }}
-                      className={`px-4 min-h-[42px] rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                      className={`px-4 min-h-[44px] rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                         maxPrice === perMealBudget
                           ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
                           : 'bg-[#FFF7E6] text-[#0B3D2E] border-[#0B3D2E]/20 hover:bg-[#F7931E]/20'
@@ -596,7 +603,7 @@ export const StudentPortal: React.FC<{
                   <button
                     type="button"
                     onClick={() => setTab('profile')}
-                    className="px-4 min-h-[42px] rounded-xl bg-[#F7931E] hover:bg-[#E08112] text-[#13221C] text-xs font-extrabold transition-colors cursor-pointer"
+                    className="px-4 min-h-[44px] rounded-xl bg-[#F7931E] hover:bg-[#E08112] text-[#13221C] text-xs font-extrabold transition-colors cursor-pointer"
                   >
                     {lang === 'ar' ? 'تعديل الميزانية' : 'Edit Budget'}
                   </button>
@@ -624,7 +631,7 @@ export const StudentPortal: React.FC<{
                 <button
                   type="button"
                   onClick={() => (supabaseUser ? setTab('profile') : goToLogin())}
-                  className="px-5 min-h-[42px] rounded-xl bg-[#0B3D2E] hover:bg-[#072B20] text-white text-xs font-bold shrink-0 cursor-pointer"
+                  className="px-5 min-h-[44px] rounded-xl bg-[#0B3D2E] hover:bg-[#072B20] text-white text-xs font-bold shrink-0 cursor-pointer"
                 >
                   {supabaseUser
                     ? lang === 'ar'
@@ -663,7 +670,7 @@ export const StudentPortal: React.FC<{
                 <button
                   type="button"
                   onClick={() => setTab('profile')}
-                  className="px-4 min-h-[42px] rounded-xl bg-[#F7931E] text-[#13221C] text-xs font-extrabold hover:bg-[#E08112] transition-colors shrink-0 cursor-pointer"
+                  className="px-4 min-h-[44px] rounded-xl bg-[#F7931E] text-[#13221C] text-xs font-extrabold hover:bg-[#E08112] transition-colors shrink-0 cursor-pointer"
                 >
                   {lang === 'ar' ? 'ضبط الميزانية والحساسيات' : 'Adjust Budget & Allergies'}
                 </button>
@@ -720,7 +727,7 @@ export const StudentPortal: React.FC<{
                           <button
                             type="button"
                             onClick={() => setRecommendationFeedbackItem(meal.id, 'liked')}
-                            className={`min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
+                            className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
                               recommendation.feedback === 'liked'
                                 ? 'bg-[#0B3D2E] text-white'
                                 : 'text-[#4E6359] hover:bg-[#0B3D2E]/10'
@@ -732,7 +739,7 @@ export const StudentPortal: React.FC<{
                           <button
                             type="button"
                             onClick={() => setRecommendationFeedbackItem(meal.id, 'disliked')}
-                            className={`min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
+                            className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
                               recommendation.feedback === 'disliked'
                                 ? 'bg-[#E97858] text-white'
                                 : 'text-[#4E6359] hover:bg-[#E97858]/15'
@@ -746,14 +753,14 @@ export const StudentPortal: React.FC<{
                           <button
                             type="button"
                             onClick={() => openMealDetails(meal)}
-                            className="px-3 min-h-[38px] rounded-lg text-xs font-bold text-[#0B3D2E] hover:bg-[#0B3D2E]/10 cursor-pointer"
+                            className="px-3 min-h-[44px] rounded-lg text-xs font-bold text-[#0B3D2E] hover:bg-[#0B3D2E]/10 cursor-pointer"
                           >
                             {lang === 'ar' ? 'التفاصيل' : 'Details'}
                           </button>
                           <button
                             type="button"
                             onClick={() => handleAddMealToCart(meal.id)}
-                            className="px-3.5 min-h-[38px] rounded-lg bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] active:scale-[0.98] transition-all cursor-pointer"
+                            className="px-3.5 min-h-[44px] rounded-lg bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] active:scale-[0.98] transition-all cursor-pointer"
                           >
                             {lang === 'ar' ? 'أضف للسلة' : 'Add'}
                           </button>
@@ -864,7 +871,7 @@ export const StudentPortal: React.FC<{
                 <button
                   type="button"
                   onClick={() => setSelectedCategoryId('all')}
-                  className={`px-4 min-h-[40px] rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-4 min-h-[44px] rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     selectedCategoryId === 'all'
                       ? 'bg-[#0B3D2E] text-white'
                       : 'bg-[#FFF7E6] text-[#13221C] hover:bg-[#F7931E]/20'
@@ -879,7 +886,7 @@ export const StudentPortal: React.FC<{
                       key={cat.id}
                       type="button"
                       onClick={() => setSelectedCategoryId(cat.id)}
-                      className={`px-4 min-h-[40px] rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`px-4 min-h-[44px] rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         selectedCategoryId === cat.id
                           ? 'bg-[#0B3D2E] text-white'
                           : 'bg-[#FFF7E6] text-[#13221C] hover:bg-[#F7931E]/20'
@@ -919,7 +926,7 @@ export const StudentPortal: React.FC<{
                   setSortBy('default');
                   setHideMyAllergens(false);
                 }}
-                className="mt-3 px-5 min-h-[42px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                className="mt-3 px-5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'إعادة ضبط الفلاتر' : 'Reset Filters'}
               </button>
@@ -956,7 +963,7 @@ export const StudentPortal: React.FC<{
 
                         <div className="p-5">
                           <div className="flex items-center justify-between text-xs text-[#4E6359] mb-1.5">
-                            <span className="font-semibold text-[#0B3D2E] truncate">
+                            <span className="font-semibold text-[#0B3D2E] truncate min-w-0">
                               {category ? (lang === 'ar' ? category.name_ar : category.name_en) : ''}
                             </span>
                             {ratingStats.review_count > 0 ? (
@@ -1039,14 +1046,14 @@ export const StudentPortal: React.FC<{
                           <button
                             type="button"
                             onClick={() => openMealDetails(meal)}
-                            className="px-3.5 min-h-[40px] rounded-xl text-xs font-bold text-[#0B3D2E] border border-[#0B3D2E]/20 hover:bg-[#0B3D2E]/8 cursor-pointer"
+                            className="px-3.5 min-h-[44px] rounded-xl text-xs font-bold text-[#0B3D2E] border border-[#0B3D2E]/20 hover:bg-[#0B3D2E]/8 cursor-pointer"
                           >
                             {lang === 'ar' ? 'التفاصيل' : 'Details'}
                           </button>
                           <button
                             type="button"
                             onClick={() => handleAddMealToCart(meal.id)}
-                            className="inline-flex items-center gap-1 px-4 min-h-[40px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] active:scale-[0.98] transition-all cursor-pointer"
+                            className="inline-flex items-center gap-1 px-4 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] active:scale-[0.98] transition-all cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>{lang === 'ar' ? 'أضف' : 'Add'}</span>
@@ -1070,7 +1077,7 @@ export const StudentPortal: React.FC<{
                       type="button"
                       disabled={mealsPage <= 1}
                       onClick={() => setMealsPage((p) => Math.max(1, p - 1))}
-                      className="px-3.5 py-2 rounded-xl border border-[#0B3D2E]/20 font-bold text-[#0B3D2E] disabled:opacity-40 cursor-pointer"
+                      className="px-3.5 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 font-bold text-[#0B3D2E] disabled:opacity-40 cursor-pointer"
                     >
                       {lang === 'ar' ? 'السابق' : 'Prev'}
                     </button>
@@ -1078,7 +1085,7 @@ export const StudentPortal: React.FC<{
                       type="button"
                       disabled={mealsPage >= totalMealsPages}
                       onClick={() => setMealsPage((p) => Math.min(totalMealsPages, p + 1))}
-                      className="px-3.5 py-2 rounded-xl bg-[#0B3D2E] text-white font-bold disabled:opacity-40 cursor-pointer"
+                      className="px-3.5 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white font-bold disabled:opacity-40 cursor-pointer"
                     >
                       {lang === 'ar' ? 'التالي' : 'Next'}
                     </button>
@@ -1123,7 +1130,7 @@ export const StudentPortal: React.FC<{
                 <button
                   type="button"
                   onClick={() => setTab('discover')}
-                  className="mt-4 px-5 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                  className="mt-4 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
                 >
                   {lang === 'ar' ? 'تصفح الوجبات' : 'Browse Meals'}
                 </button>
@@ -1171,7 +1178,7 @@ export const StudentPortal: React.FC<{
                         <button
                           type="button"
                           onClick={() => updateCartQty(item.meal_id, item.quantity - 1)}
-                          className="w-8 h-8 rounded-lg border border-[#0B3D2E]/20 flex items-center justify-center hover:bg-[#0B3D2E]/10 cursor-pointer"
+                          className="w-11 h-11 rounded-lg border border-[#0B3D2E]/20 flex items-center justify-center hover:bg-[#0B3D2E]/10 cursor-pointer"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
@@ -1181,14 +1188,14 @@ export const StudentPortal: React.FC<{
                         <button
                           type="button"
                           onClick={() => updateCartQty(item.meal_id, item.quantity + 1)}
-                          className="w-8 h-8 rounded-lg border border-[#0B3D2E]/20 flex items-center justify-center hover:bg-[#0B3D2E]/10 cursor-pointer"
+                          className="w-11 h-11 rounded-lg border border-[#0B3D2E]/20 flex items-center justify-center hover:bg-[#0B3D2E]/10 cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
                         <button
                           type="button"
                           onClick={() => removeFromCart(item.meal_id)}
-                          className="p-1.5 text-[#E97858] hover:bg-[#E97858]/10 rounded-lg cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] p-2 flex items-center justify-center text-[#E97858] hover:bg-[#E97858]/10 rounded-lg cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1216,7 +1223,7 @@ export const StudentPortal: React.FC<{
                 <button
                   type="button"
                   onClick={goToLogin}
-                  className="px-5 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                  className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
                 >
                   {lang === 'ar' ? 'تسجيل الدخول' : 'Sign In'}
                 </button>
@@ -1231,7 +1238,7 @@ export const StudentPortal: React.FC<{
                 <button
                   type="button"
                   onClick={goToLogin}
-                  className="px-5 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                  className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
                 >
                   {lang === 'ar' ? 'صفحة التفعيل' : 'Verification Page'}
                 </button>
@@ -1246,7 +1253,7 @@ export const StudentPortal: React.FC<{
                     <button
                       type="button"
                       onClick={() => setFulfillmentType('delivery')}
-                      className={`py-2.5 px-3 rounded-xl text-xs font-bold border cursor-pointer ${
+                      className={`py-2.5 min-h-[44px] px-3 rounded-xl text-xs font-bold border cursor-pointer ${
                         fulfillmentType === 'delivery'
                           ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
                           : 'bg-[#FFF7E6] text-[#13221C] border-[#0B3D2E]/15'
@@ -1259,7 +1266,7 @@ export const StudentPortal: React.FC<{
                     <button
                       type="button"
                       onClick={() => setFulfillmentType('pickup')}
-                      className={`py-2.5 px-3 rounded-xl text-xs font-bold border cursor-pointer ${
+                      className={`py-2.5 min-h-[44px] px-3 rounded-xl text-xs font-bold border cursor-pointer ${
                         fulfillmentType === 'pickup'
                           ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
                           : 'bg-[#FFF7E6] text-[#13221C] border-[#0B3D2E]/15'
@@ -1285,7 +1292,7 @@ export const StudentPortal: React.FC<{
                       placeholder={
                         lang === 'ar' ? 'أدخل عنوان التوصيل بالتفصيل' : 'Enter delivery address'
                       }
-                      className={`w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border text-sm ${
+                      className={`w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border text-sm ${
                         deliveryLocationError ? 'border-[#9E3F24]' : 'border-[#0B3D2E]/20'
                       }`}
                     />
@@ -1315,7 +1322,7 @@ export const StudentPortal: React.FC<{
                     value={orderNotes}
                     onChange={(e) => setOrderNotes(e.target.value)}
                     placeholder={lang === 'ar' ? 'أي ملاحظات حول الطلب...' : 'Any order notes...'}
-                    className="w-full px-3.5 py-2 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+                    className="w-full px-3.5 py-2 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
                   />
                 </div>
 
@@ -1418,7 +1425,7 @@ export const StudentPortal: React.FC<{
               <button
                 type="button"
                 onClick={() => setConfirmedOrderBanner(null)}
-                className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer"
+                className="px-3.5 py-2 min-h-[44px] rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'حسناً' : 'Dismiss'}
               </button>
@@ -1434,7 +1441,7 @@ export const StudentPortal: React.FC<{
               <button
                 type="button"
                 onClick={goToLogin}
-                className="px-5 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'تسجيل الدخول' : 'Sign In'}
               </button>
@@ -1448,7 +1455,7 @@ export const StudentPortal: React.FC<{
               <button
                 type="button"
                 onClick={() => setTab('discover')}
-                className="px-5 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'استكشف الوجبات المتاحة' : 'Browse Available Meals'}
               </button>
@@ -1472,7 +1479,7 @@ export const StudentPortal: React.FC<{
                     key={item.id}
                     type="button"
                     onClick={() => setOrderFilter(item.id)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                    className={`px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                       orderFilter === item.id
                         ? 'bg-[#0B3D2E] text-white'
                         : 'bg-[#FFF7E6] text-[#13221C] hover:bg-[#F7931E]/20'
@@ -1671,7 +1678,7 @@ export const StudentPortal: React.FC<{
                           type="button"
                           disabled={ordersPage <= 1}
                           onClick={() => setOrdersPage((p) => Math.max(1, p - 1))}
-                          className="px-3.5 py-2 rounded-xl border border-[#0B3D2E]/15 bg-white text-xs font-bold text-[#0B3D2E] disabled:opacity-45 cursor-pointer"
+                          className="px-3.5 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 bg-white text-xs font-bold text-[#0B3D2E] disabled:opacity-45 cursor-pointer"
                         >
                           {lang === 'ar' ? 'السابق' : 'Prev'}
                         </button>
@@ -1679,7 +1686,7 @@ export const StudentPortal: React.FC<{
                           type="button"
                           disabled={ordersPage >= totalOrdersPages}
                           onClick={() => setOrdersPage((p) => Math.min(totalOrdersPages, p + 1))}
-                          className="px-3.5 py-2 rounded-xl border border-[#0B3D2E]/15 bg-white text-xs font-bold text-[#0B3D2E] disabled:opacity-45 cursor-pointer"
+                          className="px-3.5 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 bg-white text-xs font-bold text-[#0B3D2E] disabled:opacity-45 cursor-pointer"
                         >
                           {lang === 'ar' ? 'التالي' : 'Next'}
                         </button>
@@ -1706,7 +1713,7 @@ export const StudentPortal: React.FC<{
             <button
               type="button"
               onClick={goToLogin}
-              className="px-5 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
             >
               {lang === 'ar' ? 'تسجيل الدخول' : 'Sign In'}
             </button>
@@ -1726,7 +1733,7 @@ export const StudentPortal: React.FC<{
                   <select
                     value={formUniId}
                     onChange={(e) => setFormUniId(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
                   >
                     <option value="">{lang === 'ar' ? 'اختر الجامعة' : 'Select university'}</option>
                     {universities.map((u) => (
@@ -1745,7 +1752,7 @@ export const StudentPortal: React.FC<{
                     value={formFaculty}
                     onChange={(e) => setFormFaculty(e.target.value)}
                     placeholder={lang === 'ar' ? 'اسم الكلية' : 'Faculty name'}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
                   />
                 </div>
                 <div>
@@ -1761,7 +1768,7 @@ export const StudentPortal: React.FC<{
                       setFormDailyBudget(v);
                       setFormWeeklyBudget(v * 7);
                     }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm tabular-nums"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm tabular-nums"
                   />
                 </div>
                 <div>
@@ -1773,7 +1780,7 @@ export const StudentPortal: React.FC<{
                     min={0}
                     value={formWeeklyBudget}
                     onChange={(e) => setFormWeeklyBudget(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm tabular-nums"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm tabular-nums"
                   />
                 </div>
               </div>
@@ -1787,7 +1794,7 @@ export const StudentPortal: React.FC<{
                   value={formLocation}
                   onChange={(e) => setFormLocation(e.target.value)}
                   placeholder={lang === 'ar' ? 'المدينة / الحي / السكن' : 'City / Area / Housing'}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
                 />
               </div>
 
@@ -1810,7 +1817,7 @@ export const StudentPortal: React.FC<{
                               selected ? prev.filter((x) => x !== alg.id) : [...prev, alg.id]
                             )
                           }
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                          className={`px-3 py-1.5 min-h-[44px] rounded-xl text-xs font-bold border cursor-pointer ${
                             selected
                               ? 'bg-[#E97858] text-white border-[#E97858]'
                               : 'bg-[#FFF7E6] text-[#13221C] border-[#0B3D2E]/15'
@@ -1841,7 +1848,7 @@ export const StudentPortal: React.FC<{
                               selected ? prev.filter((x) => x !== dp.id) : [...prev, dp.id]
                             )
                           }
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                          className={`px-3 py-1.5 min-h-[44px] rounded-xl text-xs font-bold border cursor-pointer ${
                             selected
                               ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
                               : 'bg-[#FFF7E6] text-[#13221C] border-[#0B3D2E]/15'
@@ -2022,7 +2029,7 @@ export const StudentPortal: React.FC<{
                 aria-label={lang === 'ar' ? 'إغلاق' : 'Close'}
                 className={`absolute top-3 ${
                   lang === 'ar' ? 'left-3' : 'right-3'
-                } min-w-[40px] min-h-[40px] rounded-full bg-white/95 text-[#13221C] flex items-center justify-center shadow cursor-pointer`}
+                } min-w-[44px] min-h-[44px] rounded-full bg-white/95 text-[#13221C] flex items-center justify-center shadow cursor-pointer`}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2169,7 +2176,7 @@ export const StudentPortal: React.FC<{
                         <button
                           type="button"
                           onClick={() => setDetailQty((q) => Math.max(1, q - 1))}
-                          className="w-8 h-8 rounded-lg hover:bg-[#0B3D2E]/10 flex items-center justify-center cursor-pointer"
+                          className="w-11 h-11 rounded-lg hover:bg-[#0B3D2E]/10 flex items-center justify-center cursor-pointer"
                           aria-label={lang === 'ar' ? 'تقليل الكمية' : 'Decrease quantity'}
                         >
                           <Minus className="w-3.5 h-3.5" />
@@ -2180,7 +2187,7 @@ export const StudentPortal: React.FC<{
                         <button
                           type="button"
                           onClick={() => setDetailQty((q) => Math.min(20, q + 1))}
-                          className="w-8 h-8 rounded-lg hover:bg-[#0B3D2E]/10 flex items-center justify-center cursor-pointer"
+                          className="w-11 h-11 rounded-lg hover:bg-[#0B3D2E]/10 flex items-center justify-center cursor-pointer"
                           aria-label={lang === 'ar' ? 'زيادة الكمية' : 'Increase quantity'}
                         >
                           <Plus className="w-3.5 h-3.5" />
@@ -2228,14 +2235,14 @@ export const StudentPortal: React.FC<{
                   addToCart(conflictModal.mealId, conflictModal.qty, '', true);
                   setConflictModal(null);
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                className="flex-1 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'نعم، ابدأ سلة جديدة' : 'Yes, replace cart'}
               </button>
               <button
                 type="button"
                 onClick={() => setConflictModal(null)}
-                className="flex-1 py-2.5 rounded-xl border border-[#0B3D2E]/20 text-xs font-bold cursor-pointer"
+                className="flex-1 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'إلغاء' : 'Keep current'}
               </button>
@@ -2350,7 +2357,7 @@ export const StudentPortal: React.FC<{
                       placeholder={
                         lang === 'ar' ? 'ملاحظة حول التوصيل...' : 'Delivery comment...'
                       }
-                      className="w-full px-3 py-2 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-xs"
+                      className="w-full px-3 py-2 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-xs"
                     />
                   </div>
                 )}
@@ -2368,14 +2375,14 @@ export const StudentPortal: React.FC<{
                       );
                       if (ok) setReviewOrderId(null);
                     }}
-                    className="flex-1 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                    className="flex-1 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
                   >
                     {lang === 'ar' ? 'إرسال التقييم' : 'Submit Review'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setReviewOrderId(null)}
-                    className="flex-1 py-2.5 rounded-xl border border-[#0B3D2E]/20 text-xs font-bold cursor-pointer"
+                    className="flex-1 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 text-xs font-bold cursor-pointer"
                   >
                     {lang === 'ar' ? 'إلغاء' : 'Cancel'}
                   </button>
@@ -2397,14 +2404,14 @@ export const StudentPortal: React.FC<{
               value={complaintSubject}
               onChange={(e) => setComplaintSubject(e.target.value)}
               placeholder={lang === 'ar' ? 'عنوان المشكلة' : 'Subject'}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+              className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
             />
             <textarea
               rows={3}
               value={complaintDesc}
               onChange={(e) => setComplaintDesc(e.target.value)}
               placeholder={lang === 'ar' ? 'اشرح التفاصيل...' : 'Describe the issue...'}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+              className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
             />
             <div className="flex gap-3">
               <button
@@ -2423,14 +2430,14 @@ export const StudentPortal: React.FC<{
                     setComplaintDesc('');
                   }
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-[#E97858] text-white text-xs font-bold cursor-pointer"
+                className="flex-1 py-2.5 min-h-[44px] rounded-xl bg-[#E97858] text-white text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'إرسال الشكوى' : 'Submit Complaint'}
               </button>
               <button
                 type="button"
                 onClick={() => setComplaintOrder(null)}
-                className="flex-1 py-2.5 rounded-xl border border-[#0B3D2E]/20 text-xs font-bold cursor-pointer"
+                className="flex-1 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'إلغاء' : 'Cancel'}
               </button>

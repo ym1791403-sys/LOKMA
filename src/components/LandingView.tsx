@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,6 +11,7 @@ import {
   GraduationCap,
   MapPin,
   Rocket,
+  Search,
   ShieldCheck,
   Sparkles,
   Star,
@@ -52,6 +53,13 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
   } = useLokma();
   const { supabaseUser, isAdmin, setReturnTarget } = useSupabaseAuth();
   const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
+
+  const [landingSearch, setLandingSearch] = useState('');
+  const submitLandingSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = landingSearch.trim();
+    openStudentTab(q ? { tab: 'discover', searchQuery: q } : 'discover');
+  };
 
   const verifiedProviderIds = useMemo(
     () =>
@@ -155,7 +163,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
     },
     {
       icon: Zap,
-      tone: 'orange',
+      tone: 'green',
       titleAr: 'سرعة في التوصيل',
       titleEn: 'Fast Campus Delivery',
       descAr: 'توضيح وقت التحضير مسبقاً مع توصيل طلابي مرن أو استلام قريب.',
@@ -171,7 +179,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
     },
     {
       icon: GraduationCap,
-      tone: 'orange',
+      tone: 'green',
       titleAr: 'مناسب للطلاب',
       titleEn: 'Student Budget-First',
       descAr: 'فلترة فورية حسب حد الوجبة ومتابعة مصروفك اليومي والأسبوعي.',
@@ -194,7 +202,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
     {
       num: '02',
       icon: Sparkles,
-      tone: 'orange',
+      tone: 'green',
       titleAr: 'اكتشف وجبات تناسب جيبك',
       titleEn: 'Discover Matched Meals',
       descAr:
@@ -228,6 +236,61 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
 
   return (
     <div className="space-y-14 sm:space-y-20 pb-16">
+      {/* MEALHOOD-STYLE SEARCH + OFFERS (top of landing, dark page) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
+        <div className="flex items-center gap-2 text-sm font-bold text-white min-w-0">
+          <MapPin className="w-4 h-4 text-[#4ADE80] shrink-0" />
+          <span className="truncate">
+            {activeUniversity
+              ? lang === 'ar'
+                ? activeUniversity.name_ar
+                : activeUniversity.name_en
+              : lang === 'ar'
+              ? 'اختر جامعتك أو منطقتك'
+              : 'Select your university or area'}
+          </span>
+          <span className="text-[#A8B8AF] font-semibold shrink-0">
+            · {lang === 'ar' ? 'الفيوم، مصر' : 'Fayoum, Egypt'}
+          </span>
+        </div>
+        <form onSubmit={submitLandingSearch} className="mt-3 flex items-center gap-2" role="search">
+          <div className="relative flex-1 min-w-0">
+            <Search
+              className={`w-4 h-4 text-[#4E6359] absolute top-1/2 -translate-y-1/2 ${
+                lang === 'ar' ? 'right-4' : 'left-4'
+              }`}
+            />
+            <input
+              type="search"
+              value={landingSearch}
+              onChange={(e) => setLandingSearch(e.target.value)}
+              placeholder={lang === 'ar' ? 'ابحث باسم الوجبة...' : 'Search meals...'}
+              aria-label={lang === 'ar' ? 'ابحث باسم الوجبة' : 'Search meals'}
+              className={`w-full min-h-[48px] rounded-2xl bg-white text-[#13221C] placeholder:text-[#4E6359] text-sm font-bold border border-white/20 focus:outline-none focus:ring-2 focus:ring-[#159A6C] ${
+                lang === 'ar' ? 'pr-11 pl-4' : 'pl-11 pr-4'
+              }`}
+            />
+          </div>
+          <button
+            type="submit"
+            className="min-h-[48px] px-5 rounded-2xl bg-[#159A6C] hover:bg-[#0F7A55] active:scale-[0.98] text-white text-sm font-extrabold transition-colors cursor-pointer shrink-0"
+          >
+            {lang === 'ar' ? 'ابحث' : 'Search'}
+          </button>
+        </form>
+        <div className="mt-3 rounded-2xl bg-[#159A6C] text-white px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold">
+            <Bike className="w-4 h-4" />
+            <span>{lang === 'ar' ? 'عرض التوصيل الطلابي' : 'Student Delivery Offer'}</span>
+          </span>
+          <span className="text-xs sm:text-sm font-bold">
+            {lang === 'ar'
+              ? `التوصيل الطلابي: ${deliveryPricingConfig.customer_delivery_fee} ج.م أو استلام مجاني`
+              : `Campus delivery: ${deliveryPricingConfig.customer_delivery_fee} EGP or free pickup`}
+          </span>
+        </div>
+      </section>
+
       {/* A. HERO SECTION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8">
         <div className="relative rounded-[32px] sm:rounded-[40px] bg-white border border-[#0B3D2E]/12 p-6 sm:p-10 lg:p-12 shadow-sm overflow-hidden">
@@ -235,7 +298,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
             {/* Hero Brand Copy & CTAs */}
             <div className="lg:col-span-6 space-y-5">
               <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#0B3D2E]">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#F7931E]" aria-hidden="true" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#159A6C]" aria-hidden="true" />
                 <span>
                   {lang === 'ar'
                     ? 'أكل بيتك .. في أي مكان · الفيوم، مصر'
@@ -247,11 +310,11 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
                 <h1 className="text-4xl sm:text-5xl lg:text-[3.45rem] font-black leading-[1.15] text-[#0B3D2E] text-balance">
                   {lang === 'ar' ? (
                     <>
-                      <span className="text-[#F7931E]">لقمة..</span> أكلك في أي مكان
+                      <span className="text-[#159A6C]">لقمة..</span> أكلك في أي مكان
                     </>
                   ) : (
                     <>
-                      <span className="text-[#F7931E]">LOKMA..</span> Home Food Anywhere
+                      <span className="text-[#159A6C]">LOKMA..</span> Home Food Anywhere
                     </>
                   )}
                 </h1>
@@ -277,7 +340,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
               >
                 <path
                   d="M4 9C66 2 146 2 216 9"
-                  stroke="#F7931E"
+                  stroke="#159A6C"
                   strokeWidth="4.5"
                   strokeLinecap="round"
                 />
@@ -287,7 +350,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
                 <button
                   type="button"
                   onClick={() => openStudentTab('discover')}
-                  className="inline-flex items-center justify-center gap-2 px-7 min-h-[50px] rounded-2xl bg-[#F7931E] hover:bg-[#E08112] active:scale-[0.98] text-[#0B3D2E] text-sm sm:text-base font-black transition-all cursor-pointer shadow-sm"
+                  className="inline-flex items-center justify-center gap-2 px-7 min-h-[50px] rounded-2xl bg-[#159A6C] hover:bg-[#0F7A55] active:scale-[0.98] text-white text-sm sm:text-base font-black transition-all cursor-pointer shadow-sm"
                 >
                   <span>{lang === 'ar' ? 'اكتشف الوجبات' : 'Explore Meals'}</span>
                   <ArrowIcon className="w-4 h-4" />
@@ -307,7 +370,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
                 <button
                   type="button"
                   onClick={() => navigatePortal('onboarding')}
-                  className="hover:text-[#F7931E] transition-colors cursor-pointer py-1"
+                  className="hover:text-[#159A6C] transition-colors cursor-pointer py-1"
                 >
                   {lang === 'ar' ? 'جولة تعريفية سريعة' : 'Quick Platform Guide'}
                 </button>
@@ -317,9 +380,9 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
                 <button
                   type="button"
                   onClick={() => navigatePortal('events')}
-                  className="inline-flex items-center gap-1.5 hover:text-[#F7931E] transition-colors cursor-pointer py-1"
+                  className="inline-flex items-center gap-1.5 hover:text-[#159A6C] transition-colors cursor-pointer py-1"
                 >
-                  <CalendarDays className="w-4 h-4 text-[#F7931E]" />
+                  <CalendarDays className="w-4 h-4 text-[#159A6C]" />
                   <span>{lang === 'ar' ? 'الفعاليات والورش الطلابية' : 'Campus Events & Workshops'}</span>
                 </button>
               </div>
@@ -345,7 +408,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
                 <div className="bg-[#FFF7E6] text-[#13221C] rounded-2xl p-4 space-y-3">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2 text-xs font-bold text-[#0B3D2E] min-w-0">
-                      <MapPin className="w-4 h-4 text-[#F7931E] shrink-0" />
+                      <MapPin className="w-4 h-4 text-[#159A6C] shrink-0" />
                       <span className="truncate">
                         {activeUniversity
                           ? lang === 'ar'
@@ -359,7 +422,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
                     <button
                       type="button"
                       onClick={() => openStudentTab('profile')}
-                      className="text-[11px] font-extrabold text-[#0B3D2E] hover:text-[#F7931E] shrink-0 cursor-pointer"
+                      className="text-[11px] font-extrabold text-[#0B3D2E] hover:text-[#159A6C] shrink-0 cursor-pointer"
                     >
                       {lang === 'ar' ? 'تحديد ←' : 'Set →'}
                     </button>
@@ -371,7 +434,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
                       onClick={() =>
                         openStudentTab({ tab: 'discover', mealId: heroMeal.id })
                       }
-                      className="w-full rounded-xl bg-[#F7931E] hover:bg-[#E08112] text-[#0B3D2E] p-3.5 flex items-center justify-between gap-4 text-start transition-colors cursor-pointer"
+                      className="w-full rounded-xl bg-[#159A6C] hover:bg-[#0F7A55] text-white p-3.5 flex items-center justify-between gap-4 text-start transition-colors cursor-pointer"
                     >
                       <div className="min-w-0">
                         <div className="text-[11px] font-bold opacity-85">
@@ -460,7 +523,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
                           key={tile.en}
                           type="button"
                           onClick={tile.action}
-                          className="p-2.5 rounded-xl bg-white border border-[#0B3D2E]/10 hover:border-[#F7931E] flex flex-col items-center justify-center gap-1.5 text-center transition-colors cursor-pointer"
+                          className="p-2.5 rounded-xl bg-white border border-[#0B3D2E]/10 hover:border-[#159A6C] flex flex-col items-center justify-center gap-1.5 text-center transition-colors cursor-pointer"
                         >
                           <TileIcon className="w-4 h-4 text-[#0B3D2E]" />
                           <span className="text-[11px] font-bold text-[#13221C] leading-tight">
@@ -481,10 +544,10 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
           <div>
-            <div className="text-xs font-extrabold text-[#C26906]">
+            <div className="text-xs font-extrabold text-[#4ADE80]">
               {lang === 'ar' ? 'قيمنا الأساسية' : 'Our Value'}
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-[#0B3D2E]">
+            <h2 className="text-2xl sm:text-3xl font-black text-white">
               {lang === 'ar' ? 'لماذا يثق الطلاب في لقمة؟' : 'Why Students Choose LOKMA'}
             </h2>
           </div>
@@ -494,8 +557,8 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
           {brandValues.map((val) => {
             const ValIcon = val.icon;
             const iconStyle =
-              val.tone === 'orange'
-                ? 'bg-[#F7931E]/18 text-[#0B3D2E]'
+              val.tone === 'green'
+                ? 'bg-[#159A6C]/18 text-[#0B3D2E]'
                 : val.tone === 'fresh'
                 ? 'bg-[#A7C957]/28 text-[#0B3D2E]'
                 : 'bg-[#0B3D2E]/10 text-[#0B3D2E]';
@@ -530,20 +593,20 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
                 <h2 className="text-2xl sm:text-3xl font-black leading-snug">
                   {lang === 'ar' ? (
                     <>
-                      <span className="text-[#F7931E]">لقمة...</span> مش مجرد أكل، دي{' '}
-                      <span className="text-[#F7931E]">راحة واطمئنان.</span>
+                      <span className="text-[#4ADE80]">لقمة...</span> مش مجرد أكل، دي{' '}
+                      <span className="text-[#4ADE80]">راحة واطمئنان.</span>
                     </>
                   ) : (
                     <>
-                      <span className="text-[#F7931E]">LOKMA...</span> More than food, it is{' '}
-                      <span className="text-[#F7931E]">comfort & peace of mind.</span>
+                      <span className="text-[#4ADE80]">LOKMA...</span> More than food, it is{' '}
+                      <span className="text-[#4ADE80]">comfort & peace of mind.</span>
                     </>
                   )}
                 </h2>
                 <svg viewBox="0 0 180 12" fill="none" className="w-36 h-2.5" aria-hidden="true">
                   <path
                     d="M3 8C54 2 118 2 177 8"
-                    stroke="#F7931E"
+                    stroke="#4ADE80"
                     strokeWidth="4"
                     strokeLinecap="round"
                   />
@@ -564,7 +627,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
                   <Target className="w-6 h-6" />
                 </div>
                 <div>
-                  <div className="text-xs font-extrabold text-[#C26906] mb-1">
+                  <div className="text-xs font-extrabold text-[#159A6C] mb-1">
                     {lang === 'ar' ? 'رسالتنا' : 'Our Mission'}
                   </div>
                   <h3 className="text-xl font-black text-[#0B3D2E]">
@@ -580,7 +643,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
               <button
                 type="button"
                 onClick={() => openStudentTab('discover')}
-                className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0B3D2E] hover:text-[#F7931E] transition-colors cursor-pointer self-start"
+                className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0B3D2E] hover:text-[#159A6C] transition-colors cursor-pointer self-start"
               >
                 <span>{lang === 'ar' ? 'استكشف الوجبات' : 'Browse Meals'}</span>
                 <ArrowIcon className="w-3.5 h-3.5" />
@@ -589,11 +652,11 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
 
             <div className="bg-white rounded-[32px] border border-[#0B3D2E]/12 p-7 flex flex-col justify-between gap-5 shadow-xs">
               <div className="space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#F7931E]/18 text-[#0B3D2E] flex items-center justify-center">
+                <div className="w-12 h-12 rounded-2xl bg-[#159A6C]/18 text-[#0B3D2E] flex items-center justify-center">
                   <Rocket className="w-6 h-6" />
                 </div>
                 <div>
-                  <div className="text-xs font-extrabold text-[#C26906] mb-1">
+                  <div className="text-xs font-extrabold text-[#159A6C] mb-1">
                     {lang === 'ar' ? 'عن المنصة' : 'About Lokma'}
                   </div>
                   <h3 className="text-xl font-black text-[#0B3D2E]">
@@ -609,7 +672,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
               <button
                 type="button"
                 onClick={() => navigatePortal('onboarding')}
-                className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0B3D2E] hover:text-[#F7931E] transition-colors cursor-pointer self-start"
+                className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0B3D2E] hover:text-[#159A6C] transition-colors cursor-pointer self-start"
               >
                 <span>{lang === 'ar' ? 'تعرّف على المنظومة' : 'Explore Platform Guide'}</span>
                 <ArrowIcon className="w-3.5 h-3.5" />
@@ -623,10 +686,10 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
           <div>
-            <div className="text-xs font-extrabold text-[#C26906] mb-1">
+            <div className="text-xs font-extrabold text-[#4ADE80] mb-1">
               {lang === 'ar' ? 'مباشرةً من المطابخ الموثقة' : 'Live From Verified Kitchens'}
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-[#0B3D2E]">
+            <h2 className="text-2xl sm:text-3xl font-black text-white">
               {lang === 'ar' ? 'استكشف الوجبات المتاحة' : 'Explore Available Meals'}
             </h2>
           </div>
@@ -667,7 +730,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
                   key={cat.id}
                   type="button"
                   onClick={() => openStudentTab({ tab: 'discover', categoryId: cat.id })}
-                  className="px-4 min-h-[38px] rounded-xl bg-white border border-[#0B3D2E]/12 hover:border-[#F7931E] hover:bg-[#FFF7E6] text-xs font-bold text-[#0B3D2E] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                  className="px-4 min-h-[44px] rounded-xl bg-white/10 border border-white/15 hover:border-[#159A6C] hover:bg-[#159A6C]/25 text-xs font-bold text-white whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                 >
                   {lang === 'ar' ? cat.name_ar : cat.name_en}
                 </button>
@@ -696,7 +759,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
                 onClick={() =>
                   supabaseUser ? navigatePortal('provider') : goToSignIn('provider')
                 }
-                className="inline-flex items-center gap-2 px-6 min-h-[44px] rounded-xl bg-[#F7931E] hover:bg-[#E08112] text-[#0B3D2E] text-xs sm:text-sm font-extrabold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 min-h-[44px] rounded-xl bg-[#159A6C] hover:bg-[#0F7A55] text-white text-xs sm:text-sm font-extrabold transition-colors cursor-pointer"
               >
                 <ChefHat className="w-4 h-4" />
                 <span>{lang === 'ar' ? 'انضم كمقدم طعام وأضف وجبة' : 'Join as Provider & Add Meals'}</span>
@@ -740,7 +803,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
                         </span>
                         {stats.review_count > 0 ? (
                           <span className="inline-flex items-center gap-1 tabular-nums font-bold text-[#13221C] shrink-0">
-                            <Star className="w-3.5 h-3.5 fill-[#F7931E] text-[#F7931E]" />
+                            <Star className="w-3.5 h-3.5 fill-[#F5A623] text-[#F5A623]" />
                             {stats.avg_rating} ({stats.review_count})
                           </span>
                         ) : (
@@ -794,17 +857,17 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
 
                   <div className="px-5 py-3.5 bg-[#FFF7E6]/85 border-t border-[#0B3D2E]/10 flex items-center justify-between gap-3">
                     <div className="tabular-nums">
-                      <span className="text-xl font-black text-[#0B3D2E]">
+                      <span className="text-xl font-black text-[#159A6C]">
                         {meal.price}
                       </span>{' '}
-                      <span className="text-xs font-bold text-[#0B3D2E]">
+                      <span className="text-xs font-bold text-[#159A6C]">
                         {lang === 'ar' ? 'ج.م' : 'EGP'}
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => openStudentTab({ tab: 'discover', mealId: meal.id })}
-                      className="px-4 min-h-[40px] rounded-xl bg-[#F7931E] hover:bg-[#E08112] text-[#0B3D2E] text-xs font-extrabold transition-colors cursor-pointer"
+                      className="px-4 min-h-[40px] rounded-xl bg-[#159A6C] hover:bg-[#0F7A55] text-white text-xs font-extrabold transition-colors cursor-pointer"
                     >
                       {lang === 'ar' ? 'اطلب الآن' : 'Order Now'}
                     </button>
@@ -822,13 +885,13 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
       {/* E. HOW IT WORKS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="max-w-2xl mb-8 space-y-2">
-          <div className="text-xs font-extrabold text-[#C26906]">
+          <div className="text-xs font-extrabold text-[#4ADE80]">
             {lang === 'ar' ? 'تجربة بسيطة وواضحة' : 'Simple & Clear Flow'}
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black text-[#0B3D2E]">
+          <h2 className="text-2xl sm:text-3xl font-black text-white">
             {lang === 'ar' ? 'كيف تعمل لقمة؟' : 'How LOKMA Works'}
           </h2>
-          <p className="text-sm sm:text-base text-[#4E6359] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#A8B8AF] leading-relaxed">
             {lang === 'ar'
               ? 'أربع خطوات عملية تساعدك تأكل أكل بيتي نضيف وتتحكم في مصروفك اليومي بدون تعقيد.'
               : 'Four straightforward steps to enjoy clean homemade food and stay in control of your daily budget.'}
@@ -839,8 +902,8 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
           {steps.map((step) => {
             const StepIcon = step.icon;
             const iconBg =
-              step.tone === 'orange'
-                ? 'bg-[#F7931E]/18 text-[#0B3D2E]'
+              step.tone === 'green'
+                ? 'bg-[#159A6C]/18 text-[#0B3D2E]'
                 : step.tone === 'fresh'
                 ? 'bg-[#A7C957]/28 text-[#0B3D2E]'
                 : 'bg-[#0B3D2E]/10 text-[#0B3D2E]';
@@ -916,7 +979,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
           </div>
 
           <div className="lg:col-span-6 space-y-5">
-            <div className="text-xs font-extrabold text-[#C26906]">
+            <div className="text-xs font-extrabold text-[#159A6C]">
               {lang === 'ar'
                 ? 'ترشيحات شخصية + باقات سريعة التحضير'
                 : 'Smart Picks & Ready-to-Cook Kits'}
@@ -965,7 +1028,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
                 onClick={() => openStudentTab('discover')}
                 className="inline-flex items-center gap-2 px-6 min-h-[46px] rounded-2xl bg-[#0B3D2E] hover:bg-[#072B20] text-[#FFF7E6] text-sm font-bold transition-colors cursor-pointer"
               >
-                <Sparkles className="w-4 h-4 text-[#F7931E]" />
+                <Sparkles className="w-4 h-4 text-[#4ADE80]" />
                 <span>{lang === 'ar' ? 'شاهد ترشيحاتك الآن' : 'View Your Recommendations'}</span>
               </button>
             </div>
@@ -994,7 +1057,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
               <button
                 type="button"
                 onClick={() => openStudentTab('profile')}
-                className="inline-flex items-center gap-2 px-6 min-h-[46px] rounded-2xl bg-[#F7931E] hover:bg-[#E08112] text-[#0B3D2E] text-sm font-black transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 min-h-[46px] rounded-2xl bg-[#159A6C] hover:bg-[#0F7A55] text-white text-sm font-black transition-colors cursor-pointer"
               >
                 <Wallet className="w-4 h-4" />
                 <span>{lang === 'ar' ? 'نظّم ميزانيتك الآن' : 'Configure Your Budget'}</span>
@@ -1018,7 +1081,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
                     : 'What Your Planner Tracks'}
                 </div>
               </div>
-              <Wallet className="w-7 h-7 text-[#F7931E]" />
+              <Wallet className="w-7 h-7 text-[#159A6C]" />
             </div>
 
             {studentSpendingSummary ? (
@@ -1036,7 +1099,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
                     <div className="text-xs text-[#4E6359]">
                       {lang === 'ar' ? 'المتبقي الشهري' : 'Monthly Remaining'}
                     </div>
-                    <div className="text-xl font-black text-[#C26906] mt-1">
+                    <div className="text-xl font-black text-[#159A6C] mt-1">
                       {studentSpendingSummary.monthlyBudget > 0
                         ? `${studentSpendingSummary.remainingMonthly} ${lang === 'ar' ? 'ج.م' : 'EGP'}`
                         : lang === 'ar'
@@ -1120,7 +1183,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
           </div>
 
           <div className="lg:col-span-7 space-y-5">
-            <div className="text-xs font-extrabold text-[#C26906]">
+            <div className="text-xs font-extrabold text-[#159A6C]">
               {lang === 'ar' ? 'رفيقك اليومي في الغربة' : 'Your Daily Campus Companion'}
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-[#0B3D2E]">
@@ -1137,7 +1200,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
               <button
                 type="button"
                 onClick={() => openStudentTab('discover')}
-                className="inline-flex items-center justify-center gap-2 px-6 min-h-[46px] rounded-2xl bg-[#F7931E] hover:bg-[#E08112] text-[#0B3D2E] text-sm font-black transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-6 min-h-[46px] rounded-2xl bg-[#159A6C] hover:bg-[#0F7A55] text-white text-sm font-black transition-colors cursor-pointer"
               >
                 <span>{lang === 'ar' ? 'اكتشف الوجبات' : 'Explore Meals'}</span>
                 <ArrowIcon className="w-4 h-4" />
@@ -1154,7 +1217,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
         </div>
 
         <div>
-          <h3 className="text-xl sm:text-2xl font-black text-[#0B3D2E] mb-4">
+          <h3 className="text-xl sm:text-2xl font-black text-white mb-4">
             {lang === 'ar' ? 'بوابات منظومة لقمة' : 'LOKMA Ecosystem Portals'}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -1189,7 +1252,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
               className="text-start bg-white rounded-3xl border border-[#0B3D2E]/12 p-6 hover:-translate-y-0.5 transition-transform cursor-pointer flex flex-col justify-between shadow-xs"
             >
               <div>
-                <div className="w-11 h-11 rounded-2xl bg-[#F7931E]/20 text-[#0B3D2E] flex items-center justify-center mb-4">
+                <div className="w-11 h-11 rounded-2xl bg-[#159A6C]/20 text-[#0B3D2E] flex items-center justify-center mb-4">
                   <ChefHat className="w-6 h-6" />
                 </div>
                 <h4 className="text-lg font-extrabold text-[#13221C]">
@@ -1214,7 +1277,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
               className="text-start bg-white rounded-3xl border border-[#0B3D2E]/12 p-6 hover:-translate-y-0.5 transition-transform cursor-pointer flex flex-col justify-between shadow-xs"
             >
               <div>
-                <div className="w-11 h-11 rounded-2xl bg-[#0B3D2E] text-[#F7931E] flex items-center justify-center mb-4">
+                <div className="w-11 h-11 rounded-2xl bg-[#0B3D2E] text-[#4ADE80] flex items-center justify-center mb-4">
                   <Bike className="w-6 h-6" />
                 </div>
                 <h4 className="text-lg font-extrabold text-[#13221C]">

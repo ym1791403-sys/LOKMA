@@ -524,7 +524,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
           <button
             type="button"
             onClick={handleRetryAll}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl border border-[#0B3D2E]/20 bg-white text-[#0B3D2E] text-xs font-bold hover:bg-[#FFF7E6] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 bg-white text-[#0B3D2E] text-xs font-bold hover:bg-[#FFF7E6] transition-colors cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>{lang === 'ar' ? 'تحديث العرض' : 'Refresh'}</span>
@@ -550,7 +550,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
                   ? 'ابحث بالاسم الكامل أو البريد الإلكتروني...'
                   : 'Search by full name or email...'
               }
-              className="w-full ps-10 pe-3.5 py-2.5 min-h-[42px] rounded-xl border border-[#0B3D2E]/18 bg-[#FFF7E6]/35 text-xs font-medium text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
+              className="w-full ps-10 pe-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/18 bg-[#FFF7E6]/35 text-xs font-medium text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
             />
           </div>
 
@@ -565,7 +565,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
                 setAccountTypeFilter(e.target.value as AccountTypeFilter);
                 setCurrentPage(1);
               }}
-              className="flex-1 px-3.5 py-2.5 min-h-[42px] rounded-xl border border-[#0B3D2E]/18 bg-white text-xs font-bold text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
+              className="flex-1 px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/18 bg-white text-xs font-bold text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
             >
               <option value="all">{lang === 'ar' ? 'كل أنواع الحسابات' : 'All Account Types'}</option>
               <option value="student">{lang === 'ar' ? 'طالب (Student)' : 'Student'}</option>
@@ -581,7 +581,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
                 type="button"
                 onClick={resetFilters}
                 title={lang === 'ar' ? 'إعادة ضبط البحث' : 'Reset'}
-                className="inline-flex items-center justify-center gap-1 px-3 py-2.5 min-h-[42px] rounded-xl border border-[#0B3D2E]/18 bg-[#FFF7E6] text-[#0B3D2E] text-xs font-bold hover:bg-[#F7931E]/20 transition-colors cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center gap-1 px-3 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/18 bg-[#FFF7E6] text-[#0B3D2E] text-xs font-bold hover:bg-[#F7931E]/20 transition-colors cursor-pointer shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">
@@ -624,7 +624,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{lang === 'ar' ? 'عرض جميع المستخدمين' : 'Show All Users'}</span>
@@ -835,7 +835,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
                     <div className="space-y-1.5 text-xs">
                       <div className="flex items-center gap-2 text-[#4E6359]">
                         <Mail className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate" dir="ltr">
+                        <span className="truncate min-w-0" dir="ltr">
                           {user.email && !user.email.endsWith('@phone.lokma.app')
                             ? user.email
                             : user.phone || '—'}
@@ -902,7 +902,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
                   type="button"
                   disabled={safePage <= 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex items-center gap-1 px-3 py-2 min-h-[38px] rounded-xl border border-[#0B3D2E]/18 text-[#0B3D2E] font-bold hover:bg-[#FFF7E6] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/18 text-[#0B3D2E] font-bold hover:bg-[#FFF7E6] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <PrevIcon className="w-3.5 h-3.5" />
                   <span>{lang === 'ar' ? 'السابق' : 'Previous'}</span>
@@ -912,7 +912,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
                   type="button"
                   disabled={safePage >= totalPages}
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  className="inline-flex items-center gap-1 px-3 py-2 min-h-[38px] rounded-xl border border-[#0B3D2E]/18 text-[#0B3D2E] font-bold hover:bg-[#FFF7E6] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/18 text-[#0B3D2E] font-bold hover:bg-[#FFF7E6] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <span>{lang === 'ar' ? 'التالي' : 'Next'}</span>
                   <NextIcon className="w-3.5 h-3.5" />

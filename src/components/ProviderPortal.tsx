@@ -425,7 +425,7 @@ export const ProviderPortal: React.FC = () => {
           <button
             type="button"
             onClick={goToLogin}
-            className="px-6 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+            className="px-6 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
           >
             {lang === 'ar' ? 'صفحة تأكيد البريد' : 'Go to Verification'}
           </button>
@@ -465,7 +465,7 @@ export const ProviderPortal: React.FC = () => {
                 value={pName}
                 onChange={(e) => setPName(e.target.value)}
                 placeholder={lang === 'ar' ? 'اسم مطبخك' : 'Your kitchen name'}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
               />
             </div>
 
@@ -480,7 +480,7 @@ export const ProviderPortal: React.FC = () => {
                   value={pArea}
                   onChange={(e) => setPArea(e.target.value)}
                   placeholder={lang === 'ar' ? 'مثال: حي الجامعة - الفيوم' : 'e.g. University District'}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
                 />
               </div>
               <div>
@@ -490,7 +490,7 @@ export const ProviderPortal: React.FC = () => {
                 <select
                   value={pUniId}
                   onChange={(e) => setPUniId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
                 >
                   <option value="">{lang === 'ar' ? 'اختر الجامعة' : 'Select university'}</option>
                   {universities.map((u) => (
@@ -512,7 +512,7 @@ export const ProviderPortal: React.FC = () => {
                 value={pAddress}
                 onChange={(e) => setPAddress(e.target.value)}
                 placeholder={lang === 'ar' ? 'الشارع والعمارة لاستلام الطلبات' : 'Full pickup address'}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
               />
             </div>
 
@@ -526,7 +526,7 @@ export const ProviderPortal: React.FC = () => {
                 value={pBio}
                 onChange={(e) => setPBio(e.target.value)}
                 placeholder={lang === 'ar' ? 'تخصصك في الطبخ البيتي ومعايير النظافة...' : 'About your kitchen...'}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
               />
             </div>
 
@@ -601,7 +601,7 @@ export const ProviderPortal: React.FC = () => {
           type="button"
           disabled={myProviderProfile.verification_status !== 'verified'}
           onClick={() => void toggleProviderAcceptingOrders()}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+          className={`inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-xl text-xs font-bold transition-colors ${
             myProviderProfile.verification_status !== 'verified'
               ? 'bg-[#13221C]/10 text-[#4E6359] cursor-not-allowed'
               : myProviderProfile.is_accepting_orders
@@ -673,7 +673,7 @@ export const ProviderPortal: React.FC = () => {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`px-4 min-h-[42px] rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+              className={`px-4 min-h-[44px] rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
                 tab === t.id ? 'bg-[#0B3D2E] text-white' : 'text-[#13221C]/80 hover:bg-[#FFF7E6]'
               }`}
             >
@@ -859,7 +859,7 @@ export const ProviderPortal: React.FC = () => {
                       key={item.id}
                       type="button"
                       onClick={() => setOrdersFilter(item.id)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                      className={`px-3 py-1.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer transition-colors ${
                         ordersFilter === item.id
                           ? 'bg-[#0B3D2E] text-white'
                           : 'bg-[#FFF7E6] text-[#13221C] hover:bg-[#F7931E]/20'
@@ -880,7 +880,7 @@ export const ProviderPortal: React.FC = () => {
                     value={ordersSearch}
                     onChange={(e) => setOrdersSearch(e.target.value)}
                     placeholder={lang === 'ar' ? 'بحث برقم الطلب أو الطالب...' : 'Search order or student...'}
-                    className={`w-full py-2 rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs ${
+                    className={`w-full py-2 min-h-[44px] rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs ${
                       lang === 'ar' ? 'pr-8 pl-3' : 'pl-8 pr-3'
                     }`}
                   />
@@ -958,7 +958,7 @@ export const ProviderPortal: React.FC = () => {
                                     setBusyOrderId(null);
                                   }
                                 }}
-                                className="px-4 py-2 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                                className="px-4 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
                               >
                                 {isBusy
                                   ? lang === 'ar'
@@ -978,7 +978,7 @@ export const ProviderPortal: React.FC = () => {
                                     orderNumber: order.order_number,
                                   });
                                 }}
-                                className="px-4 py-2 rounded-xl bg-[#E97858]/15 text-[#9E3F24] text-xs font-bold disabled:opacity-50 cursor-pointer"
+                                className="px-4 py-2 min-h-[44px] rounded-xl bg-[#E97858]/15 text-[#9E3F24] text-xs font-bold disabled:opacity-50 cursor-pointer"
                               >
                                 {lang === 'ar' ? 'رفض' : 'Reject'}
                               </button>
@@ -997,7 +997,7 @@ export const ProviderPortal: React.FC = () => {
                                   setBusyOrderId(null);
                                 }
                               }}
-                              className="px-4 py-2 rounded-xl bg-[#F7931E] text-[#13221C] text-xs font-extrabold hover:bg-[#E08112] disabled:opacity-50 cursor-pointer"
+                              className="px-4 py-2 min-h-[44px] rounded-xl bg-[#F7931E] text-[#13221C] text-xs font-extrabold hover:bg-[#E08112] disabled:opacity-50 cursor-pointer"
                             >
                               {isBusy
                                 ? lang === 'ar'
@@ -1029,7 +1029,7 @@ export const ProviderPortal: React.FC = () => {
                           type="button"
                           disabled={ordersPage <= 1}
                           onClick={() => setOrdersPage((p) => Math.max(1, p - 1))}
-                          className="px-3.5 py-2 rounded-xl border border-[#0B3D2E]/15 bg-white text-xs font-bold text-[#0B3D2E] disabled:opacity-45 cursor-pointer"
+                          className="px-3.5 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 bg-white text-xs font-bold text-[#0B3D2E] disabled:opacity-45 cursor-pointer"
                         >
                           {lang === 'ar' ? 'السابق' : 'Prev'}
                         </button>
@@ -1037,7 +1037,7 @@ export const ProviderPortal: React.FC = () => {
                           type="button"
                           disabled={ordersPage >= totalOrdersPages}
                           onClick={() => setOrdersPage((p) => Math.min(totalOrdersPages, p + 1))}
-                          className="px-3.5 py-2 rounded-xl border border-[#0B3D2E]/15 bg-white text-xs font-bold text-[#0B3D2E] disabled:opacity-45 cursor-pointer"
+                          className="px-3.5 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 bg-white text-xs font-bold text-[#0B3D2E] disabled:opacity-45 cursor-pointer"
                         >
                           {lang === 'ar' ? 'التالي' : 'Next'}
                         </button>
@@ -1061,7 +1061,7 @@ export const ProviderPortal: React.FC = () => {
             <button
               type="button"
               onClick={() => openMealForm()}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>{lang === 'ar' ? 'إضافة وجبة جديدة' : 'Add Meal'}</span>
@@ -1090,7 +1090,7 @@ export const ProviderPortal: React.FC = () => {
                     key={item.id}
                     type="button"
                     onClick={() => setMealsFilter(item.id)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                    className={`px-3 py-1.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer ${
                       mealsFilter === item.id
                         ? 'bg-[#0B3D2E] text-white'
                         : 'bg-[#FFF7E6] text-[#13221C]'
@@ -1111,7 +1111,7 @@ export const ProviderPortal: React.FC = () => {
                   value={mealsSearch}
                   onChange={(e) => setMealsSearch(e.target.value)}
                   placeholder={lang === 'ar' ? 'بحث في وجباتك...' : 'Search your meals...'}
-                  className={`w-full py-2 rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs ${
+                  className={`w-full py-2 min-h-[44px] rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs ${
                     lang === 'ar' ? 'pr-8 pl-3' : 'pl-8 pr-3'
                   }`}
                 />
@@ -1128,7 +1128,7 @@ export const ProviderPortal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openMealForm()}
-                className="px-4 py-2 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
+                className="px-4 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'إضافة أول وجبة' : 'Add Your First Meal'}
               </button>
@@ -1180,7 +1180,7 @@ export const ProviderPortal: React.FC = () => {
                               setTogglingMealId(null);
                             }
                           }}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold disabled:opacity-50 cursor-pointer ${
+                          className={`px-3 py-1.5 min-h-[44px] rounded-xl text-xs font-bold disabled:opacity-50 cursor-pointer ${
                             meal.is_available
                               ? 'bg-[#0B3D2E] text-white'
                               : 'bg-[#13221C]/10 text-[#4E6359]'
@@ -1233,7 +1233,7 @@ export const ProviderPortal: React.FC = () => {
                       type="button"
                       disabled={mealsPage <= 1}
                       onClick={() => setMealsPage((p) => Math.max(1, p - 1))}
-                      className="px-3.5 py-2 rounded-xl border border-[#0B3D2E]/15 bg-white text-xs font-bold text-[#0B3D2E] disabled:opacity-45 cursor-pointer"
+                      className="px-3.5 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 bg-white text-xs font-bold text-[#0B3D2E] disabled:opacity-45 cursor-pointer"
                     >
                       {lang === 'ar' ? 'السابق' : 'Prev'}
                     </button>
@@ -1241,7 +1241,7 @@ export const ProviderPortal: React.FC = () => {
                       type="button"
                       disabled={mealsPage >= totalMealsPages}
                       onClick={() => setMealsPage((p) => Math.min(totalMealsPages, p + 1))}
-                      className="px-3.5 py-2 rounded-xl border border-[#0B3D2E]/15 bg-white text-xs font-bold text-[#0B3D2E] disabled:opacity-45 cursor-pointer"
+                      className="px-3.5 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 bg-white text-xs font-bold text-[#0B3D2E] disabled:opacity-45 cursor-pointer"
                     >
                       {lang === 'ar' ? 'التالي' : 'Next'}
                     </button>
@@ -1310,7 +1310,7 @@ export const ProviderPortal: React.FC = () => {
                               setReplyingReviewId(null);
                             }
                           }}
-                          className="px-4 py-2 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                          className="px-4 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
                         >
                           {isReplying
                             ? lang === 'ar'
@@ -1338,7 +1338,7 @@ export const ProviderPortal: React.FC = () => {
                       type="button"
                       disabled={reviewsPage <= 1}
                       onClick={() => setReviewsPage((p) => Math.max(1, p - 1))}
-                      className="px-3.5 py-2 rounded-xl border border-[#0B3D2E]/15 bg-white text-xs font-bold text-[#0B3D2E] disabled:opacity-45 cursor-pointer"
+                      className="px-3.5 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 bg-white text-xs font-bold text-[#0B3D2E] disabled:opacity-45 cursor-pointer"
                     >
                       {lang === 'ar' ? 'السابق' : 'Prev'}
                     </button>
@@ -1346,7 +1346,7 @@ export const ProviderPortal: React.FC = () => {
                       type="button"
                       disabled={reviewsPage >= totalReviewsPages}
                       onClick={() => setReviewsPage((p) => Math.min(totalReviewsPages, p + 1))}
-                      className="px-3.5 py-2 rounded-xl border border-[#0B3D2E]/15 bg-white text-xs font-bold text-[#0B3D2E] disabled:opacity-45 cursor-pointer"
+                      className="px-3.5 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 bg-white text-xs font-bold text-[#0B3D2E] disabled:opacity-45 cursor-pointer"
                     >
                       {lang === 'ar' ? 'التالي' : 'Next'}
                     </button>
@@ -1372,7 +1372,7 @@ export const ProviderPortal: React.FC = () => {
               type="text"
               value={pName}
               onChange={(e) => setPName(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+              className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
             />
           </div>
           <div>
@@ -1381,7 +1381,7 @@ export const ProviderPortal: React.FC = () => {
               rows={3}
               value={pBio}
               onChange={(e) => setPBio(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+              className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1391,7 +1391,7 @@ export const ProviderPortal: React.FC = () => {
                 type="text"
                 value={pArea}
                 onChange={(e) => setPArea(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
               />
             </div>
             <div>
@@ -1402,7 +1402,7 @@ export const ProviderPortal: React.FC = () => {
                 type="text"
                 value={pAddress}
                 onChange={(e) => setPAddress(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
               />
             </div>
           </div>
@@ -1432,7 +1432,7 @@ export const ProviderPortal: React.FC = () => {
                 setSavingProfile(false);
               }
             }}
-            className="px-6 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+            className="px-6 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
           >
             {savingProfile
               ? lang === 'ar'
@@ -1484,7 +1484,7 @@ export const ProviderPortal: React.FC = () => {
                       {lang === 'ar' ? 'إزالة الصورة' : 'Remove'}
                     </button>
                   )}
-                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer">
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold cursor-pointer">
                     <ImagePlus className="w-3.5 h-3.5" />
                     <span>{lang === 'ar' ? 'رفع صورة حقيقية' : 'Upload Photo'}</span>
                     <input
@@ -1511,7 +1511,7 @@ export const ProviderPortal: React.FC = () => {
                   maxLength={150}
                   value={mNameAr}
                   onChange={(e) => setMNameAr(e.target.value)}
-                  className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
                 />
               </div>
               <div>
@@ -1523,7 +1523,7 @@ export const ProviderPortal: React.FC = () => {
                   maxLength={150}
                   value={mName}
                   onChange={(e) => setMName(e.target.value)}
-                  className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
                 />
               </div>
             </div>
@@ -1536,7 +1536,7 @@ export const ProviderPortal: React.FC = () => {
                 <select
                   value={mCategory}
                   onChange={(e) => setMCategory(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-xs"
+                  className="w-full px-3 py-2 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-xs"
                 >
                   <option value="">{lang === 'ar' ? 'عام' : 'General'}</option>
                   {mealCategories.map((c) => (
@@ -1556,7 +1556,7 @@ export const ProviderPortal: React.FC = () => {
                   max={10000}
                   value={mPrice || ''}
                   onChange={(e) => setMPrice(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm tabular-nums"
+                  className="w-full px-3 py-2 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm tabular-nums"
                 />
               </div>
               <div>
@@ -1569,7 +1569,7 @@ export const ProviderPortal: React.FC = () => {
                   max={300}
                   value={mPrep}
                   onChange={(e) => setMPrep(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm tabular-nums"
+                  className="w-full px-3 py-2 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm tabular-nums"
                 />
               </div>
             </div>
@@ -1585,7 +1585,7 @@ export const ProviderPortal: React.FC = () => {
                   value={mPortion}
                   onChange={(e) => setMPortion(e.target.value)}
                   placeholder={lang === 'ar' ? 'مثال: وجبة فردية 400 جم' : 'e.g. Single serving 400g'}
-                  className="w-full px-3 py-2 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+                  className="w-full px-3 py-2 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
                 />
               </div>
               <div>
@@ -1597,7 +1597,7 @@ export const ProviderPortal: React.FC = () => {
                   maxLength={500}
                   value={mIngredientsText}
                   onChange={(e) => setMIngredientsText(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+                  className="w-full px-3 py-2 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
                 />
               </div>
             </div>
@@ -1611,7 +1611,7 @@ export const ProviderPortal: React.FC = () => {
                 maxLength={1000}
                 value={mDesc}
                 onChange={(e) => setMDesc(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
+                className="w-full px-3 py-2 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm"
               />
             </div>
 
@@ -1631,7 +1631,7 @@ export const ProviderPortal: React.FC = () => {
                     value={nut.val}
                     onChange={(e) => nut.set(e.target.value)}
                     placeholder="—"
-                    className="w-full px-2 py-1.5 rounded-lg bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-xs tabular-nums"
+                    className="w-full px-2 py-1.5 min-h-[44px] rounded-lg bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-xs tabular-nums"
                   />
                 </div>
               ))}
@@ -1793,7 +1793,7 @@ export const ProviderPortal: React.FC = () => {
               ? 'سبب الرفض (اختياري، مثال: نفدت المكونات اليوم)'
               : 'Reason (optional, e.g. Ingredients sold out)'
           }
-          className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/20 text-xs text-[#13221C]"
+          className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/20 text-xs text-[#13221C]"
         />
       </ConfirmDialog>
 

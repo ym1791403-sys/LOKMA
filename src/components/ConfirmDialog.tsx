@@ -78,7 +78,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             disabled={busy}
             onClick={onCancel}
             aria-label={lang === 'ar' ? 'إغلاق' : 'Close'}
-            className="min-w-[34px] min-h-[34px] rounded-xl text-[#4E6359] hover:bg-[#FFF7E6] flex items-center justify-center cursor-pointer disabled:opacity-50"
+            className="min-w-[44px] min-h-[44px] rounded-xl text-[#4E6359] hover:bg-[#FFF7E6] flex items-center justify-center cursor-pointer disabled:opacity-50"
           >
             <X className="w-4 h-4" />
           </button>
@@ -93,7 +93,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             type="button"
             disabled={busy}
             onClick={onConfirm}
-            className={`flex-1 min-h-[42px] px-4 rounded-xl text-xs font-extrabold text-white transition-colors cursor-pointer disabled:opacity-60 ${
+            className={`flex-1 min-h-[44px] px-4 rounded-xl text-xs font-extrabold text-white transition-colors cursor-pointer disabled:opacity-60 ${
               tone === 'danger'
                 ? 'bg-[#9E3F24] hover:bg-[#7F311B]'
                 : 'bg-[#0B3D2E] hover:bg-[#072B20]'
@@ -109,7 +109,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             type="button"
             disabled={busy}
             onClick={onCancel}
-            className="flex-1 min-h-[42px] px-4 rounded-xl border border-[#0B3D2E]/20 text-xs font-bold text-[#13221C] hover:bg-[#FFF7E6] cursor-pointer disabled:opacity-50"
+            className="flex-1 min-h-[44px] px-4 rounded-xl border border-[#0B3D2E]/20 text-xs font-bold text-[#13221C] hover:bg-[#FFF7E6] cursor-pointer disabled:opacity-50"
           >
             {defaultCancel}
           </button>

@@ -172,7 +172,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
             type="button"
             disabled={!hasAnyData}
             onClick={() => exportLokmaBoxResearchExcel(leads, surveys, lang)}
-            className="inline-flex items-center gap-1.5 px-4 min-h-[42px] rounded-xl bg-[#0B3D2E] hover:bg-[#072B20] disabled:opacity-45 text-[#FFF7E6] text-xs font-extrabold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-xl bg-[#0B3D2E] hover:bg-[#072B20] disabled:opacity-45 text-[#FFF7E6] text-xs font-extrabold transition-colors cursor-pointer"
           >
             <FileSpreadsheet className="w-4 h-4 text-[#A7C957]" />
             <span>{lang === 'ar' ? 'تصدير Excel' : 'Export Excel'}</span>
@@ -182,7 +182,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
             type="button"
             disabled={leads.length === 0}
             onClick={() => exportLokmaBoxLeadsCsv(leads, lang)}
-            className="inline-flex items-center gap-1.5 px-3.5 min-h-[42px] rounded-xl bg-[#FFF7E6] border border-[#0B3D2E]/18 hover:border-[#F7931E] disabled:opacity-45 text-[#0B3D2E] text-xs font-bold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-xl bg-[#FFF7E6] border border-[#0B3D2E]/18 hover:border-[#F7931E] disabled:opacity-45 text-[#0B3D2E] text-xs font-bold transition-colors cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>{lang === 'ar' ? 'CSV المهتمين' : 'Leads CSV'}</span>
@@ -192,7 +192,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
             type="button"
             disabled={surveys.length === 0}
             onClick={() => exportLokmaBoxSurveysCsv(surveys, lang)}
-            className="inline-flex items-center gap-1.5 px-3.5 min-h-[42px] rounded-xl bg-[#FFF7E6] border border-[#0B3D2E]/18 hover:border-[#F7931E] disabled:opacity-45 text-[#0B3D2E] text-xs font-bold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-xl bg-[#FFF7E6] border border-[#0B3D2E]/18 hover:border-[#F7931E] disabled:opacity-45 text-[#0B3D2E] text-xs font-bold transition-colors cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>{lang === 'ar' ? 'CSV الاستبيان' : 'Surveys CSV'}</span>
@@ -202,7 +202,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
             <button
               type="button"
               onClick={onRetry}
-              className="inline-flex items-center gap-1.5 px-3.5 min-h-[42px] rounded-xl border border-[#0B3D2E]/20 bg-white text-[#0B3D2E] text-xs font-bold hover:bg-[#FFF7E6] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 bg-white text-[#0B3D2E] text-xs font-bold hover:bg-[#FFF7E6] transition-colors cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>{lang === 'ar' ? 'تحديث' : 'Refresh'}</span>
@@ -222,7 +222,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
             <button
               type="button"
               onClick={onRetry}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>{lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}</span>
@@ -371,7 +371,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setSubTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-4 min-h-[42px] rounded-xl text-xs font-extrabold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 min-h-[44px] rounded-xl text-xs font-extrabold transition-colors cursor-pointer ${
                 active
                   ? 'bg-[#0B3D2E] text-white'
                   : 'bg-white border border-[#0B3D2E]/15 text-[#0B3D2E] hover:bg-[#FFF7E6]'
@@ -524,7 +524,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
                     {analytics.foodProblemsDistribution.map((item, idx) => (
                       <div key={item.key} className="space-y-1">
                         <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#13221C]">
-                          <span className="truncate">{item.label}</span>
+                          <span className="truncate min-w-0">{item.label}</span>
                           <span className="tabular-nums text-[#0B3D2E] shrink-0">
                             {item.count} ({item.pct}%)
                           </span>
@@ -566,7 +566,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
                     {analytics.mealTypesDistribution.map((item, idx) => (
                       <div key={item.key} className="space-y-1">
                         <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#13221C]">
-                          <span className="truncate">{item.label}</span>
+                          <span className="truncate min-w-0">{item.label}</span>
                           <span className="tabular-nums text-[#0B3D2E] shrink-0">
                             {item.count} ({item.pct}%)
                           </span>
@@ -683,7 +683,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
                       </div>
                       {analytics.timingDistribution.map((item) => (
                         <div key={item.key} className="flex justify-between gap-1 text-[11px]">
-                          <span className="text-[#4E6359] truncate">{item.label}</span>
+                          <span className="text-[#4E6359] truncate min-w-0">{item.label}</span>
                           <span className="font-extrabold text-[#0B3D2E] tabular-nums shrink-0">
                             {item.count}
                           </span>
@@ -697,7 +697,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
                       </div>
                       {analytics.prepTimeDistribution.map((item) => (
                         <div key={item.key} className="flex justify-between gap-1 text-[11px]">
-                          <span className="text-[#4E6359] truncate">{item.label}</span>
+                          <span className="text-[#4E6359] truncate min-w-0">{item.label}</span>
                           <span className="font-extrabold text-[#0B3D2E] tabular-nums shrink-0">
                             {item.count}
                           </span>
@@ -711,7 +711,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
                       </div>
                       {analytics.frequencyDistribution.map((item) => (
                         <div key={item.key} className="flex justify-between gap-1 text-[11px]">
-                          <span className="text-[#4E6359] truncate">{item.label}</span>
+                          <span className="text-[#4E6359] truncate min-w-0">{item.label}</span>
                           <span className="font-extrabold text-[#0B3D2E] tabular-nums shrink-0">
                             {item.count}
                           </span>
@@ -750,7 +750,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
                     ? 'بحث بالاسم، الهاتف، الجامعة أو السكن...'
                     : 'Search name, phone, university, area...'
                 }
-                className={`w-full py-2.5 min-h-[42px] rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs text-[#13221C] focus:outline-none focus:border-[#F7931E] ${
+                className={`w-full py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs text-[#13221C] focus:outline-none focus:border-[#F7931E] ${
                   lang === 'ar' ? 'pr-10 pl-3.5' : 'pl-10 pr-3.5'
                 }`}
               />
@@ -762,7 +762,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
                 setLeadUniFilter(e.target.value);
                 setLeadPage(1);
               }}
-              className="px-3.5 py-2.5 min-h-[42px] rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs font-bold text-[#0B3D2E]"
+              className="px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs font-bold text-[#0B3D2E]"
             >
               <option value="all">{lang === 'ar' ? 'كل الجامعات' : 'All Universities'}</option>
               {uniqueUniversities.map((uni) => (
@@ -861,7 +861,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
                       type="button"
                       disabled={leadPage <= 1}
                       onClick={() => setLeadPage((p) => Math.max(1, p - 1))}
-                      className="px-3 py-1.5 rounded-lg border border-[#0B3D2E]/15 disabled:opacity-40 cursor-pointer"
+                      className="px-3 py-1.5 min-h-[44px] rounded-lg border border-[#0B3D2E]/15 disabled:opacity-40 cursor-pointer"
                     >
                       {lang === 'ar' ? 'السابق' : 'Prev'}
                     </button>
@@ -869,7 +869,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
                       type="button"
                       disabled={leadPage >= totalLeadPages}
                       onClick={() => setLeadPage((p) => Math.min(totalLeadPages, p + 1))}
-                      className="px-3 py-1.5 rounded-lg border border-[#0B3D2E]/15 disabled:opacity-40 cursor-pointer"
+                      className="px-3 py-1.5 min-h-[44px] rounded-lg border border-[#0B3D2E]/15 disabled:opacity-40 cursor-pointer"
                     >
                       {lang === 'ar' ? 'التالي' : 'Next'}
                     </button>
@@ -905,7 +905,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
                     ? 'بحث في المقترحات أو المشكلة أو الجامعة...'
                     : 'Search suggestions, problem, university...'
                 }
-                className={`w-full py-2.5 min-h-[42px] rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs text-[#13221C] focus:outline-none focus:border-[#F7931E] ${
+                className={`w-full py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs text-[#13221C] focus:outline-none focus:border-[#F7931E] ${
                   lang === 'ar' ? 'pr-10 pl-3.5' : 'pl-10 pr-3.5'
                 }`}
               />
@@ -918,7 +918,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
                   setSurveyWillingFilter(e.target.value as 'all' | LokmaBoxWillingnessToBuy);
                   setSurveyPage(1);
                 }}
-                className="px-3 py-2 min-h-[42px] rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs font-bold text-[#0B3D2E]"
+                className="px-3 py-2 min-h-[44px] rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs font-bold text-[#0B3D2E]"
               >
                 <option value="all">{lang === 'ar' ? 'كل نيات الشراء' : 'All Purchase Intent'}</option>
                 {WILLINGNESS_OPTIONS.map((o) => (
@@ -934,7 +934,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
                   setSurveyBudgetFilter(e.target.value as 'all' | LokmaBoxBudgetTier);
                   setSurveyPage(1);
                 }}
-                className="px-3 py-2 min-h-[42px] rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs font-bold text-[#0B3D2E]"
+                className="px-3 py-2 min-h-[44px] rounded-xl bg-[#FFF7E6]/70 border border-[#0B3D2E]/15 text-xs font-bold text-[#0B3D2E]"
               >
                 <option value="all">{lang === 'ar' ? 'كل الميزانيات' : 'All Budget Tiers'}</option>
                 {BUDGET_TIER_OPTIONS.map((o) => (
@@ -1065,7 +1065,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
                       type="button"
                       disabled={surveyPage <= 1}
                       onClick={() => setSurveyPage((p) => Math.max(1, p - 1))}
-                      className="px-3 py-1.5 rounded-lg border border-[#0B3D2E]/15 disabled:opacity-40 cursor-pointer"
+                      className="px-3 py-1.5 min-h-[44px] rounded-lg border border-[#0B3D2E]/15 disabled:opacity-40 cursor-pointer"
                     >
                       {lang === 'ar' ? 'السابق' : 'Prev'}
                     </button>
@@ -1073,7 +1073,7 @@ export const AdminLokmaBoxView: React.FC<AdminLokmaBoxViewProps> = ({
                       type="button"
                       disabled={surveyPage >= totalSurveyPages}
                       onClick={() => setSurveyPage((p) => Math.min(totalSurveyPages, p + 1))}
-                      className="px-3 py-1.5 rounded-lg border border-[#0B3D2E]/15 disabled:opacity-40 cursor-pointer"
+                      className="px-3 py-1.5 min-h-[44px] rounded-lg border border-[#0B3D2E]/15 disabled:opacity-40 cursor-pointer"
                     >
                       {lang === 'ar' ? 'التالي' : 'Next'}
                     </button>

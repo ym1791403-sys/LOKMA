@@ -174,6 +174,7 @@ const MainShell: React.FC = () => {
   const [studentLaunchMealId, setStudentLaunchMealId] = useState<string | null>(null);
   const [studentLaunchCategoryId, setStudentLaunchCategoryId] = useState<string | null>(null);
   const [studentLaunchMaxPrice, setStudentLaunchMaxPrice] = useState<number | null>(null);
+  const [studentLaunchSearchQuery, setStudentLaunchSearchQuery] = useState<string | null>(null);
   const [studentTabSignal, setStudentTabSignal] = useState(0);
   const [adminRoute, setAdminRoute] = useState<ResolvedAdminRoute>({
     section: 'dashboard',
@@ -196,6 +197,7 @@ const MainShell: React.FC = () => {
       setStudentLaunchMealId(null);
       setStudentLaunchCategoryId(null);
       setStudentLaunchMaxPrice(null);
+      setStudentLaunchSearchQuery(null);
       setStudentTabSignal((n) => n + 1);
     } else if (resolved.view === 'admin') {
       setAdminRoute(resolved.adminRoute);
@@ -223,6 +225,7 @@ const MainShell: React.FC = () => {
     setStudentLaunchMealId(opts.mealId ?? null);
     setStudentLaunchCategoryId(opts.categoryId ?? null);
     setStudentLaunchMaxPrice(opts.maxPrice ?? null);
+    setStudentLaunchSearchQuery(opts.searchQuery ?? null);
     setStudentTabSignal((n) => n + 1);
     const url = opts.tab === 'discover' ? '/student' : `/student?tab=${opts.tab}`;
     window.history.pushState({}, '', url);
@@ -236,8 +239,12 @@ const MainShell: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF8EC] text-[#29332E]">
-      <Navbar onOpenCart={handleOpenCart} />
+    <div
+      className={`min-h-screen flex flex-col ${
+        view === 'landing' ? 'bg-[#0B1210] text-white' : 'bg-[#FFF8EC] text-[#29332E]'
+      }`}
+    >
+      <Navbar onOpenCart={handleOpenCart} dark={view === 'landing'} />
 
       {supabaseConfigError && (
         <div className="bg-[#E97858]/15 border-b border-[#E97858]/30 px-4 py-3 text-xs font-bold text-[#9E3F24]">
@@ -267,6 +274,7 @@ const MainShell: React.FC = () => {
             launchMealId={studentLaunchMealId}
             launchCategoryId={studentLaunchCategoryId}
             launchMaxPrice={studentLaunchMaxPrice}
+            launchSearchQuery={studentLaunchSearchQuery}
           />
         )}
         {view === 'provider' && <ProviderPortal />}
@@ -309,11 +317,21 @@ const MainShell: React.FC = () => {
         </Suspense>
       </main>
 
-      <footer className="border-t border-[#245B45]/12 bg-white/75 mt-14">
+      <footer
+        className={`border-t mt-14 ${
+          view === 'landing'
+            ? 'border-white/10 bg-[#0B1210]'
+            : 'border-[#245B45]/12 bg-white/75'
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <LokmaLogo variant="primary" size="sm" />
-            <p className="text-xs sm:text-sm text-[#5C6861]">
+            <LokmaLogo variant="primary" size="sm" inverted={view === 'landing'} />
+            <p
+              className={`text-xs sm:text-sm ${
+                view === 'landing' ? 'text-[#A8B8AF]' : 'text-[#5C6861]'
+              }`}
+            >
               {lang === 'ar'
                 ? 'طعم البيت.. على قد جيبك — رفيق الطالب الجامعي للأكل البيتي والميزانية في الفيوم، مصر'
                 : 'A Taste of Home, Within Your Budget. — Student FoodTech Companion in Fayoum, Egypt'}
@@ -321,7 +339,9 @@ const MainShell: React.FC = () => {
           </div>
           <nav
             aria-label={lang === 'ar' ? 'روابط التذييل' : 'Footer Navigation'}
-            className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm font-bold text-[#245B45]"
+            className={`flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm font-bold ${
+              view === 'landing' ? 'text-white' : 'text-[#245B45]'
+            }`}
           >
             <button
               type="button"

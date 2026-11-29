@@ -384,7 +384,7 @@ export const AuthView: React.FC = () => {
               type="button"
               disabled={signingIn}
               onClick={() => resendVerificationEmail()}
-              className="w-full py-2.5 rounded-2xl border border-[#0B3D2E]/20 text-xs font-bold text-[#0B3D2E] hover:bg-[#FFF7E6] cursor-pointer"
+              className="w-full py-2.5 min-h-[44px] rounded-2xl border border-[#0B3D2E]/20 text-xs font-bold text-[#0B3D2E] hover:bg-[#FFF7E6] cursor-pointer"
             >
               {isAr ? 'إعادة إرسال رابط التفعيل' : 'Resend Verification Email'}
             </button>
@@ -392,7 +392,7 @@ export const AuthView: React.FC = () => {
             <button
               type="button"
               onClick={() => signOutUser()}
-              className="w-full py-2 text-xs font-semibold text-[#4E6359] hover:underline cursor-pointer"
+              className="w-full py-2 min-h-[44px] text-xs font-semibold text-[#4E6359] hover:underline cursor-pointer"
             >
               {isAr ? 'استخدام حساب آخر' : 'Use a different account'}
             </button>
@@ -476,7 +476,7 @@ export const AuthView: React.FC = () => {
           <button
             type="button"
             onClick={() => navigateAfterAuth(undefined, true)}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B3D2E] hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-bold text-[#0B3D2E] hover:underline cursor-pointer"
           >
             <BackIcon className="w-3.5 h-3.5" />
             <span>{isAr ? 'رجوع' : 'Back'}</span>
@@ -488,7 +488,7 @@ export const AuthView: React.FC = () => {
           <button
             type="button"
             onClick={() => handleModeSwitch('login')}
-            className={`py-2.5 min-h-[42px] rounded-xl text-xs sm:text-sm font-extrabold transition-colors cursor-pointer ${
+            className={`py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-extrabold transition-colors cursor-pointer ${
               mode === 'login' ? 'bg-[#0B3D2E] text-white shadow-xs' : 'text-[#4E6359]'
             }`}
           >
@@ -497,7 +497,7 @@ export const AuthView: React.FC = () => {
           <button
             type="button"
             onClick={() => handleModeSwitch('register')}
-            className={`py-2.5 min-h-[42px] rounded-xl text-xs sm:text-sm font-extrabold transition-colors cursor-pointer ${
+            className={`py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-extrabold transition-colors cursor-pointer ${
               mode === 'register' ? 'bg-[#0B3D2E] text-white shadow-xs' : 'text-[#4E6359]'
             }`}
           >
@@ -558,7 +558,7 @@ export const AuthView: React.FC = () => {
             <button
               type="button"
               onClick={() => handleChannelSwitch('email')}
-              className={`py-2.5 px-3 min-h-[40px] rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+              className={`py-2.5 px-3 min-h-[44px] rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                 channel === 'email'
                   ? 'bg-white text-[#0B3D2E] border border-[#0B3D2E]/20 shadow-xs'
                   : 'text-[#4E6359] hover:text-[#0B3D2E]'
@@ -570,7 +570,7 @@ export const AuthView: React.FC = () => {
             <button
               type="button"
               onClick={() => handleChannelSwitch('phone')}
-              className={`py-2.5 px-3 min-h-[40px] rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+              className={`py-2.5 px-3 min-h-[44px] rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                 channel === 'phone'
                   ? 'bg-white text-[#0B3D2E] border border-[#0B3D2E]/20 shadow-xs'
                   : 'text-[#4E6359] hover:text-[#0B3D2E]'
@@ -693,13 +693,13 @@ export const AuthView: React.FC = () => {
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
                         placeholder="••••••••"
-                        className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-white border border-[#0B3D2E]/20 text-sm pe-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3D2E]/40"
+                        className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-white border border-[#0B3D2E]/20 text-sm pe-14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3D2E]/40"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((p) => !p)}
                         aria-label={isAr ? 'إظهار أو إخفاء كلمة المرور' : 'Toggle password visibility'}
-                        className="absolute inset-y-0 end-2 flex items-center px-2 text-[#4E6359] hover:text-[#0B3D2E] cursor-pointer"
+                        className="absolute inset-y-0 end-1.5 flex items-center justify-center min-w-[44px] text-[#4E6359] hover:text-[#0B3D2E] cursor-pointer"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -746,7 +746,7 @@ export const AuthView: React.FC = () => {
                     setOtpCode('');
                     clearAuthNotice();
                   }}
-                  className="px-4 py-2.5 rounded-2xl border border-[#0B3D2E]/20 text-xs font-bold text-[#0B3D2E] hover:bg-white cursor-pointer"
+                  className="px-4 py-2.5 min-h-[44px] rounded-2xl border border-[#0B3D2E]/20 text-xs font-bold text-[#0B3D2E] hover:bg-white cursor-pointer"
                 >
                   {isAr ? 'تعديل الرقم' : 'Change Number'}
                 </button>
@@ -874,13 +874,13 @@ export const AuthView: React.FC = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full ps-10 pe-11 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3D2E]/40"
+                      className="w-full ps-10 pe-14 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3D2E]/40"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((p) => !p)}
                       aria-label={isAr ? 'إظهار أو إخفاء كلمة المرور' : 'Toggle password visibility'}
-                      className="absolute inset-y-0 end-2 flex items-center px-2 text-[#4E6359] hover:text-[#0B3D2E] cursor-pointer"
+                      className="absolute inset-y-0 end-1.5 flex items-center justify-center min-w-[44px] text-[#4E6359] hover:text-[#0B3D2E] cursor-pointer"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -933,7 +933,7 @@ export const AuthView: React.FC = () => {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full ps-10 pe-11 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3D2E]/40"
+                      className="w-full ps-10 pe-14 py-2.5 min-h-[44px] rounded-xl bg-[#FFF7E6]/60 border border-[#0B3D2E]/20 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3D2E]/40"
                     />
                     <button
                       type="button"
@@ -941,7 +941,7 @@ export const AuthView: React.FC = () => {
                       aria-label={
                         isAr ? 'إظهار أو إخفاء تأكيد كلمة المرور' : 'Toggle confirm password visibility'
                       }
-                      className="absolute inset-y-0 end-2 flex items-center px-2 text-[#4E6359] hover:text-[#0B3D2E] cursor-pointer"
+                      className="absolute inset-y-0 end-1.5 flex items-center justify-center min-w-[44px] text-[#4E6359] hover:text-[#0B3D2E] cursor-pointer"
                     >
                       {showConfirmPassword ? (
                         <EyeOff className="w-4 h-4" />
@@ -1054,7 +1054,7 @@ export const AuthView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleModeSwitch('login')}
-                  className="w-full min-h-[38px] text-xs font-bold text-[#0B3D2E] hover:underline cursor-pointer"
+                  className="w-full min-h-[44px] text-xs font-bold text-[#0B3D2E] hover:underline cursor-pointer"
                 >
                   {isAr ? 'العودة لتسجيل الدخول' : 'Back to Sign In'}
                 </button>
@@ -1189,7 +1189,7 @@ export const AuthView: React.FC = () => {
                   setAcceptedTerms(true);
                   setTermsModalOpen(false);
                 }}
-                className="px-5 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
+                className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
               >
                 {isAr ? 'موافق وإغلاق' : 'Accept & Close'}
               </button>

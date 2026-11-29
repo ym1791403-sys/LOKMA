@@ -946,7 +946,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
               type="button"
               disabled={savingForm}
               onClick={() => void executeMealSave(lastSubmitAction)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#B43C25] text-white text-[11px] font-bold hover:bg-[#8E2D1A] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-lg bg-[#B43C25] text-white text-[11px] font-bold hover:bg-[#8E2D1A] cursor-pointer"
             >
               <RefreshCw className="w-3 h-3" />
               <span>{lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}</span>
@@ -983,7 +983,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
               </div>
 
               <div className="flex flex-wrap gap-2">
-                <label className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] transition-colors cursor-pointer">
+                <label className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] transition-colors cursor-pointer">
                   {uploadingImage ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
@@ -1018,7 +1018,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                       setFImageUrl('');
                       setFImageUrlInput('');
                     }}
-                    className="px-3.5 py-2.5 min-h-[42px] rounded-xl border border-[#B43C25]/30 text-[#B43C25] text-xs font-bold hover:bg-[#B43C25]/10 cursor-pointer"
+                    className="px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#B43C25]/30 text-[#B43C25] text-xs font-bold hover:bg-[#B43C25]/10 cursor-pointer"
                   >
                     {lang === 'ar' ? 'إزالة الصورة' : 'Remove'}
                   </button>
@@ -1047,7 +1047,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                   <button
                     type="button"
                     onClick={handleApplyExternalImageUrl}
-                    className="px-3 py-2 rounded-xl bg-[#FBF0D9] text-[#0B3D2E] text-xs font-bold hover:bg-[#F7931E]/25 cursor-pointer"
+                    className="px-3 py-2 min-h-[44px] rounded-xl bg-[#FBF0D9] text-[#0B3D2E] text-xs font-bold hover:bg-[#F7931E]/25 cursor-pointer"
                   >
                     {lang === 'ar' ? 'تطبيق' : 'Apply'}
                   </button>
@@ -1077,7 +1077,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                     value={fNameAr}
                     onChange={(e) => setFNameAr(e.target.value)}
                     placeholder={lang === 'ar' ? 'مثال: صينية مكرونة بشاميل بيتي' : 'e.g. Baked Pasta'}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3D2E]/20 bg-white text-sm text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 bg-white text-sm text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
                   />
                   {formErrors.name && (
                     <p className="text-[11px] font-bold text-[#B43C25] mt-1">{formErrors.name}</p>
@@ -1094,7 +1094,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                     onChange={(e) => setFNameEn(e.target.value)}
                     dir="ltr"
                     placeholder="Homemade Bechamel Pasta"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3D2E]/20 bg-white text-sm text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 bg-white text-sm text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
                   />
                 </div>
               </div>
@@ -1112,7 +1112,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                       ? 'اشرح مكونات الطبق وطريقة التحضير وحجم الوجبة...'
                       : 'Describe the dish, ingredients, and portion...'
                   }
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3D2E]/20 bg-white text-sm text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 bg-white text-sm text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
                 />
                 {formErrors.description && (
                   <p className="text-[11px] font-bold text-[#B43C25] mt-1">
@@ -1144,7 +1144,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                   <select
                     value={fCategoryId}
                     onChange={(e) => setFCategoryId(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3D2E]/20 bg-white text-sm font-bold text-[#13221C]"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 bg-white text-sm font-bold text-[#13221C]"
                   >
                     <option value="">
                       {lang === 'ar' ? 'اختر التصنيف...' : 'Select category...'}
@@ -1194,7 +1194,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                           }
                           setCreatingCat(false);
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-[#0B3D2E] text-white text-[11px] font-bold disabled:opacity-50 cursor-pointer"
+                        className="px-3 py-1.5 min-h-[44px] rounded-lg bg-[#0B3D2E] text-white text-[11px] font-bold disabled:opacity-50 cursor-pointer"
                       >
                         {lang === 'ar' ? 'حفظ التصنيف' : 'Save Category'}
                       </button>
@@ -1214,7 +1214,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                   <select
                     value={fProviderId}
                     onChange={(e) => setFProviderId(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3D2E]/20 bg-white text-sm font-bold text-[#13221C]"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 bg-white text-sm font-bold text-[#13221C]"
                   >
                     <option value="">
                       {lang === 'ar' ? 'اختر مقدم الطعام...' : 'Select provider...'}
@@ -1261,7 +1261,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                     value={fPrice}
                     onChange={(e) => setFPrice(e.target.value)}
                     placeholder="75"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3D2E]/20 bg-white text-sm font-bold text-[#13221C] tabular-nums"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 bg-white text-sm font-bold text-[#13221C] tabular-nums"
                   />
                   {formErrors.price && (
                     <p className="text-[11px] font-bold text-[#B43C25] mt-1">{formErrors.price}</p>
@@ -1277,7 +1277,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                     value={fPortion}
                     onChange={(e) => setFPortion(e.target.value)}
                     placeholder={lang === 'ar' ? 'وجبة فردية مشبعة' : 'Single serving'}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3D2E]/20 bg-white text-sm text-[#13221C]"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 bg-white text-sm text-[#13221C]"
                   />
                 </div>
 
@@ -1291,7 +1291,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                     max="300"
                     value={fPrepTime}
                     onChange={(e) => setFPrepTime(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3D2E]/20 bg-white text-sm font-bold text-[#13221C] tabular-nums"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 bg-white text-sm font-bold text-[#13221C] tabular-nums"
                   />
                   {formErrors.prep && (
                     <p className="text-[11px] font-bold text-[#B43C25] mt-1">{formErrors.prep}</p>
@@ -1348,7 +1348,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                   value={fIngredients}
                   onChange={(e) => setFIngredients(e.target.value)}
                   placeholder={lang === 'ar' ? 'أرز بسمتي، صدور دجاج، توابل منزلية...' : 'Rice, chicken...'}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B3D2E]/20 bg-white text-sm text-[#13221C]"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 bg-white text-sm text-[#13221C]"
                 />
               </div>
 
@@ -1371,7 +1371,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                                   active ? prev.filter((id) => id !== alg.id) : [...prev, alg.id]
                                 )
                               }
-                              className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${
+                              className={`px-2.5 py-1.5 min-h-[44px] rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${
                                 active
                                   ? 'bg-[#F7931E] text-[#13221C] border-[#F7931E]'
                                   : 'bg-[#FFF7E6] text-[#4E6359] border-[#0B3D2E]/15'
@@ -1402,7 +1402,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                                   active ? prev.filter((id) => id !== pref.id) : [...prev, pref.id]
                                 )
                               }
-                              className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${
+                              className={`px-2.5 py-1.5 min-h-[44px] rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${
                                 active
                                   ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
                                   : 'bg-[#FFF7E6] text-[#4E6359] border-[#0B3D2E]/15'
@@ -1576,7 +1576,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                 placeholder={
                   lang === 'ar' ? 'ابحث باسم الوجبة أو الوصف...' : 'Search by meal name...'
                 }
-                className="w-full ps-10 pe-3.5 py-2.5 rounded-xl border border-[#0B3D2E]/18 bg-[#FFF7E6]/35 text-xs font-semibold text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
+                className="w-full ps-10 pe-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/18 bg-[#FFF7E6]/35 text-xs font-semibold text-[#13221C] focus:outline-none focus:border-[#0B3D2E]"
               />
             </div>
 
@@ -1655,7 +1655,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FBF0D9] text-[#0B3D2E] text-[11px] font-bold hover:bg-[#F7931E]/25 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-xl bg-[#FBF0D9] text-[#0B3D2E] text-[11px] font-bold hover:bg-[#F7931E]/25 transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{lang === 'ar' ? 'إعادة ضبط الفلاتر' : 'Reset Filters'}</span>
@@ -1724,7 +1724,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[40px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{lang === 'ar' ? 'إعادة ضبط الفلاتر' : 'Reset Filters'}</span>
@@ -1855,7 +1855,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                                   ? 'نشر'
                                   : 'Publish'
                               }
-                              className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                              className={`px-2.5 py-1.5 min-h-[44px] rounded-lg border text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
                                 meal.is_available
                                   ? 'border-[#13221C]/15 text-[#4E6359] hover:bg-[#13221C]/5'
                                   : 'border-[#0B3D2E]/25 bg-[#A7C957]/25 text-[#0B3D2E] hover:bg-[#A7C957]/40'
@@ -1924,7 +1924,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-sm font-extrabold text-[#13221C] truncate">
+                        <h3 className="text-sm font-extrabold text-[#13221C] truncate min-w-0">
                           {lang === 'ar' ? meal.name_ar || meal.name : meal.name}
                         </h3>
                         <span
@@ -1964,7 +1964,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                     <button
                       type="button"
                       onClick={() => setDetailMeal(meal)}
-                      className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFF7E6] text-[#0B3D2E] text-xs font-bold cursor-pointer"
+                      className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFF7E6] text-[#0B3D2E] text-xs font-bold cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       <span>{lang === 'ar' ? 'التفاصيل' : 'Details'}</span>
@@ -1972,7 +1972,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigateEdit(meal.id)}
-                      className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B3D2E]/8 text-[#0B3D2E] text-xs font-bold cursor-pointer"
+                      className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B3D2E]/8 text-[#0B3D2E] text-xs font-bold cursor-pointer"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>{lang === 'ar' ? 'تعديل' : 'Edit'}</span>
@@ -1981,7 +1981,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                       type="button"
                       disabled={togglingId === meal.id}
                       onClick={() => handleToggleVisibility(meal)}
-                      className="min-h-[40px] px-3 py-2 rounded-xl border border-[#0B3D2E]/18 text-xs font-bold text-[#13221C] cursor-pointer"
+                      className="min-h-[44px] px-3 py-2 rounded-xl border border-[#0B3D2E]/18 text-xs font-bold text-[#13221C] cursor-pointer"
                     >
                       {meal.is_available
                         ? lang === 'ar'
@@ -1998,7 +1998,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                         setDeleteTarget(meal);
                       }}
                       aria-label={lang === 'ar' ? 'حذف' : 'Delete'}
-                      className="min-h-[40px] px-3 py-2 rounded-xl border border-[#B43C25]/25 text-[#B43C25] text-xs font-bold cursor-pointer"
+                      className="min-h-[44px] px-3 py-2 rounded-xl border border-[#B43C25]/25 text-[#B43C25] text-xs font-bold cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -2021,7 +2021,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                   type="button"
                   disabled={safePage <= 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="px-3 py-1.5 rounded-lg border border-[#0B3D2E]/15 font-bold text-[#0B3D2E] disabled:opacity-40 cursor-pointer"
+                  className="px-3 py-1.5 min-h-[44px] rounded-lg border border-[#0B3D2E]/15 font-bold text-[#0B3D2E] disabled:opacity-40 cursor-pointer"
                 >
                   {lang === 'ar' ? 'السابق' : 'Previous'}
                 </button>
@@ -2029,7 +2029,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                   type="button"
                   disabled={safePage >= totalPages}
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-3 py-1.5 rounded-lg border border-[#0B3D2E]/15 font-bold text-[#0B3D2E] disabled:opacity-40 cursor-pointer"
+                  className="px-3 py-1.5 min-h-[44px] rounded-lg border border-[#0B3D2E]/15 font-bold text-[#0B3D2E] disabled:opacity-40 cursor-pointer"
                 >
                   {lang === 'ar' ? 'التالي' : 'Next'}
                 </button>
@@ -2058,7 +2058,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                 type="button"
                 onClick={() => setDetailMeal(null)}
                 aria-label={lang === 'ar' ? 'إغلاق' : 'Close'}
-                className="absolute top-3 end-3 w-9 h-9 rounded-full bg-white/95 text-[#13221C] flex items-center justify-center shadow-sm hover:bg-white cursor-pointer"
+                className="absolute top-3 end-3 w-11 h-11 rounded-full bg-white/95 text-[#13221C] flex items-center justify-center shadow-sm hover:bg-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2161,7 +2161,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                     setDetailMeal(null);
                     await handleToggleVisibility(target);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#0B3D2E]/20 text-xs font-bold text-[#0B3D2E] hover:bg-[#FFF7E6] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 text-xs font-bold text-[#0B3D2E] hover:bg-[#FFF7E6] cursor-pointer"
                 >
                   {detailMeal.is_available ? (
                     <>
@@ -2182,7 +2182,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                     setDetailMeal(null);
                     onNavigateEdit(id);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#072B20] cursor-pointer"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                   <span>{lang === 'ar' ? 'تعديل الوجبة' : 'Edit Meal'}</span>
@@ -2190,7 +2190,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                 <button
                   type="button"
                   onClick={() => setDetailMeal(null)}
-                  className="px-4 py-2.5 rounded-xl border border-[#0B3D2E]/20 text-xs font-bold text-[#13221C] cursor-pointer"
+                  className="px-4 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 text-xs font-bold text-[#13221C] cursor-pointer"
                 >
                   {lang === 'ar' ? 'إغلاق' : 'Close'}
                 </button>
@@ -2241,7 +2241,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                       setDeleteTarget(null);
                       await handleToggleVisibility(target);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B3D2E] text-white text-[11px] font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-lg bg-[#0B3D2E] text-white text-[11px] font-bold cursor-pointer"
                   >
                     <EyeOff className="w-3.5 h-3.5" />
                     <span>{lang === 'ar' ? 'إخفاء الوجبة بدلاً من الحذف' : 'Hide Meal Instead'}</span>
@@ -2261,7 +2261,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                 type="button"
                 disabled={deleting}
                 onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2.5 min-h-[42px] rounded-xl border border-[#0B3D2E]/20 text-xs font-bold text-[#13221C] hover:bg-[#FFF7E6] cursor-pointer"
+                className="px-4 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 text-xs font-bold text-[#13221C] hover:bg-[#FFF7E6] cursor-pointer"
               >
                 {lang === 'ar' ? 'تراجع' : 'Cancel'}
               </button>
@@ -2269,7 +2269,7 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
                 type="button"
                 disabled={deleting || (deleteTargetStats?.activeOrders ?? 0) > 0}
                 onClick={handleConfirmDelete}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 min-h-[42px] rounded-xl bg-[#B43C25] text-white text-xs font-bold hover:bg-[#8E2D1A] disabled:opacity-45 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#B43C25] text-white text-xs font-bold hover:bg-[#8E2D1A] disabled:opacity-45 cursor-pointer"
               >
                 {deleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>{lang === 'ar' ? 'تأكيد الحذف' : 'Confirm Delete'}</span>
