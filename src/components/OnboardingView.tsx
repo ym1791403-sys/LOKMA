@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, Bike, ChefHat, GraduationCap } from 'lucide-react';
-import heroMealPhoto from '../assets/images/placeholder.svg';
-import kitchenCookingPhoto from '../assets/images/placeholder.svg';
-import studentsSharingPhoto from '../assets/images/placeholder.svg';
+import heroMealPhoto from '../assets/images/hero_egyptian_homemade_table_1795442171477.jpg';
+import kitchenCookingPhoto from '../assets/images/shared_kitchen_cooking_1795442172702.jpg';
+import studentsSharingPhoto from '../assets/images/students_sharing_homemade_meal_1795442172430.jpg';
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { useLokma } from '../context/LokmaContext';
 

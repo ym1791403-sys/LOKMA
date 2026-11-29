@@ -11,7 +11,7 @@ import {
   Power,
   Star,
 } from 'lucide-react';
-import studentsSharingPhoto from '../assets/images/placeholder.svg';
+import studentsSharingPhoto from '../assets/images/students_sharing_homemade_meal_1795442172430.jpg';
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { useLokma } from '../context/LokmaContext';
 import { DeliveryMethod } from '../types/database';

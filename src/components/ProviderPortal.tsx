@@ -14,7 +14,7 @@ import {
   UtensilsCrossed,
   X,
 } from 'lucide-react';
-import homemadePackagingPhoto from '../assets/images/placeholder.svg';
+import homemadePackagingPhoto from '../assets/images/homemade_packaging_prep_1795442588513.jpg';
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { useLokma } from '../context/LokmaContext';
 import { Meal, OrderStatus } from '../types/database';

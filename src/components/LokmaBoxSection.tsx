@@ -20,7 +20,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import lokmaBoxPhoto from '../assets/images/placeholder.svg';
+import lokmaBoxPhoto from '../assets/images/lokma_meal_box_1795519665296.jpg';
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { useLokma } from '../context/LokmaContext';
 import {
