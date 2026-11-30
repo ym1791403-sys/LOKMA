@@ -188,6 +188,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     lang,
     setView,
     users,
+    universities,
     providerProfiles,
     allDeliveryPartnerProfiles,
     meals,
@@ -204,6 +205,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     assignDeliveryPartnerByAdmin,
     transitionOrderStatus,
     setProviderVerification,
+    addProviderProfile,
     setDeliveryPartnerVerification,
     updateComplaintStatus,
     toggleReviewVisibility,
@@ -244,6 +246,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const [providerSearch, setProviderSearch] = useState('');
   const [providerStatusFilter, setProviderStatusFilter] = useState<'all' | VerificationStatus>('all');
   const [providerPage, setProviderPage] = useState(1);
+
+  // Add-kitchen form (admin creates a provider profile for a registered user)
+  const [showAddProviderForm, setShowAddProviderForm] = useState(false);
+  const [addProviderUserId, setAddProviderUserId] = useState('');
+  const [addProviderBusinessName, setAddProviderBusinessName] = useState('');
+  const [addProviderArea, setAddProviderArea] = useState('');
+  const [addProviderAddress, setAddProviderAddress] = useState('');
+  const [addProviderBio, setAddProviderBio] = useState('');
+  const [addProviderSaving, setAddProviderSaving] = useState(false);
 
   const [deliverySearch, setDeliverySearch] = useState('');
   const [deliveryStatusFilter, setDeliveryStatusFilter] = useState<'all' | VerificationStatus>('all');
@@ -629,6 +640,53 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     const start = (safePage - 1) * ADMIN_OPS_PAGE_SIZE;
     return filteredProviders.slice(start, start + ADMIN_OPS_PAGE_SIZE);
   }, [filteredProviders, providerPage, totalProviderPages]);
+
+  // Users who do not have a kitchen yet (candidates for the add-kitchen form)
+  const usersWithoutProvider = useMemo(() => {
+    const providerIds = new Set(providerProfiles.map((p) => p.user_id));
+    return users.filter((u) => !providerIds.has(u.id));
+  }, [users, providerProfiles]);
+
+  const handleAddProvider = async () => {
+    const universityId = universities[0]?.id;
+    if (!universityId) {
+      pushToast(lang === 'ar' ? 'لا توجد جامعة مسجلة بعد' : 'No university registered yet', 'error');
+      return;
+    }
+    if (
+      !addProviderUserId ||
+      !addProviderBusinessName.trim() ||
+      !addProviderArea.trim() ||
+      !addProviderAddress.trim()
+    ) {
+      pushToast(
+        lang === 'ar'
+          ? 'أكمل الحقول المطلوبة: المستخدم واسم المطبخ والمنطقة وعنوان الاستلام'
+          : 'Fill in the required fields: user, kitchen name, area and pickup address',
+        'error'
+      );
+      return;
+    }
+    setAddProviderSaving(true);
+    const ok = await addProviderProfile({
+      user_id: addProviderUserId,
+      university_id: universityId,
+      business_name: addProviderBusinessName,
+      bio: addProviderBio,
+      area: addProviderArea,
+      pickup_address: addProviderAddress,
+    });
+    setAddProviderSaving(false);
+    if (ok) {
+      setShowAddProviderForm(false);
+      setAddProviderUserId('');
+      setAddProviderBusinessName('');
+      setAddProviderArea('');
+      setAddProviderAddress('');
+      setAddProviderBio('');
+      setProviderPage(1);
+    }
+  };
 
   const filteredDeliveryPartners = useMemo(() => {
     const q = deliverySearch.trim().toLowerCase();
@@ -1638,6 +1696,133 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
               {operationsTab === 'providers' && (
                 <div className="bg-white rounded-3xl border border-[#0B3D2E]/12 p-5 sm:p-6 space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-sm font-extrabold text-[#0B3D2E]">
+                      {lang === 'ar' ? 'مقدمو الطعام' : 'Food Providers'}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setShowAddProviderForm((v) => !v)}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      {lang === 'ar' ? 'إضافة مطبخ جديد' : 'Add Kitchen'}
+                    </button>
+                  </div>
+
+                  {showAddProviderForm && (
+                    <div className="rounded-2xl border border-[#159A6C]/30 bg-[#FFFDF8] p-4 space-y-3">
+                      <p className="text-xs font-extrabold text-[#0B3D2E]">
+                        {lang === 'ar'
+                          ? 'مطبخ جديد — يُربط بحساب مستخدم مسجل، ويُعتمد ويُفعّل فوراً'
+                          : 'New kitchen — linked to a registered user, verified immediately'}
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label className="block">
+                          <span className="text-[11px] font-bold text-[#4E6359]">
+                            {lang === 'ar' ? 'صاحب المطبخ (مستخدم مسجل) *' : 'Kitchen owner (registered user) *'}
+                          </span>
+                          <select
+                            value={addProviderUserId}
+                            onChange={(e) => setAddProviderUserId(e.target.value)}
+                            className="mt-1 w-full py-2 min-h-[44px] rounded-xl bg-white border border-[#0B3D2E]/15 text-xs px-3"
+                          >
+                            <option value="">
+                              {lang === 'ar' ? 'اختر مستخدماً...' : 'Choose a user...'}
+                            </option>
+                            {usersWithoutProvider.map((u) => (
+                              <option key={u.id} value={u.id}>
+                                {u.full_name} — {u.email}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="block">
+                          <span className="text-[11px] font-bold text-[#4E6359]">
+                            {lang === 'ar' ? 'اسم المطبخ *' : 'Kitchen name *'}
+                          </span>
+                          <input
+                            type="text"
+                            value={addProviderBusinessName}
+                            onChange={(e) => setAddProviderBusinessName(e.target.value)}
+                            placeholder={lang === 'ar' ? 'مثال: مطبخ أم أحمد' : 'e.g. Om Ahmed Kitchen'}
+                            className="mt-1 w-full py-2 min-h-[44px] rounded-xl bg-white border border-[#0B3D2E]/15 text-xs px-3"
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="text-[11px] font-bold text-[#4E6359]">
+                            {lang === 'ar' ? 'المنطقة *' : 'Area *'}
+                          </span>
+                          <input
+                            type="text"
+                            value={addProviderArea}
+                            onChange={(e) => setAddProviderArea(e.target.value)}
+                            placeholder={lang === 'ar' ? 'مثال: حي الجامعة' : 'e.g. University district'}
+                            className="mt-1 w-full py-2 min-h-[44px] rounded-xl bg-white border border-[#0B3D2E]/15 text-xs px-3"
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="text-[11px] font-bold text-[#4E6359]">
+                            {lang === 'ar' ? 'عنوان الاستلام *' : 'Pickup address *'}
+                          </span>
+                          <input
+                            type="text"
+                            value={addProviderAddress}
+                            onChange={(e) => setAddProviderAddress(e.target.value)}
+                            placeholder={lang === 'ar' ? 'مثال: شارع...، بجوار...' : 'Street address...'}
+                            className="mt-1 w-full py-2 min-h-[44px] rounded-xl bg-white border border-[#0B3D2E]/15 text-xs px-3"
+                          />
+                        </label>
+                        <label className="block sm:col-span-2">
+                          <span className="text-[11px] font-bold text-[#4E6359]">
+                            {lang === 'ar' ? 'وصف مختصر (اختياري)' : 'Short description (optional)'}
+                          </span>
+                          <textarea
+                            value={addProviderBio}
+                            onChange={(e) => setAddProviderBio(e.target.value)}
+                            rows={2}
+                            className="mt-1 w-full py-2 min-h-[44px] rounded-xl bg-white border border-[#0B3D2E]/15 text-xs px-3"
+                          />
+                        </label>
+                      </div>
+                      {usersWithoutProvider.length === 0 && (
+                        <p className="text-[11px] font-bold text-[#B43C25]">
+                          {lang === 'ar'
+                            ? 'لا يوجد مستخدمون بدون مطبخ — يجب أن يسجّل الطباخ حساباً بالبريد الإلكتروني أولاً.'
+                            : 'No users without a kitchen — the cook needs to register an account first.'}
+                        </p>
+                      )}
+                      <p className="text-[11px] text-[#4E6359]">
+                        {lang === 'ar'
+                          ? 'سيصبح المطبخ موثقاً ومفعلاً فوراً، وسيتمكن صاحبه من إضافة وجباته من حسابه.'
+                          : 'The kitchen will be verified and active immediately, and its owner can add meals from their account.'}
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          disabled={addProviderSaving}
+                          onClick={() => void handleAddProvider()}
+                          className="px-4 py-2 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                        >
+                          {addProviderSaving
+                            ? lang === 'ar'
+                              ? 'جارٍ الحفظ...'
+                              : 'Saving...'
+                            : lang === 'ar'
+                              ? 'حفظ المطبخ'
+                              : 'Save Kitchen'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setShowAddProviderForm(false)}
+                          className="px-4 py-2 min-h-[44px] rounded-xl border border-[#0B3D2E]/15 text-xs font-bold cursor-pointer"
+                        >
+                          {lang === 'ar' ? 'إلغاء' : 'Cancel'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex flex-wrap gap-1.5">
                       {(
