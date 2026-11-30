@@ -215,12 +215,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Server-side Admin verification + SQL summary state
+  // Legacy Express-backend verification state (best-effort only — the backend
+  // is not deployed on Vercel, so /api/* returns 404; the console gates on
+  // the Supabase DB admin role instead and RLS enforces admin rights).
   const [backendLoading, setBackendLoading] = useState(true);
   const [backendAuthorized, setBackendAuthorized] = useState(false);
-  const [backendError, setBackendError] = useState<string | null>(null);
   const [sqlOverview, setSqlOverview] = useState<SqlOverview | null>(null);
-  const [verifyAttempt, setVerifyAttempt] = useState(0);
 
   // Orders Section Filter State (persisted across /admin/orders <-> /admin/orders/:id navigation)
   const [ordersFilterState, setOrdersFilterState] = useState<AdminOrdersFilterState>(() =>
@@ -322,70 +322,50 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     window.history.pushState({}, '', nextUrl);
   };
 
-  // Verify admin authorization directly against Backend Express middleware
+  // Best-effort check against the legacy Express backend (SQL summary only).
+  // The backend is not deployed on Vercel (/api/* returns 404), so a failure
+  // here must NOT block the console: admin rights come from the Supabase DB
+  // role (isAdmin) and Supabase RLS enforces them on every read/write.
   const verifyBackendAdmin = useCallback(async () => {
     if (!supabaseUser) {
       setBackendLoading(false);
       setBackendAuthorized(false);
-      setBackendError(null);
       return;
     }
     setBackendLoading(true);
-    setBackendError(null);
     try {
       const token = await getIdToken();
       const res = await fetch('/api/admin/dashboard', {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (res.status === 401 || res.status === 403) {
-        setBackendAuthorized(false);
-        setBackendLoading(false);
-        return;
-      }
       if (!res.ok) {
-        throw new Error(`Server returned ${res.status}`);
+        setBackendAuthorized(false);
+        return;
       }
       const data = (await res.json()) as BackendDashboardResponse;
       setBackendAuthorized(Boolean(data.authorized));
       setSqlOverview(data.sqlOverview);
     } catch (err) {
       console.error('Admin backend verification failed:', err);
-      setBackendError(
-        lang === 'ar'
-          ? 'تعذر التحقق من صلاحيات الخادم أو تحميل الملخص. يرجى المحاولة مرة أخرى.'
-          : 'Failed verifying admin session with backend server.'
-      );
+      setBackendAuthorized(false);
     } finally {
       setBackendLoading(false);
     }
-  }, [supabaseUser, lang]);
+  }, [supabaseUser]);
 
   useEffect(() => {
     if (!authLoading) {
       verifyBackendAdmin();
     }
-  }, [authLoading, verifyBackendAdmin, verifyAttempt]);
+  }, [authLoading, verifyBackendAdmin]);
 
   const verifyAdminAction = useCallback(async (): Promise<boolean> => {
-    if (!supabaseUser) return false;
-    try {
-      const token = await getIdToken();
-      const res = await fetch('/api/admin/dashboard', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.status === 401 || res.status === 403) {
-        setBackendAuthorized(false);
-        return false;
-      }
-      if (!res.ok) return false;
-      const data = (await res.json()) as BackendDashboardResponse;
-      const ok = Boolean(data.authorized);
-      setBackendAuthorized(ok);
-      return ok;
-    } catch {
-      return false;
-    }
-  }, [supabaseUser]);
+    // The Express backend is not deployed on Vercel, so there is no server to
+    // re-verify against (/api/admin/dashboard returns 404). The Supabase DB
+    // admin role (isAdmin) is the authority here, and Supabase RLS enforces
+    // admin rights on every meal write.
+    return Boolean(supabaseUser && isAdmin);
+  }, [supabaseUser, isAdmin]);
 
   const fetchAdminEvents = useCallback(async () => {
     if (!supabaseUser || !backendAuthorized) return;
@@ -891,29 +871,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     );
   }
 
-  if (backendError) {
-    return (
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-12" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-        <div className="bg-white rounded-3xl border border-[#B43C25]/30 p-8 text-center space-y-4 shadow-xs">
-          <AlertTriangle className="w-10 h-10 text-[#B43C25] mx-auto" />
-          <h1 className="text-xl font-extrabold text-[#13221C]">
-            {lang === 'ar' ? 'خطأ في الاتصال بالخادم' : 'Backend Verification Error'}
-          </h1>
-          <p className="text-xs text-[#4E6359]">{backendError}</p>
-          <button
-            type="button"
-            onClick={() => setVerifyAttempt((n) => n + 1)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-[#159A6C] text-white text-xs font-bold hover:bg-[#0F7A55] cursor-pointer"
-          >
-            <RefreshCw className="w-4 h-4" />
-            <span>{lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}</span>
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (!supabaseUser || !isAdmin || !backendAuthorized) {
+  if (!supabaseUser || !isAdmin) {
     return (
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-12" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
         <div className="bg-white rounded-3xl border border-[#B43C25]/30 p-8 sm:p-10 text-center space-y-4 shadow-sm">
@@ -926,8 +884,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           <p className="text-sm text-[#4E6359] leading-relaxed max-w-md mx-auto">
             {supabaseUser
               ? lang === 'ar'
-                ? 'حسابك الحالي لا يملك صلاحيات المشرف المعتمدة على الخادم للوصول إلى لوحة الإدارة.'
-                : 'Your account does not have server-verified administrator privileges.'
+                ? 'حسابك الحالي لا يملك صلاحيات المشرف للوصول إلى لوحة الإدارة.'
+                : 'Your account does not have administrator privileges.'
               : lang === 'ar'
               ? 'يجب تسجيل الدخول بحساب مشرف معتمد للوصول إلى لوحة إدارة لقمة.'
               : 'Sign in with an authorized administrator account to access this console.'}
@@ -1241,7 +1199,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     type="button"
                     onClick={() => {
                       retryAdminSync();
-                      setVerifyAttempt((n) => n + 1);
                     }}
                     className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-[#0B3D2E]/20 bg-white text-[#0B3D2E] text-xs font-bold hover:bg-[#FFF7E6] transition-colors cursor-pointer"
                   >

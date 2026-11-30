@@ -23,11 +23,7 @@ import { supabase } from '../../lib/supabase';
 import { useSupabaseAuth } from '../../context/SupabaseAuthContext';
 import { useLokma } from '../../context/LokmaContext';
 import { Language, Meal, Order } from '../../types/database';
-import {
-  compressImageToDataUrl,
-  readFileAsBase64,
-  validateImageFileClient,
-} from '../../utils/imageUpload';
+import { compressImageToDataUrl, validateImageFileClient } from '../../utils/imageUpload';
 import { MealArtwork } from '../MealArtwork';
 
 export type AdminMealMode = 'list' | 'new' | 'edit';
@@ -526,34 +522,10 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
         return;
       }
 
-      const dataBase64 = await readFileAsBase64(file);
-      const verifyRes = await fetch('/api/admin/meals/upload-image', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          filename: file.name,
-          mimeType: file.type,
-          dataBase64,
-        }),
-      });
-
-      const verifyBody = await verifyRes.json().catch(() => ({}));
-      if (!verifyRes.ok) {
-        setFormErrors((prev) => ({
-          ...prev,
-          image:
-            typeof verifyBody.error === 'string'
-              ? verifyBody.error
-              : lang === 'ar'
-              ? 'فشل التحقق من ملف الصورة على الخادم'
-              : 'Server image validation failed',
-        }));
-        return;
-      }
-
+      // Client-side validation already ran above (MIME, extension, 5MB cap in
+      // validateImageFileClient); loading the file into an image below rejects
+      // anything that is not a real image. The old server check is gone: the
+      // Express backend is not deployed on Vercel (/api/* returns 404).
       const dataUrl = await compressImageToDataUrl(file);
       if (dataUrl.length > 550000) {
         setFormErrors((prev) => ({
@@ -772,43 +744,12 @@ export const AdminMealsManager: React.FC<AdminMealsManagerProps> = ({
         return;
       }
 
-      // Re-run full validation & admin role verification on Backend Express API
-      const validateRes = await fetch('/api/admin/meals/validate', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          action: submitAction,
-          name: fNameEn.trim() || primaryName,
-          name_ar: primaryName,
-          description: fDesc.trim(),
-          category_id: fCategoryId,
-          provider_id: fProviderId,
-          price: Number(numericPrice.toFixed(2)),
-          portion_description: fPortion.trim() || 'وجبة فردية',
-          prep_time_minutes: Math.round(numericPrep),
-          is_available: nextIsAvailable,
-          image_url: fImageUrl,
-          ingredients_text: fIngredients.trim(),
-        }),
-      });
-
-      const validateBody = await validateRes.json().catch(() => ({}));
-      if (!validateRes.ok) {
-        if (validateBody.fieldErrors && typeof validateBody.fieldErrors === 'object') {
-          setFormErrors(validateBody.fieldErrors as Record<string, string>);
-        }
-        setActionError(
-          typeof validateBody.error === 'string'
-            ? validateBody.error
-            : lang === 'ar'
-            ? 'فشل التحقق من صحة البيانات على الخادم'
-            : 'Backend validation failed'
-        );
-        return;
-      }
+      // Local validation already ran above (same rules the old server check
+      // enforced). Admin rights are verified here like every other meal
+      // action, and Supabase RLS enforces them on the write. No server call:
+      // the Express backend is not deployed on Vercel (/api/* returns 404).
+      const authorized = await verifyBackendPermission();
+      if (!authorized) return;
 
       const ok = await saveMeal({
         id: mode === 'edit' && mealToEdit ? mealToEdit.id : undefined,

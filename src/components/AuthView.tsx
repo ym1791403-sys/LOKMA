@@ -569,18 +569,28 @@ export const AuthView: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => handleChannelSwitch('phone')}
-              className={`py-2.5 px-3 min-h-[44px] rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
-                channel === 'phone'
-                  ? 'bg-white text-[#0B3D2E] border border-[#0B3D2E]/20 shadow-xs'
-                  : 'text-[#4E6359] hover:text-[#0B3D2E]'
-              }`}
+              disabled
+              title={
+                isAr
+                  ? 'الدخول والتسجيل برقم الهاتف متوقف حالياً — موفر رسائل SMS غير مفعّل في Supabase'
+                  : 'Phone sign-in is unavailable — no SMS provider is configured in Supabase'
+              }
+              className="py-2.5 px-3 min-h-[44px] rounded-xl text-xs font-bold flex items-center justify-center gap-2 text-[#4E6359]/45 cursor-not-allowed"
             >
               <Smartphone className="w-4 h-4 shrink-0" />
               <span>{isAr ? 'رقم الهاتف (+20)' : 'Phone (+20)'}</span>
             </button>
           </div>
         </div>
+
+        {/* Phone auth is disabled in Supabase (no SMS provider), so the phone
+            channel is turned off here until Twilio is configured. Email is
+            the working sign-in / registration path. */}
+        <p className="text-[11px] text-[#4E6359]/90 leading-relaxed">
+          {isAr
+            ? 'الدخول والتسجيل برقم الهاتف متوقف حالياً لأن خدمة رسائل SMS غير مفعّلة في Supabase — استخدم البريد الإلكتروني، وسيتم تفعيل الهاتف بعد إعداد موفر SMS (Twilio).'
+            : 'Phone sign-in and registration are paused because no SMS provider is enabled in Supabase — please use email for now; phone auth returns once an SMS provider (Twilio) is configured.'}
+        </p>
 
         {/* Error & Notice Banners */}
         {displayedError && (
