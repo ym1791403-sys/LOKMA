@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -105,67 +105,13 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
   onRetry,
   onSelectOrder,
 }) => {
-  const { supabaseUser, getIdToken } = useSupabaseAuth();
+  const { isAdmin } = useSupabaseAuth();
+
+  // The Express backend is not deployed on Vercel, so there is no server
+  // to verify read-only access against (/api/admin/orders/verify returns
+  // 404). The Supabase DB admin role (isAdmin) is the gate instead, and
+  // Supabase RLS enforces admin read rights on every row.
   const { lang, orders, users, meals, providerProfiles } = useLokma();
-
-  const [backendVerifying, setBackendVerifying] = useState(true);
-  const [backendAuthorized, setBackendAuthorized] = useState(false);
-  const [backendVerifyError, setBackendVerifyError] = useState<string | null>(null);
-  const [verifyTick, setVerifyTick] = useState(0);
-
-  // Strict Read-Only Backend Admin Verification
-  const verifyReadOnlyAccess = useCallback(async () => {
-    if (!supabaseUser) {
-      setBackendVerifying(false);
-      setBackendAuthorized(false);
-      setBackendVerifyError(null);
-      return;
-    }
-
-    setBackendVerifying(true);
-    setBackendVerifyError(null);
-
-    try {
-      const token = await getIdToken();
-      if (!token) {
-        setBackendAuthorized(false);
-        setBackendVerifying(false);
-        return;
-      }
-
-      const res = await fetch('/api/admin/orders/verify', {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (res.status === 401 || res.status === 403) {
-        setBackendAuthorized(false);
-        setBackendVerifyError(null);
-        return;
-      }
-
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-
-      const data = await res.json();
-      setBackendAuthorized(Boolean(data?.authorized));
-    } catch {
-      setBackendVerifyError(
-        lang === 'ar'
-          ? 'تعذر التحقق من صلاحيات عرض الطلبات مع الخادم. يرجى المحاولة مرة أخرى.'
-          : 'Could not verify admin read-only access with the backend server.'
-      );
-    } finally {
-      setBackendVerifying(false);
-    }
-  }, [supabaseUser, getIdToken, lang]);
-
-  useEffect(() => {
-    void verifyReadOnlyAccess();
-  }, [verifyReadOnlyAccess, verifyTick]);
 
   // Sync filters & page to /admin/orders query string while active
   useEffect(() => {
@@ -398,7 +344,6 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
   };
 
   const handleRetryAll = () => {
-    setVerifyTick((n) => n + 1);
     onRetry();
   };
 
@@ -406,7 +351,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
   const NextIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
 
   // 1. Loading State (Skeleton)
-  if (loading || backendVerifying) {
+  if (loading) {
     return (
       <div className="space-y-5" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
         <div className="bg-white rounded-3xl border border-[#0B3D2E]/12 p-6 space-y-4 animate-pulse">
@@ -443,7 +388,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
   }
 
   // 2. Backend Error State
-  if (error || backendVerifyError) {
+  if (error) {
     return (
       <div
         className="bg-white rounded-3xl border border-[#B43C25]/30 p-8 sm:p-10 text-center space-y-4 shadow-xs"
@@ -456,7 +401,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
           {lang === 'ar' ? 'تعذر تحميل بيانات الطلبات' : 'Unable to Load Orders'}
         </h2>
         <p className="text-xs text-[#4E6359] max-w-md mx-auto">
-          {backendVerifyError || error}
+          {error}
         </p>
         <button
           type="button"
@@ -471,7 +416,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
   }
 
   // 3. Backend Read-Only Authorization Gate
-  if (!backendAuthorized) {
+  if (!isAdmin) {
     return (
       <div
         className="bg-white rounded-3xl border border-[#B43C25]/30 p-8 text-center space-y-3"
@@ -483,8 +428,8 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
         </h2>
         <p className="text-xs text-[#4E6359]">
           {lang === 'ar'
-            ? 'لا تملك صلاحيات المشرف المعتمدة من الخادم لعرض سجل الطلبات.'
-            : 'Backend admin authorization is required to view platform orders.'}
+            ? 'لا تملك صلاحيات المشرف لعرض سجل الطلبات.'
+            : 'Administrator privileges are required to view platform orders.'}
         </p>
       </div>
     );

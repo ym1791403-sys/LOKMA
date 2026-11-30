@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -89,7 +89,12 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
   error,
   onRetry,
 }) => {
-  const { supabaseUser, getIdToken } = useSupabaseAuth();
+  const { isAdmin } = useSupabaseAuth();
+
+  // The Express backend is not deployed on Vercel, so there is no server
+  // to verify read-only access against (/api/admin/users/verify returns
+  // 404). The Supabase DB admin role (isAdmin) is the gate instead, and
+  // Supabase RLS enforces admin read rights on every row.
   const {
     lang,
     users,
@@ -98,68 +103,9 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
     allDeliveryPartnerProfiles,
   } = useLokma();
 
-  const [backendVerifying, setBackendVerifying] = useState(true);
-  const [backendAuthorized, setBackendAuthorized] = useState(false);
-  const [backendVerifyError, setBackendVerifyError] = useState<string | null>(null);
-  const [verifyTick, setVerifyTick] = useState(0);
-
   const [searchQuery, setSearchQuery] = useState('');
   const [accountTypeFilter, setAccountTypeFilter] = useState<AccountTypeFilter>('all');
   const [currentPage, setCurrentPage] = useState(1);
-
-  // Strict Read-Only Backend Admin Verification (verifies role via user_roles on server)
-  const verifyReadOnlyAccess = useCallback(async () => {
-    if (!supabaseUser) {
-      setBackendVerifying(false);
-      setBackendAuthorized(false);
-      setBackendVerifyError(null);
-      return;
-    }
-
-    setBackendVerifying(true);
-    setBackendVerifyError(null);
-
-    try {
-      const token = await getIdToken();
-      if (!token) {
-        setBackendAuthorized(false);
-        setBackendVerifying(false);
-        return;
-      }
-
-      const res = await fetch('/api/admin/users/verify', {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (res.status === 401 || res.status === 403) {
-        setBackendAuthorized(false);
-        setBackendVerifyError(null);
-        return;
-      }
-
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-
-      const data = await res.json();
-      setBackendAuthorized(Boolean(data?.authorized));
-    } catch {
-      setBackendVerifyError(
-        lang === 'ar'
-          ? 'تعذر التحقق من صلاحيات عرض المستخدمين مع الخادم. يرجى المحاولة مرة أخرى.'
-          : 'Could not verify admin read-only access with the backend server.'
-      );
-    } finally {
-      setBackendVerifying(false);
-    }
-  }, [supabaseUser, getIdToken, lang]);
-
-  useEffect(() => {
-    void verifyReadOnlyAccess();
-  }, [verifyReadOnlyAccess, verifyTick]);
 
   // Lookup maps for partner profiles & real order activity (zero duplicates)
   const providerProfileByUserId = useMemo(() => {
@@ -352,7 +298,6 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
   };
 
   const handleRetryAll = () => {
-    setVerifyTick((n) => n + 1);
     onRetry();
   };
 
@@ -360,7 +305,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
   const NextIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
 
   // 1. Loading State (Skeleton)
-  if (loading || backendVerifying) {
+  if (loading) {
     return (
       <div className="space-y-5" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 animate-pulse">
@@ -390,7 +335,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
   }
 
   // 2. Error State
-  if (error || backendVerifyError) {
+  if (error) {
     return (
       <div
         className="bg-white rounded-3xl border border-[#B43C25]/30 p-8 sm:p-10 text-center space-y-4 shadow-xs"
@@ -403,7 +348,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
           {lang === 'ar' ? 'تعذر تحميل بيانات المستخدمين' : 'Unable to Load Users'}
         </h2>
         <p className="text-xs text-[#4E6359] max-w-md mx-auto">
-          {backendVerifyError || error}
+          {error}
         </p>
         <button
           type="button"
@@ -418,7 +363,7 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
   }
 
   // 3. Backend Authorization Gate
-  if (!backendAuthorized) {
+  if (!isAdmin) {
     return (
       <div
         className="bg-white rounded-3xl border border-[#B43C25]/30 p-8 text-center space-y-3"
@@ -430,8 +375,8 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
         </h2>
         <p className="text-xs text-[#4E6359]">
           {lang === 'ar'
-            ? 'هذه الصفحة مخصصة للمشرفين المعتمدين في الخادم فقط.'
-            : 'Server-verified administrator access is required to view platform users.'}
+            ? 'هذه الصفحة مخصصة للمشرفين فقط.'
+            : 'Administrator access is required to view platform users.'}
         </p>
       </div>
     );
