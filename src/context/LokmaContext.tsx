@@ -206,6 +206,14 @@ interface LokmaContextValue {
   // Admin Actions
   setUserStatus: (userId: string, status: UserStatus) => Promise<void>;
   setProviderVerification: (providerId: string, status: VerificationStatus) => Promise<void>;
+  addProviderProfile: (payload: {
+    user_id: string;
+    university_id: string;
+    business_name: string;
+    bio: string;
+    area: string;
+    pickup_address: string;
+  }) => Promise<boolean>;
   setDeliveryPartnerVerification: (partnerId: string, status: VerificationStatus) => Promise<void>;
   assignDeliveryPartnerByAdmin: (orderId: string, partnerId: string) => Promise<boolean>;
   updateDeliveryPricingConfig: (cfg: {
@@ -2669,6 +2677,65 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
+  // Admin creates a kitchen for an existing registered user. The profile is
+  // created already verified, and the user's role becomes 'provider'.
+  // Requires migration 0002 (provider_profiles_insert_admin): without it the
+  // insert is rejected by RLS, because clients can otherwise only insert
+  // their own row (user_id = auth.uid()).
+  const addProviderProfile: LokmaContextValue['addProviderProfile'] = async (payload) => {
+    const uid = requireVerifiedAuth();
+    if (!uid || !isAdmin) return false;
+    const nowIso = new Date().toISOString();
+    try {
+      const { error } = await supabase.from('provider_profiles').insert({
+        user_id: payload.user_id,
+        university_id: payload.university_id.slice(0, 128),
+        business_name: payload.business_name.trim().slice(0, 150),
+        bio: payload.bio.trim().slice(0, 600),
+        area: payload.area.trim().slice(0, 150),
+        pickup_address: payload.pickup_address.trim().slice(0, 300),
+        logo_url: '',
+        verification_status: 'verified',
+        verified_by: uid,
+        verified_at: nowIso,
+        is_accepting_orders: true,
+        avg_rating: 0,
+        review_count: 0,
+        created_at: nowIso,
+        updated_at: nowIso,
+      });
+      if (error) throw error;
+      const { error: roleError } = await supabase
+        .from('users')
+        .update({ role: 'provider', updated_at: nowIso })
+        .eq('id', payload.user_id);
+      if (roleError) throw roleError;
+      const { error: notifError } = await supabase.from('notifications').insert({
+        id: newId(),
+        user_id: payload.user_id,
+        type: 'provider_verified',
+        title: lang === 'ar' ? 'تم اعتماد مطبخك' : 'Kitchen Verified',
+        body:
+          lang === 'ar'
+            ? 'أضافت الإدارة مطبخك وفعّلته، ويمكنك الآن إضافة وجباتك.'
+            : 'The admin added and verified your kitchen. You can now add meals.',
+        status: 'unread',
+        created_at: nowIso,
+      });
+      if (notifError) throw notifError;
+      pushToast(lang === 'ar' ? 'تمت إضافة المطبخ وتفعيله' : 'Kitchen added and verified');
+      return true;
+    } catch (err) {
+      handleMutationError(
+        err,
+        `provider_profiles/${payload.user_id}`,
+        'تعذر إضافة المطبخ. تأكد من تشغيل ترحيل صلاحيات الإدارة (0002).',
+        'Could not add the kitchen.'
+      );
+      return false;
+    }
+  };
+
   const setDeliveryPartnerVerification = async (partnerId: string, status: VerificationStatus) => {
     const uid = requireVerifiedAuth();
     if (!uid || !isAdmin) return;
@@ -3059,6 +3126,7 @@ export const LokmaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         updateDeliveryStep,
         setUserStatus,
         setProviderVerification,
+        addProviderProfile,
         setDeliveryPartnerVerification,
         assignDeliveryPartnerByAdmin,
         updateDeliveryPricingConfig,
