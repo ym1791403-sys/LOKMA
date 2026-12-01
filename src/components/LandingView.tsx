@@ -9,6 +9,7 @@ import {
   Clock,
   Compass,
   GraduationCap,
+  Loader2,
   MapPin,
   Rocket,
   Search,
@@ -738,7 +739,14 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
           </div>
         )}
 
-        {featuredMeals.length === 0 ? (
+        {dataLoading && featuredMeals.length === 0 ? (
+          <div className="bg-white rounded-3xl border border-[#0B3D2E]/12 p-8 sm:p-12 text-center space-y-4">
+            <Loader2 className="w-8 h-8 text-[#159A6C] mx-auto animate-spin" />
+            <p className="text-sm font-bold text-[#4E6359]">
+              {lang === 'ar' ? 'جاري تحميل الوجبات...' : 'Loading meals...'}
+            </p>
+          </div>
+        ) : featuredMeals.length === 0 ? (
           <div className="bg-white rounded-3xl border border-[#0B3D2E]/12 p-8 sm:p-12 text-center space-y-4">
             <div className="w-14 h-14 rounded-2xl bg-[#FFF7E6] border border-[#0B3D2E]/12 flex items-center justify-center mx-auto text-[#0B3D2E]">
               <UtensilsCrossed className="w-7 h-7" />
