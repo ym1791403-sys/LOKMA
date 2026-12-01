@@ -5,6 +5,7 @@ import {
   ChefHat,
   Clock,
   Filter,
+  Loader2,
   LogIn,
   MessageSquareWarning,
   Minus,
@@ -66,6 +67,7 @@ export const StudentPortal: React.FC<{
 }) => {
   const {
     lang,
+    dataLoading,
     universities,
     mealCategories,
     allergens,
@@ -677,7 +679,12 @@ export const StudentPortal: React.FC<{
               )}
             </div>
 
-            {liveRecommendations.length === 0 ? (
+            {dataLoading && liveRecommendations.length === 0 ? (
+              <div className="bg-white/10 rounded-2xl p-6 text-center text-sm flex items-center justify-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                {lang === 'ar' ? 'جاري تحميل الوجبات...' : 'Loading meals...'}
+              </div>
+            ) : liveRecommendations.length === 0 ? (
               <div className="bg-white/10 rounded-2xl p-6 text-center text-sm">
                 {lang === 'ar' ? 'لا توجد وجبات متاحة حاليًا.' : 'No meals available right now.'}
               </div>
@@ -900,7 +907,14 @@ export const StudentPortal: React.FC<{
           </section>
 
           {/* Meal Grid */}
-          {eligibleMeals.length === 0 ? (
+          {dataLoading && eligibleMeals.length === 0 ? (
+            <div className="bg-white rounded-3xl border border-[#0B3D2E]/12 p-10 text-center space-y-2">
+              <Loader2 className="w-8 h-8 text-[#159A6C] mx-auto animate-spin" />
+              <p className="font-bold text-[#4E6359]">
+                {lang === 'ar' ? 'جاري تحميل الوجبات...' : 'Loading meals...'}
+              </p>
+            </div>
+          ) : eligibleMeals.length === 0 ? (
             <div className="bg-white rounded-3xl border border-[#0B3D2E]/12 p-10 text-center space-y-2">
               <UtensilsCrossed className="w-9 h-9 text-[#4E6359] mx-auto" />
               <p className="font-bold text-[#13221C]">
@@ -1142,8 +1156,9 @@ export const StudentPortal: React.FC<{
                     <div className="flex items-center gap-2">
                       <ChefHat className="w-4 h-4" />
                       <span>
-                        {lang === 'ar' ? 'الطلب من: ' : 'Ordering from: '}
-                        {cartProvider.business_name}
+                        {lang === 'ar'
+                          ? `الطلب من: ${cartProvider.business_name}`
+                          : `Ordering from: ${cartProvider.business_name}`}
                       </span>
                     </div>
                     <span className="text-[11px] text-[#4E6359] tabular-nums">
@@ -1169,7 +1184,9 @@ export const StudentPortal: React.FC<{
                             {lang === 'ar' ? meal.name_ar || meal.name : meal.name}
                           </h4>
                           <p className="text-xs text-[#4E6359] tabular-nums">
-                            {meal.price} {lang === 'ar' ? 'ج.م' : 'EGP'} × {item.quantity}
+                            <span dir="ltr">
+                              {meal.price} {lang === 'ar' ? 'ج.م' : 'EGP'} × {item.quantity}
+                            </span>
                           </p>
                         </div>
                       </div>
@@ -2126,7 +2143,7 @@ export const StudentPortal: React.FC<{
                       </p>
                     )}
 
-                    {(selectedMeal.calories_kcal || selectedMeal.protein_g) && (
+                    {((selectedMeal.calories_kcal ?? 0) > 0 || (selectedMeal.protein_g ?? 0) > 0) && (
                       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-[#FFF7E6] p-3.5 rounded-2xl border border-[#0B3D2E]/10 text-center tabular-nums">
                         <div>
                           <div className="text-[11px] text-[#4E6359]">{lang === 'ar' ? 'سعرات' : 'Kcal'}</div>
@@ -2167,7 +2184,7 @@ export const StudentPortal: React.FC<{
                         <div className="font-bold text-[#0B3D2E] mb-1">
                           {lang === 'ar' ? 'عن المطبخ:' : 'About the Kitchen:'}
                         </div>
-                        <p className="text-[#4E6359] leading-relaxed">{prov.bio}</p>
+                        <p className="text-[#4E6359] leading-relaxed">{prov.bio.replace(/\*\*/g, '')}</p>
                       </div>
                     )}
 
