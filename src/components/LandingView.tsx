@@ -235,6 +235,14 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
     },
   ];
 
+  // Pilot results (first two days, Hay El Gamea, Fayoum) — from the hackathon pitch record
+  const pilotStats: { value: string; unitAr?: string; unitEn?: string; labelAr: string; labelEn: string }[] = [
+    { value: '20', labelAr: 'مستخدم سجّل في التجربة', labelEn: 'Users joined the pilot' },
+    { value: '3', labelAr: 'طلبات مكتملة', labelEn: 'Completed orders' },
+    { value: '350', unitAr: 'ج.م', unitEn: 'EGP', labelAr: 'قيمة الطلبات', labelEn: 'In order value' },
+    { value: '3', labelAr: 'مطابخ شاركت، و5 بيجهزوا', labelEn: 'Kitchens joined, 5 more onboarding' },
+  ];
+
   return (
     <div className="space-y-14 sm:space-y-20 pb-16">
       {/* MEALHOOD-STYLE SEARCH + OFFERS (top of landing, dark page) */}
@@ -680,6 +688,47 @@ export const LandingView: React.FC<LandingViewProps> = ({ onOpenStudentTab }) =>
               </button>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* C2. PILOT RESULTS — numbers from the first two pilot days */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+          <div>
+            <div className="text-xs font-extrabold text-[#159A6C]">
+              {lang === 'ar' ? 'بدايتنا في حي الجامعة' : 'Our Start in Hay El Gamea'}
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-[#0B3D2E]">
+              {lang === 'ar' ? 'أرقام من أول تشغيل تجريبي' : 'Numbers From Our First Pilot'}
+            </h2>
+          </div>
+          <p className="text-xs sm:text-sm text-[#4E6359] max-w-sm leading-relaxed">
+            {lang === 'ar'
+              ? 'بدأنا بتجربة صغيرة في حي الجامعة بالفيوم، ودي أرقام أول يومين.'
+              : 'We started with a small pilot in Hay El Gamea, Fayoum — here are the first two days.'}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {pilotStats.map((stat) => (
+            <div
+              key={stat.labelEn}
+              className="bg-white rounded-3xl border border-[#0B3D2E]/12 p-6 text-center space-y-2 shadow-xs"
+            >
+              <div className="text-3xl sm:text-4xl font-black text-[#159A6C] tabular-nums">
+                <span dir="ltr">{stat.value}</span>
+                {(stat.unitAr || stat.unitEn) && (
+                  <span className="text-base sm:text-lg font-extrabold text-[#0B3D2E]">
+                    {' '}
+                    {lang === 'ar' ? stat.unitAr : stat.unitEn}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs sm:text-sm font-bold text-[#4E6359] leading-relaxed">
+                {lang === 'ar' ? stat.labelAr : stat.labelEn}
+              </p>
+            </div>
+          ))}
         </div>
       </section>
 
