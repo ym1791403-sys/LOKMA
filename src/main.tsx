@@ -3,3 +3,13 @@ import App from './App.tsx';
 import './index.css';
 
 createRoot(document.getElementById('root')!).render(<App />);
+
+// PWA service worker (network-first, see public/sw.js). Registration
+// failures must never break the app, hence the silent catch.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      /* installability is progressive enhancement only */
+    });
+  });
+}
