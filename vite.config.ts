@@ -27,6 +27,32 @@ export default defineConfig(() => {
           }
         },
       },
+
+      // Writes the PWA icons as real PNG files. The icon artwork is kept as
+      // base64 text under pwa-icons/ because this repo is updated through
+      // text-only pushes; decoding at build time keeps dist/icons/*.png valid.
+      {
+        name: 'pwa-icons-from-base64',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const srcDir = path.resolve(import.meta.dirname, 'pwa-icons');
+          const outDir = path.resolve(import.meta.dirname, 'dist/icons');
+          if (!fs.existsSync(srcDir)) {
+            return;
+          }
+          fs.mkdirSync(outDir, {recursive: true});
+          for (const file of fs.readdirSync(srcDir)) {
+            if (!file.endsWith('.png.b64')) {
+              continue;
+            }
+            const b64 = fs.readFileSync(path.join(srcDir, file), 'utf8').replace(/\s+/g, '');
+            fs.writeFileSync(path.join(outDir, file.replace(/\.b64$/, '')), Buffer.from(b64, 'base64'));
+          }
+        },
+      },
     ],
     resolve: {
       alias: {
